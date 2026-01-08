@@ -1,4 +1,4 @@
-import { Product, Category, Brand, Order, User, DashboardStats, Color, Size } from '@/types';
+import { Product, Category, Brand, Order, User, DashboardStats, Color, Size, PromoCode, Review } from '@/types';
 
 export const mockColors: Color[] = [
   { id: 1, name_ar: 'أحمر', name_en: 'Red', hex_code: '#EF4444' },
@@ -6,6 +6,9 @@ export const mockColors: Color[] = [
   { id: 3, name_ar: 'أخضر', name_en: 'Green', hex_code: '#22C55E' },
   { id: 4, name_ar: 'أسود', name_en: 'Black', hex_code: '#1F2937' },
   { id: 5, name_ar: 'أبيض', name_en: 'White', hex_code: '#F9FAFB' },
+  { id: 6, name_ar: 'برتقالي', name_en: 'Orange', hex_code: '#F97316' },
+  { id: 7, name_ar: 'بنفسجي', name_en: 'Purple', hex_code: '#A855F7' },
+  { id: 8, name_ar: 'وردي', name_en: 'Pink', hex_code: '#EC4899' },
 ];
 
 export const mockSizes: Size[] = [
@@ -13,6 +16,8 @@ export const mockSizes: Size[] = [
   { id: 2, name_ar: 'متوسط', name_en: 'Medium' },
   { id: 3, name_ar: 'كبير', name_en: 'Large' },
   { id: 4, name_ar: 'كبير جداً', name_en: 'X-Large' },
+  { id: 5, name_ar: 'صغير جداً', name_en: 'X-Small' },
+  { id: 6, name_ar: 'كبير جداً جداً', name_en: 'XX-Large' },
 ];
 
 export const mockCategories: Category[] = [
@@ -21,6 +26,9 @@ export const mockCategories: Category[] = [
   { id: 3, name_ar: 'أجهزة منزلية', name_en: 'Home Appliances', slug_ar: 'اجهزة-منزلية', slug_en: 'home-appliances', parent_id: null, products_count: 35 },
   { id: 4, name_ar: 'هواتف ذكية', name_en: 'Smartphones', slug_ar: 'هواتف-ذكية', slug_en: 'smartphones', parent_id: 1, products_count: 28 },
   { id: 5, name_ar: 'رجالي', name_en: 'Men', slug_ar: 'رجالي', slug_en: 'men', parent_id: 2, products_count: 65 },
+  { id: 6, name_ar: 'نسائي', name_en: 'Women', slug_ar: 'نسائي', slug_en: 'women', parent_id: 2, products_count: 55 },
+  { id: 7, name_ar: 'أطفال', name_en: 'Kids', slug_ar: 'اطفال', slug_en: 'kids', parent_id: 2, products_count: 40 },
+  { id: 8, name_ar: 'لابتوب', name_en: 'Laptops', slug_ar: 'لابتوب', slug_en: 'laptops', parent_id: 1, products_count: 17 },
 ];
 
 export const mockBrands: Brand[] = [
@@ -28,12 +36,24 @@ export const mockBrands: Brand[] = [
   { id: 2, name_ar: 'أبل', name_en: 'Apple' },
   { id: 3, name_ar: 'نايكي', name_en: 'Nike' },
   { id: 4, name_ar: 'أديداس', name_en: 'Adidas' },
+  { id: 5, name_ar: 'سوني', name_en: 'Sony' },
+  { id: 6, name_ar: 'إل جي', name_en: 'LG' },
 ];
 
 export const mockUsers: User[] = [
   { id: 1, name: 'أحمد محمد', email: 'ahmed@example.com', phone: '+966501234567', created_at: '2024-01-15' },
   { id: 2, name: 'سارة أحمد', email: 'sara@example.com', phone: '+966507654321', created_at: '2024-02-20' },
   { id: 3, name: 'محمد علي', email: 'mohamed@example.com', phone: '+966509876543', created_at: '2024-03-10' },
+  { id: 4, name: 'فاطمة حسن', email: 'fatima@example.com', phone: '+966508765432', created_at: '2024-04-05' },
+  { id: 5, name: 'خالد عبدالله', email: 'khaled@example.com', phone: '+966506543210', created_at: '2024-05-12' },
+];
+
+export const mockPromoCodes: PromoCode[] = [
+  { id: 1, code: 'SAVE10', value: 10, is_percentage: true, expires_at: '2025-06-30', is_active: true, usage_limit: 100, times_used: 45 },
+  { id: 2, code: 'FLAT50', value: 50, is_percentage: false, expires_at: '2025-03-15', is_active: true, usage_limit: 50, times_used: 12 },
+  { id: 3, code: 'SUMMER20', value: 20, is_percentage: true, expires_at: '2025-08-31', is_active: true, usage_limit: 200, times_used: 89 },
+  { id: 4, code: 'WELCOME15', value: 15, is_percentage: true, expires_at: '2025-12-31', is_active: true, usage_limit: 1000, times_used: 234 },
+  { id: 5, code: 'EXPIRED2024', value: 25, is_percentage: true, expires_at: '2024-12-31', is_active: false, usage_limit: 100, times_used: 100 },
 ];
 
 export const mockProducts: Product[] = [
@@ -133,6 +153,14 @@ export const mockProducts: Product[] = [
   },
 ];
 
+export const mockReviews: Review[] = [
+  { id: 1, product_id: 1, user_id: 1, rating: 5, comment: 'منتج ممتاز جداً وجودة عالية', created_at: '2024-12-10', product: mockProducts[0], user: mockUsers[0] },
+  { id: 2, product_id: 1, user_id: 2, rating: 4, comment: 'جيد لكن السعر مرتفع قليلاً', created_at: '2024-12-12', product: mockProducts[0], user: mockUsers[1] },
+  { id: 3, product_id: 2, user_id: 3, rating: 5, comment: 'قماش ممتاز ومريح جداً', created_at: '2024-12-15', product: mockProducts[1], user: mockUsers[2] },
+  { id: 4, product_id: 3, user_id: 4, rating: 5, comment: 'أفضل هاتف استخدمته', created_at: '2024-12-18', product: mockProducts[2], user: mockUsers[3] },
+  { id: 5, product_id: 2, user_id: 5, rating: 3, comment: 'جودة متوسطة', created_at: '2024-12-20', product: mockProducts[1], user: mockUsers[4] },
+];
+
 export const mockOrders: Order[] = [
   {
     id: 'ORD-001',
@@ -230,6 +258,42 @@ export const mockOrders: Order[] = [
     created_at: '2024-12-20',
     updated_at: '2024-12-21',
     user: mockUsers[1],
+    items: []
+  },
+  {
+    id: 'ORD-006',
+    user_id: 4,
+    address_id: 4,
+    payment_gateway_id: 1,
+    delivery_method_id: 1,
+    total_price: 2150,
+    subtotal_price: 2000,
+    shipping_cost: 50,
+    tax_amount: 100,
+    discount_amount: 0,
+    promo_code: null,
+    status: 'pending',
+    created_at: '2024-12-22',
+    updated_at: '2024-12-22',
+    user: mockUsers[3],
+    items: []
+  },
+  {
+    id: 'ORD-007',
+    user_id: 5,
+    address_id: 5,
+    payment_gateway_id: 2,
+    delivery_method_id: 1,
+    total_price: 1250,
+    subtotal_price: 1150,
+    shipping_cost: 50,
+    tax_amount: 50,
+    discount_amount: 0,
+    promo_code: null,
+    status: 'processing',
+    created_at: '2024-12-23',
+    updated_at: '2024-12-23',
+    user: mockUsers[4],
     items: []
   },
 ];

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { mockOrders } from '@/data/mockData';
+import { Order } from '@/types';
 import { OrderStatusBadge } from '@/components/admin/OrderStatusBadge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,8 +20,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Search, Eye, Download } from 'lucide-react';
-import { OrderStatus } from '@/types';
+import { Pagination } from '@/components/admin/Pagination';
+import { ExcelActions } from '@/components/admin/ExcelActions';
+import { usePagination } from '@/hooks/usePagination';
+import { Search, Eye } from 'lucide-react';
 
 const statusOptions: { value: string; label: string }[] = [
   { value: 'all', label: 'جميع الحالات' },
@@ -34,14 +37,60 @@ const statusOptions: { value: string; label: string }[] = [
 export default function Orders() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
+  const [orders, setOrders] = useState<Order[]>(mockOrders);
 
-  const filteredOrders = mockOrders.filter((order) => {
+  const filteredOrders = orders.filter((order) => {
     const matchesSearch = 
       order.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
       order.user?.name.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = selectedStatus === 'all' || order.status === selectedStatus;
     return matchesSearch && matchesStatus;
   });
+
+  const { 
+    currentPage, 
+    totalPages, 
+    paginatedItems, 
+    setCurrentPage, 
+    totalItems, 
+    itemsPerPage,
+    resetToFirstPage 
+  } = usePagination(filteredOrders, { itemsPerPage: 10 });
+
+  useEffect(() => {
+    resetToFirstPage();
+  }, [searchQuery, selectedStatus]);
+
+  const handleImport = (data: Record<string, unknown>[]) => {
+    const newOrders: Order[] = data.map((item) => ({
+      id: String(item['رقم الطلب'] || ''),
+      user_id: Number(item['رقم العميل'] || 0),
+      address_id: 1,
+      payment_gateway_id: 1,
+      delivery_method_id: 1,
+      total_price: Number(item['الإجمالي'] || 0),
+      subtotal_price: Number(item['المبلغ الفرعي'] || 0),
+      shipping_cost: Number(item['الشحن'] || 0),
+      tax_amount: Number(item['الضريبة'] || 0),
+      discount_amount: 0,
+      promo_code: null,
+      status: (item['الحالة'] as Order['status']) || 'pending',
+      created_at: String(item['التاريخ'] || new Date().toISOString()),
+      updated_at: new Date().toISOString(),
+    }));
+    setOrders([...orders, ...newOrders]);
+  };
+
+  const exportColumns = [
+    { key: 'id' as keyof Order, header: 'رقم الطلب' },
+    { key: 'user_id' as keyof Order, header: 'رقم العميل' },
+    { key: 'subtotal_price' as keyof Order, header: 'المبلغ الفرعي' },
+    { key: 'shipping_cost' as keyof Order, header: 'الشحن' },
+    { key: 'tax_amount' as keyof Order, header: 'الضريبة' },
+    { key: 'total_price' as keyof Order, header: 'الإجمالي' },
+    { key: 'status' as keyof Order, header: 'الحالة' },
+    { key: 'created_at' as keyof Order, header: 'التاريخ' },
+  ];
 
   return (
     <AdminLayout title="الطلبات">
@@ -72,10 +121,12 @@ export default function Orders() {
               </SelectContent>
             </Select>
           </div>
-          <Button variant="outline" className="gap-2">
-            <Download className="h-4 w-4" />
-            تصدير
-          </Button>
+          <ExcelActions
+            data={orders as unknown as Record<string, unknown>[]}
+            columns={exportColumns}
+            filename="الطلبات"
+            onImport={handleImport}
+          />
         </div>
 
         {/* Orders Table */}
@@ -94,7 +145,7 @@ export default function Orders() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredOrders.map((order) => (
+              {paginatedItems.map((order) => (
                 <TableRow key={order.id} className="cursor-pointer transition-colors hover:bg-muted/50">
                   <TableCell className="font-medium">{order.id}</TableCell>
                   <TableCell>
@@ -121,6 +172,14 @@ export default function Orders() {
               ))}
             </TableBody>
           </Table>
+          
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            totalItems={totalItems}
+            itemsPerPage={itemsPerPage}
+          />
         </div>
       </div>
     </AdminLayout>
