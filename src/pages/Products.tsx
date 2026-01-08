@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AdminLayout } from '@/layouts/AdminLayout';
-import { mockProducts, mockCategories, mockBrands } from '@/data/mockData';
+import { mockProducts, mockCategories } from '@/data/mockData';
+import { Product } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -18,28 +19,77 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Pagination } from '@/components/admin/Pagination';
+import { ExcelActions } from '@/components/admin/ExcelActions';
+import { usePagination } from '@/hooks/usePagination';
 import { Plus, Search, Edit, Trash2, Eye, EyeOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export default function Products() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [products, setProducts] = useState<Product[]>(mockProducts);
 
-  const filteredProducts = mockProducts.filter((product) => {
+  const filteredProducts = products.filter((product) => {
     const matchesSearch = product.name_ar.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory === 'all' || product.category_id.toString() === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
-  const getLowestPrice = (product: typeof mockProducts[0]) => {
+  const { 
+    currentPage, 
+    totalPages, 
+    paginatedItems, 
+    setCurrentPage, 
+    totalItems, 
+    itemsPerPage,
+    resetToFirstPage 
+  } = usePagination(filteredProducts, { itemsPerPage: 10 });
+
+  useEffect(() => {
+    resetToFirstPage();
+  }, [searchQuery, selectedCategory]);
+
+  const getLowestPrice = (product: Product) => {
     if (!product.variations || product.variations.length === 0) return 0;
     return Math.min(...product.variations.map(v => v.price));
   };
 
-  const getTotalStock = (product: typeof mockProducts[0]) => {
+  const getTotalStock = (product: Product) => {
     if (!product.variations || product.variations.length === 0) return 0;
     return product.variations.reduce((sum, v) => sum + v.stock_quantity, 0);
   };
+
+  const handleImport = (data: Record<string, unknown>[]) => {
+    const newProducts: Product[] = data.map((item, index) => ({
+      id: products.length + index + 1,
+      name_ar: String(item['الاسم بالعربية'] || ''),
+      name_en: String(item['الاسم بالإنجليزية'] || ''),
+      description_ar: String(item['الوصف بالعربية'] || ''),
+      description_en: String(item['الوصف بالإنجليزية'] || ''),
+      slug_ar: '',
+      slug_en: '',
+      category_id: Number(item['رقم التصنيف'] || 0),
+      brand_id: Number(item['رقم العلامة التجارية'] || 0),
+      is_published: item['منشور'] === 'نعم',
+      meta_title_ar: '',
+      meta_title_en: '',
+      meta_description_ar: '',
+      meta_description_en: '',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    }));
+    setProducts([...products, ...newProducts]);
+  };
+
+  const exportColumns = [
+    { key: 'id' as keyof Product, header: 'الرقم' },
+    { key: 'name_ar' as keyof Product, header: 'الاسم بالعربية' },
+    { key: 'name_en' as keyof Product, header: 'الاسم بالإنجليزية' },
+    { key: 'category_id' as keyof Product, header: 'رقم التصنيف' },
+    { key: 'brand_id' as keyof Product, header: 'رقم العلامة التجارية' },
+    { key: 'is_published' as keyof Product, header: 'منشور' },
+  ];
 
   return (
     <AdminLayout title="المنتجات">
@@ -71,10 +121,18 @@ export default function Products() {
               </SelectContent>
             </Select>
           </div>
-          <Button className="gap-2">
-            <Plus className="h-4 w-4" />
-            إضافة منتج
-          </Button>
+          <div className="flex gap-2">
+            <ExcelActions
+              data={products as unknown as Record<string, unknown>[]}
+              columns={exportColumns}
+              filename="المنتجات"
+              onImport={handleImport}
+            />
+            <Button className="gap-2">
+              <Plus className="h-4 w-4" />
+              إضافة منتج
+            </Button>
+          </div>
         </div>
 
         {/* Products Table */}
@@ -92,7 +150,7 @@ export default function Products() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredProducts.map((product) => (
+              {paginatedItems.map((product) => (
                 <TableRow key={product.id} className="cursor-pointer transition-colors hover:bg-muted/50">
                   <TableCell>
                     <div className="flex items-center gap-3">
@@ -143,6 +201,14 @@ export default function Products() {
               ))}
             </TableBody>
           </Table>
+          
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            totalItems={totalItems}
+            itemsPerPage={itemsPerPage}
+          />
         </div>
       </div>
     </AdminLayout>

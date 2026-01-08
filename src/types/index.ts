@@ -64,6 +64,28 @@ export interface Size {
   name_en: string;
 }
 
+export interface PromoCode {
+  id: number;
+  code: string;
+  value: number;
+  is_percentage: boolean;
+  expires_at: string;
+  is_active: boolean;
+  usage_limit: number;
+  times_used: number;
+}
+
+export interface Review {
+  id: number;
+  product_id: number;
+  user_id: number;
+  rating: number;
+  comment: string;
+  created_at: string;
+  product?: Product;
+  user?: User;
+}
+
 export interface Order {
   id: string;
   user_id: number;

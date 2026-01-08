@@ -10,6 +10,10 @@ import Categories from "./pages/Categories";
 import Brands from "./pages/Brands";
 import Customers from "./pages/Customers";
 import Settings from "./pages/Settings";
+import Colors from "./pages/Colors";
+import Sizes from "./pages/Sizes";
+import PromoCodes from "./pages/PromoCodes";
+import Reviews from "./pages/Reviews";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -28,11 +32,10 @@ const App = () => (
           <Route path="/brands" element={<Brands />} />
           <Route path="/customers" element={<Customers />} />
           <Route path="/settings" element={<Settings />} />
-          {/* Placeholder routes */}
-          <Route path="/colors" element={<Dashboard />} />
-          <Route path="/sizes" element={<Dashboard />} />
-          <Route path="/promo-codes" element={<Dashboard />} />
-          <Route path="/reviews" element={<Dashboard />} />
+          <Route path="/colors" element={<Colors />} />
+          <Route path="/sizes" element={<Sizes />} />
+          <Route path="/promo-codes" element={<PromoCodes />} />
+          <Route path="/reviews" element={<Reviews />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
