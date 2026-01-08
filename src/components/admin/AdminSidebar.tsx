@@ -1,0 +1,79 @@
+import { NavLink, useLocation } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  Package,
+  ShoppingCart,
+  FolderTree,
+  Tag,
+  Users,
+  Settings,
+  LogOut,
+  Palette,
+  Ruler,
+  Ticket,
+  Star,
+} from 'lucide-react';
+import logo from '@/assets/logo.png';
+import { cn } from '@/lib/utils';
+
+const menuItems = [
+  { icon: LayoutDashboard, label: 'لوحة التحكم', path: '/' },
+  { icon: Package, label: 'المنتجات', path: '/products' },
+  { icon: ShoppingCart, label: 'الطلبات', path: '/orders' },
+  { icon: FolderTree, label: 'التصنيفات', path: '/categories' },
+  { icon: Tag, label: 'العلامات التجارية', path: '/brands' },
+  { icon: Palette, label: 'الألوان', path: '/colors' },
+  { icon: Ruler, label: 'المقاسات', path: '/sizes' },
+  { icon: Users, label: 'العملاء', path: '/customers' },
+  { icon: Ticket, label: 'أكواد الخصم', path: '/promo-codes' },
+  { icon: Star, label: 'التقييمات', path: '/reviews' },
+  { icon: Settings, label: 'الإعدادات', path: '/settings' },
+];
+
+export function AdminSidebar() {
+  const location = useLocation();
+
+  return (
+    <aside className="fixed right-0 top-0 z-40 h-screen w-64 bg-sidebar text-sidebar-foreground">
+      <div className="flex h-full flex-col">
+        {/* Logo */}
+        <div className="flex h-20 items-center justify-center border-b border-sidebar-border px-4">
+          <img src={logo} alt="الخيمة" className="h-14 w-auto" />
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex-1 overflow-y-auto p-4">
+          <ul className="space-y-1">
+            {menuItems.map((item) => {
+              const isActive = location.pathname === item.path;
+              return (
+                <li key={item.path}>
+                  <NavLink
+                    to={item.path}
+                    className={cn(
+                      'flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-all duration-200',
+                      isActive
+                        ? 'bg-sidebar-primary text-sidebar-primary-foreground'
+                        : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
+                    )}
+                  >
+                    <item.icon className="h-5 w-5" />
+                    <span>{item.label}</span>
+                  </NavLink>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        {/* Logout */}
+        <div className="border-t border-sidebar-border p-4">
+          <button className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-sidebar-foreground transition-all duration-200 hover:bg-destructive hover:text-destructive-foreground">
+            <LogOut className="h-5 w-5" />
+            <span>تسجيل الخروج</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+  );
+}
