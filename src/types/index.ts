@@ -1,0 +1,113 @@
+export interface Product {
+  id: number;
+  name_ar: string;
+  name_en: string;
+  description_ar: string;
+  description_en: string;
+  slug_ar: string;
+  slug_en: string;
+  category_id: number;
+  brand_id: number;
+  is_published: boolean;
+  meta_title_ar: string;
+  meta_title_en: string;
+  meta_description_ar: string;
+  meta_description_en: string;
+  created_at: string;
+  updated_at: string;
+  category?: Category;
+  brand?: Brand;
+  variations?: ProductVariation[];
+}
+
+export interface ProductVariation {
+  id: number;
+  product_id: number;
+  color_id: number;
+  size_id: number;
+  stock_quantity: number;
+  price: number;
+  sku: string;
+  is_active: boolean;
+  color?: Color;
+  size?: Size;
+}
+
+export interface Category {
+  id: number;
+  name_ar: string;
+  name_en: string;
+  slug_ar: string;
+  slug_en: string;
+  parent_id: number | null;
+  image?: string;
+  products_count?: number;
+}
+
+export interface Brand {
+  id: number;
+  name_ar: string;
+  name_en: string;
+  logo?: string;
+}
+
+export interface Color {
+  id: number;
+  name_ar: string;
+  name_en: string;
+  hex_code: string;
+}
+
+export interface Size {
+  id: number;
+  name_ar: string;
+  name_en: string;
+}
+
+export interface Order {
+  id: string;
+  user_id: number;
+  address_id: number;
+  payment_gateway_id: number;
+  delivery_method_id: number;
+  total_price: number;
+  subtotal_price: number;
+  shipping_cost: number;
+  tax_amount: number;
+  discount_amount: number;
+  promo_code: string | null;
+  status: OrderStatus;
+  created_at: string;
+  updated_at: string;
+  user?: User;
+  items?: OrderProduct[];
+}
+
+export type OrderStatus = 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+
+export interface OrderProduct {
+  id: number;
+  order_id: string;
+  product_variation_id: number;
+  quantity: number;
+  price: number;
+  product_variation?: ProductVariation & { product?: Product };
+}
+
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  phone?: string;
+  created_at: string;
+}
+
+export interface DashboardStats {
+  totalOrders: number;
+  totalRevenue: number;
+  totalProducts: number;
+  totalCustomers: number;
+  pendingOrders: number;
+  recentOrders: Order[];
+  monthlySales: { month: string; sales: number }[];
+}
