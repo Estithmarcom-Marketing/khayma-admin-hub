@@ -1,4 +1,4 @@
-import { Product, Category, Brand, Order, User, DashboardStats, Color, Size, PromoCode, Review } from '@/types';
+import { Product, Category, Brand, Order, User, DashboardStats, Color, Size, PromoCode, Review, Admin, Role } from '@/types';
 
 export const mockColors: Color[] = [
   { id: 1, name_ar: 'أحمر', name_en: 'Red', hex_code: '#EF4444' },
@@ -46,6 +46,21 @@ export const mockUsers: User[] = [
   { id: 3, name: 'محمد علي', email: 'mohamed@example.com', phone: '+966509876543', created_at: '2024-03-10' },
   { id: 4, name: 'فاطمة حسن', email: 'fatima@example.com', phone: '+966508765432', created_at: '2024-04-05' },
   { id: 5, name: 'خالد عبدالله', email: 'khaled@example.com', phone: '+966506543210', created_at: '2024-05-12' },
+];
+
+export const mockRoles: Role[] = [
+  { id: 'admin', name_ar: 'مدير', name_en: 'Admin', description_ar: 'صلاحيات كاملة للنظام', description_en: 'Full system access' },
+  { id: 'moderator', name_ar: 'مشرف', name_en: 'Moderator', description_ar: 'إدارة المحتوى والطلبات', description_en: 'Manage content and orders' },
+  { id: 'editor', name_ar: 'محرر', name_en: 'Editor', description_ar: 'تعديل المنتجات والتصنيفات', description_en: 'Edit products and categories' },
+  { id: 'viewer', name_ar: 'مشاهد', name_en: 'Viewer', description_ar: 'عرض فقط بدون تعديل', description_en: 'View only, no editing' },
+];
+
+export const mockAdmins: Admin[] = [
+  { id: 1, name: 'عبدالرحمن الخيمة', email: 'admin@alkhayma.com', phone: '+966501111111', role: 'admin', is_active: true, created_at: '2024-01-01', last_login: '2025-01-18' },
+  { id: 2, name: 'محمد السعيد', email: 'mohamed@alkhayma.com', phone: '+966502222222', role: 'moderator', is_active: true, created_at: '2024-03-15', last_login: '2025-01-17' },
+  { id: 3, name: 'سارة العتيبي', email: 'sara@alkhayma.com', phone: '+966503333333', role: 'editor', is_active: true, created_at: '2024-06-20', last_login: '2025-01-16' },
+  { id: 4, name: 'خالد الحربي', email: 'khaled@alkhayma.com', phone: '+966504444444', role: 'viewer', is_active: false, created_at: '2024-08-10', last_login: '2024-12-01' },
+  { id: 5, name: 'نورة القحطاني', email: 'noura@alkhayma.com', phone: '+966505555555', role: 'editor', is_active: true, created_at: '2024-10-05', last_login: '2025-01-15' },
 ];
 
 export const mockPromoCodes: PromoCode[] = [
