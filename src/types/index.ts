@@ -124,6 +124,27 @@ export interface User {
   created_at: string;
 }
 
+export type AppRole = 'admin' | 'moderator' | 'editor' | 'viewer';
+
+export interface Admin {
+  id: number;
+  name: string;
+  email: string;
+  phone?: string;
+  role: AppRole;
+  is_active: boolean;
+  created_at: string;
+  last_login?: string;
+}
+
+export interface Role {
+  id: AppRole;
+  name_ar: string;
+  name_en: string;
+  description_ar: string;
+  description_en: string;
+}
+
 export interface DashboardStats {
   totalOrders: number;
   totalRevenue: number;

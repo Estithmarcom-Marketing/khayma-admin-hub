@@ -14,6 +14,7 @@ import Colors from "./pages/Colors";
 import Sizes from "./pages/Sizes";
 import PromoCodes from "./pages/PromoCodes";
 import Reviews from "./pages/Reviews";
+import Admins from "./pages/Admins";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -36,6 +37,7 @@ const App = () => (
           <Route path="/sizes" element={<Sizes />} />
           <Route path="/promo-codes" element={<PromoCodes />} />
           <Route path="/reviews" element={<Reviews />} />
+          <Route path="/admins" element={<Admins />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
