@@ -32,7 +32,8 @@ import { mockAdmins, mockRoles } from '@/data/mockData';
 import { usePagination } from '@/hooks/usePagination';
 import { Pagination } from '@/components/admin/Pagination';
 import { ExcelActions } from '@/components/admin/ExcelActions';
-import { Admin, AppRole } from '@/types';
+import { Admin, AppRole, Role } from '@/types';
+import { toast } from 'sonner';
 
 const getRoleColor = (role: AppRole) => {
   switch (role) {
@@ -49,15 +50,23 @@ const getRoleColor = (role: AppRole) => {
   }
 };
 
-const getRoleLabel = (role: AppRole) => {
-  const roleData = mockRoles.find(r => r.id === role);
-  return roleData?.name_ar || role;
-};
-
 export default function Admins() {
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('all');
   const [admins, setAdmins] = useState<Admin[]>(mockAdmins);
+  const [roles, setRoles] = useState<Role[]>(mockRoles);
+  const [editingRole, setEditingRole] = useState<Role | null>(null);
+  const [roleFormData, setRoleFormData] = useState({
+    name_ar: '',
+    name_en: '',
+    description_ar: '',
+    description_en: '',
+  });
+
+  const getRoleLabel = (role: AppRole) => {
+    const roleData = roles.find(r => r.id === role);
+    return roleData?.name_ar || role;
+  };
 
   const filteredAdmins = admins.filter(admin => {
     const matchesSearch = admin.name.includes(searchQuery) || 
@@ -102,6 +111,30 @@ export default function Admins() {
     { key: 'last_login' as const, header: 'آخر دخول' },
   ];
 
+  const openEditRoleDialog = (role: Role) => {
+    setEditingRole(role);
+    setRoleFormData({
+      name_ar: role.name_ar,
+      name_en: role.name_en,
+      description_ar: role.description_ar,
+      description_en: role.description_en,
+    });
+  };
+
+  const handleSaveRole = () => {
+    if (!editingRole) return;
+    
+    setRoles(prevRoles => 
+      prevRoles.map(r => 
+        r.id === editingRole.id 
+          ? { ...r, ...roleFormData }
+          : r
+      )
+    );
+    setEditingRole(null);
+    toast.success('تم تحديث الدور بنجاح');
+  };
+
   return (
     <AdminLayout title="إدارة المشرفين">
       <div className="space-y-6">
@@ -142,7 +175,7 @@ export default function Admins() {
                       <SelectValue placeholder="اختر الدور" />
                     </SelectTrigger>
                     <SelectContent>
-                      {mockRoles.map(role => (
+                      {roles.map(role => (
                         <SelectItem key={role.id} value={role.id}>
                           <div className="flex items-center gap-2">
                             <Shield className="h-4 w-4" />
@@ -198,7 +231,7 @@ export default function Admins() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">جميع الأدوار</SelectItem>
-                        {mockRoles.map(role => (
+                        {roles.map(role => (
                           <SelectItem key={role.id} value={role.id}>
                             {role.name_ar}
                           </SelectItem>
@@ -222,23 +255,23 @@ export default function Admins() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-12">#</TableHead>
-                      <TableHead>المشرف</TableHead>
-                      <TableHead>الدور</TableHead>
-                      <TableHead>الحالة</TableHead>
-                      <TableHead>آخر دخول</TableHead>
-                      <TableHead>تاريخ الإنشاء</TableHead>
-                      <TableHead className="w-24">الإجراءات</TableHead>
+                      <TableHead className="text-right w-12">#</TableHead>
+                      <TableHead className="text-right">المشرف</TableHead>
+                      <TableHead className="text-right">الدور</TableHead>
+                      <TableHead className="text-right">الحالة</TableHead>
+                      <TableHead className="text-right">آخر دخول</TableHead>
+                      <TableHead className="text-right">تاريخ الإنشاء</TableHead>
+                      <TableHead className="text-right w-24">الإجراءات</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {paginatedItems.map((admin, index) => (
                       <TableRow key={admin.id}>
-                        <TableCell className="font-medium">
+                        <TableCell className="font-medium text-right">
                           {startIndex + index + 1}
                         </TableCell>
-                        <TableCell>
-                          <div className="flex flex-col">
+                        <TableCell className="text-right">
+                          <div className="flex flex-col items-start">
                             <span className="font-medium">{admin.name}</span>
                             <span className="text-sm text-muted-foreground">{admin.email}</span>
                             {admin.phone && (
@@ -246,13 +279,13 @@ export default function Admins() {
                             )}
                           </div>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="text-right">
                           <Badge className={getRoleColor(admin.role)}>
                             <Shield className="h-3 w-3 ml-1" />
                             {getRoleLabel(admin.role)}
                           </Badge>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="text-right">
                           {admin.is_active ? (
                             <Badge variant="outline" className="text-green-600 border-green-600">
                               <UserCheck className="h-3 w-3 ml-1" />
@@ -265,14 +298,14 @@ export default function Admins() {
                             </Badge>
                           )}
                         </TableCell>
-                        <TableCell className="text-muted-foreground">
+                        <TableCell className="text-muted-foreground text-right">
                           {admin.last_login || 'لم يسجل دخول'}
                         </TableCell>
-                        <TableCell className="text-muted-foreground">
+                        <TableCell className="text-muted-foreground text-right">
                           {admin.created_at}
                         </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-1">
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-1">
                             <Button variant="ghost" size="icon" className="h-8 w-8">
                               <Edit2 className="h-4 w-4" />
                             </Button>
@@ -304,7 +337,7 @@ export default function Admins() {
           {/* Roles Tab */}
           <TabsContent value="roles" className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2">
-              {mockRoles.map(role => (
+              {roles.map(role => (
                 <Card key={role.id} className="overflow-hidden">
                   <CardHeader className="pb-2">
                     <div className="flex items-center justify-between">
@@ -325,9 +358,13 @@ export default function Admins() {
                       <span className="text-sm">
                         عدد المشرفين: {admins.filter(a => a.role === role.id).length}
                       </span>
-                      <Button variant="outline" size="sm" disabled>
-                        <Shield className="h-4 w-4 ml-2" />
-                        الصلاحيات
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => openEditRoleDialog(role)}
+                      >
+                        <Edit2 className="h-4 w-4 ml-2" />
+                        تعديل
                       </Button>
                     </div>
                   </CardContent>
@@ -347,6 +384,61 @@ export default function Admins() {
             </Card>
           </TabsContent>
         </Tabs>
+
+        {/* Edit Role Dialog */}
+        <Dialog open={!!editingRole} onOpenChange={(open) => !open && setEditingRole(null)}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>تعديل الدور</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">الاسم بالعربية</label>
+                  <Input 
+                    value={roleFormData.name_ar}
+                    onChange={(e) => setRoleFormData(prev => ({ ...prev, name_ar: e.target.value }))}
+                    placeholder="مدير"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">الاسم بالإنجليزية</label>
+                  <Input 
+                    value={roleFormData.name_en}
+                    onChange={(e) => setRoleFormData(prev => ({ ...prev, name_en: e.target.value }))}
+                    placeholder="Admin"
+                    dir="ltr"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">الوصف بالعربية</label>
+                <Input 
+                  value={roleFormData.description_ar}
+                  onChange={(e) => setRoleFormData(prev => ({ ...prev, description_ar: e.target.value }))}
+                  placeholder="صلاحيات كاملة للنظام"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">الوصف بالإنجليزية</label>
+                <Input 
+                  value={roleFormData.description_en}
+                  onChange={(e) => setRoleFormData(prev => ({ ...prev, description_en: e.target.value }))}
+                  placeholder="Full system access"
+                  dir="ltr"
+                />
+              </div>
+              <div className="flex gap-2 pt-4">
+                <Button className="flex-1" onClick={handleSaveRole}>
+                  حفظ التغييرات
+                </Button>
+                <Button variant="outline" className="flex-1" onClick={() => setEditingRole(null)}>
+                  إلغاء
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </AdminLayout>
   );
