@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { AdminLayout } from '@/layouts/AdminLayout';
-import { Size, CreateSizeRequest } from '@/types/api';
+import { Size, CreateSizeRequest } from '@/types/size';
 import { sizeService } from '@/services/sizeService';
 import { PaginationMeta } from '@/types/pagination';
 import { Button } from '@/components/ui/button';

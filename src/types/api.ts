@@ -1,3 +1,5 @@
+import { Size } from './size';
+
 // ================== Base Types ==================
 export interface ApiResponse<T> {
   data: T;
@@ -32,24 +34,6 @@ export interface AdminUser {
   role?: Role;
   created_at: string;
   last_login?: string;
-}
-
-// ================== Size Types ==================
-export interface Size {
-  id: number;
-  name_ar: string;
-  name_en: string;
-  created_at?: string;
-  updated_at?: string;
-}
-
-export interface CreateSizeRequest {
-  name_ar: string;
-  name_en: string;
-}
-
-export interface UpdateSizeRequest extends Partial<CreateSizeRequest> {
-  _method?: 'patch';
 }
 
 // ================== Color Types ==================

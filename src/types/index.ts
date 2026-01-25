@@ -1,3 +1,8 @@
+import type { Size } from './size';
+import type { Color } from './api';
+
+export type { Size, Color };
+
 export interface Product {
   id: number;
   name_ar: string;
@@ -49,19 +54,6 @@ export interface Brand {
   name_ar: string;
   name_en: string;
   logo?: string;
-}
-
-export interface Color {
-  id: number;
-  name_ar: string;
-  name_en: string;
-  code: string;
-}
-
-export interface Size {
-  id: number;
-  name_ar: string;
-  name_en: string;
 }
 
 export interface PromoCode {

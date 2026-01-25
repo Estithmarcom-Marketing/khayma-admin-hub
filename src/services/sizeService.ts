@@ -1,6 +1,6 @@
 import api, { ADMIN_V1 } from '@/lib/axios';
-import { ApiResponse, Size, CreateSizeRequest, UpdateSizeRequest } from '@/types/api';
-import { SizePaginatedResponse } from '@/types/size';
+import { ApiResponse } from '@/types/api';
+import { Size, CreateSizeRequest, UpdateSizeRequest, SizePaginatedResponse } from '@/types/size';
 
 const BASE_PATH = `${ADMIN_V1}/sizes`;
 

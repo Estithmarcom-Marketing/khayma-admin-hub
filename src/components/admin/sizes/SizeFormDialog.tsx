@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Size, CreateSizeRequest } from '@/types/api';
+import { Size, CreateSizeRequest } from '@/types/size';
 import {
   Dialog,
   DialogContent,
