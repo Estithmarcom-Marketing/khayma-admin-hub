@@ -6,13 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { Pagination } from '@/components/admin/Pagination';
-import { ExcelActions } from '@/components/admin/ExcelActions';
 import { usePagination } from '@/hooks/usePagination';
 import { Plus, Search, Edit, Trash2, Tag } from 'lucide-react';
 
 export default function Brands() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [brands, setBrands] = useState<Brand[]>(mockBrands);
+  const [brands] = useState<Brand[]>(mockBrands);
 
   const filteredBrands = brands.filter((brand) =>
     brand.name_ar.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -33,21 +32,6 @@ export default function Brands() {
     resetToFirstPage();
   }, [searchQuery]);
 
-  const handleImport = (data: Record<string, unknown>[]) => {
-    const newBrands: Brand[] = data.map((item, index) => ({
-      id: brands.length + index + 1,
-      name_ar: String(item['الاسم بالعربية'] || ''),
-      name_en: String(item['الاسم بالإنجليزية'] || ''),
-    }));
-    setBrands([...brands, ...newBrands]);
-  };
-
-  const exportColumns = [
-    { key: 'id' as keyof Brand, header: 'الرقم' },
-    { key: 'name_ar' as keyof Brand, header: 'الاسم بالعربية' },
-    { key: 'name_en' as keyof Brand, header: 'الاسم بالإنجليزية' },
-  ];
-
   return (
     <AdminLayout title="العلامات التجارية">
       <div className="animate-fade-in space-y-6">
@@ -63,18 +47,10 @@ export default function Brands() {
               className="pr-10"
             />
           </div>
-          <div className="flex gap-2">
-            <ExcelActions
-              data={brands as unknown as Record<string, unknown>[]}
-              columns={exportColumns}
-              filename="العلامات_التجارية"
-              onImport={handleImport}
-            />
-            <Button className="gap-2">
-              <Plus className="h-4 w-4" />
-              إضافة علامة تجارية
-            </Button>
-          </div>
+          <Button className="gap-2">
+            <Plus className="h-4 w-4" />
+            إضافة علامة تجارية
+          </Button>
         </div>
 
         {/* Brands Grid */}

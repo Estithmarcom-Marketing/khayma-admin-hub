@@ -6,13 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { Pagination } from '@/components/admin/Pagination';
-import { ExcelActions } from '@/components/admin/ExcelActions';
 import { usePagination } from '@/hooks/usePagination';
 import { Plus, Search, Edit, Trash2 } from 'lucide-react';
 
 export default function Colors() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [colors, setColors] = useState<Color[]>(mockColors);
+  const [colors] = useState<Color[]>(mockColors);
 
   const filteredColors = colors.filter((color) =>
     color.name_ar.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -34,23 +33,6 @@ export default function Colors() {
     resetToFirstPage();
   }, [searchQuery]);
 
-  const handleImport = (data: Record<string, unknown>[]) => {
-    const newColors: Color[] = data.map((item, index) => ({
-      id: colors.length + index + 1,
-      name_ar: String(item['الاسم بالعربية'] || ''),
-      name_en: String(item['الاسم بالإنجليزية'] || ''),
-      hex_code: String(item['الكود'] || '#000000'),
-    }));
-    setColors([...colors, ...newColors]);
-  };
-
-  const exportColumns = [
-    { key: 'id' as keyof Color, header: 'الرقم' },
-    { key: 'name_ar' as keyof Color, header: 'الاسم بالعربية' },
-    { key: 'name_en' as keyof Color, header: 'الاسم بالإنجليزية' },
-    { key: 'hex_code' as keyof Color, header: 'الكود' },
-  ];
-
   return (
     <AdminLayout title="الألوان">
       <div className="animate-fade-in space-y-6">
@@ -66,18 +48,10 @@ export default function Colors() {
               className="pr-10"
             />
           </div>
-          <div className="flex gap-2">
-            <ExcelActions
-              data={colors as unknown as Record<string, unknown>[]}
-              columns={exportColumns}
-              filename="الألوان"
-              onImport={handleImport}
-            />
-            <Button className="gap-2">
-              <Plus className="h-4 w-4" />
-              إضافة لون
-            </Button>
-          </div>
+          <Button className="gap-2">
+            <Plus className="h-4 w-4" />
+            إضافة لون
+          </Button>
         </div>
 
         {/* Colors Grid */}

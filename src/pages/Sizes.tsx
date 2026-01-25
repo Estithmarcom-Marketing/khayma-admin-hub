@@ -13,13 +13,12 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Pagination } from '@/components/admin/Pagination';
-import { ExcelActions } from '@/components/admin/ExcelActions';
 import { usePagination } from '@/hooks/usePagination';
 import { Plus, Search, Edit, Trash2, Ruler } from 'lucide-react';
 
 export default function Sizes() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [sizes, setSizes] = useState<Size[]>(mockSizes);
+  const [sizes] = useState<Size[]>(mockSizes);
 
   const filteredSizes = sizes.filter((size) =>
     size.name_ar.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -40,21 +39,6 @@ export default function Sizes() {
     resetToFirstPage();
   }, [searchQuery]);
 
-  const handleImport = (data: Record<string, unknown>[]) => {
-    const newSizes: Size[] = data.map((item, index) => ({
-      id: sizes.length + index + 1,
-      name_ar: String(item['الاسم بالعربية'] || ''),
-      name_en: String(item['الاسم بالإنجليزية'] || ''),
-    }));
-    setSizes([...sizes, ...newSizes]);
-  };
-
-  const exportColumns = [
-    { key: 'id' as keyof Size, header: 'الرقم' },
-    { key: 'name_ar' as keyof Size, header: 'الاسم بالعربية' },
-    { key: 'name_en' as keyof Size, header: 'الاسم بالإنجليزية' },
-  ];
-
   return (
     <AdminLayout title="المقاسات">
       <div className="animate-fade-in space-y-6">
@@ -70,18 +54,10 @@ export default function Sizes() {
               className="pr-10"
             />
           </div>
-          <div className="flex gap-2">
-            <ExcelActions
-              data={sizes as unknown as Record<string, unknown>[]}
-              columns={exportColumns}
-              filename="المقاسات"
-              onImport={handleImport}
-            />
-            <Button className="gap-2">
-              <Plus className="h-4 w-4" />
-              إضافة مقاس
-            </Button>
-          </div>
+          <Button className="gap-2">
+            <Plus className="h-4 w-4" />
+            إضافة مقاس
+          </Button>
         </div>
 
         {/* Sizes Table */}

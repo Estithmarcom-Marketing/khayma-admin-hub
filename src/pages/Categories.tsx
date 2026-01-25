@@ -13,13 +13,12 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Pagination } from '@/components/admin/Pagination';
-import { ExcelActions } from '@/components/admin/ExcelActions';
 import { usePagination } from '@/hooks/usePagination';
 import { Plus, Search, Edit, Trash2, FolderTree } from 'lucide-react';
 
 export default function Categories() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [categories, setCategories] = useState<Category[]>(mockCategories);
+  const [categories] = useState<Category[]>(mockCategories);
 
   const filteredCategories = categories.filter((category) =>
     category.name_ar.toLowerCase().includes(searchQuery.toLowerCase())
@@ -45,27 +44,6 @@ export default function Categories() {
     return parent?.name_ar || '-';
   };
 
-  const handleImport = (data: Record<string, unknown>[]) => {
-    const newCategories: Category[] = data.map((item, index) => ({
-      id: categories.length + index + 1,
-      name_ar: String(item['الاسم بالعربية'] || ''),
-      name_en: String(item['الاسم بالإنجليزية'] || ''),
-      slug_ar: '',
-      slug_en: '',
-      parent_id: item['رقم التصنيف الأب'] ? Number(item['رقم التصنيف الأب']) : null,
-      products_count: 0,
-    }));
-    setCategories([...categories, ...newCategories]);
-  };
-
-  const exportColumns = [
-    { key: 'id' as keyof Category, header: 'الرقم' },
-    { key: 'name_ar' as keyof Category, header: 'الاسم بالعربية' },
-    { key: 'name_en' as keyof Category, header: 'الاسم بالإنجليزية' },
-    { key: 'parent_id' as keyof Category, header: 'رقم التصنيف الأب' },
-    { key: 'products_count' as keyof Category, header: 'عدد المنتجات' },
-  ];
-
   return (
     <AdminLayout title="التصنيفات">
       <div className="animate-fade-in space-y-6">
@@ -81,18 +59,10 @@ export default function Categories() {
               className="pr-10"
             />
           </div>
-          <div className="flex gap-2">
-            <ExcelActions
-              data={categories as unknown as Record<string, unknown>[]}
-              columns={exportColumns}
-              filename="التصنيفات"
-              onImport={handleImport}
-            />
-            <Button className="gap-2">
-              <Plus className="h-4 w-4" />
-              إضافة تصنيف
-            </Button>
-          </div>
+          <Button className="gap-2">
+            <Plus className="h-4 w-4" />
+            إضافة تصنيف
+          </Button>
         </div>
 
         {/* Categories Table */}

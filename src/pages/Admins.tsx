@@ -31,7 +31,6 @@ import { Search, Plus, Edit2, Trash2, Shield, UserCheck, UserX, Key } from 'luci
 import { mockAdmins, mockRoles } from '@/data/mockData';
 import { usePagination } from '@/hooks/usePagination';
 import { Pagination } from '@/components/admin/Pagination';
-import { ExcelActions } from '@/components/admin/ExcelActions';
 import { Admin, AppRole, Role } from '@/types';
 import { toast } from 'sonner';
 
@@ -78,38 +77,6 @@ export default function Admins() {
   const { paginatedItems, currentPage, totalPages, setCurrentPage, totalItems, itemsPerPage } = usePagination(filteredAdmins, { itemsPerPage: 10 });
   const startIndex = (currentPage - 1) * itemsPerPage;
 
-  const handleImport = (data: Record<string, unknown>[]) => {
-    const newAdmins: Admin[] = data.map((row, index) => ({
-      id: admins.length + index + 1,
-      name: String(row['الاسم'] || row['name'] || ''),
-      email: String(row['البريد الإلكتروني'] || row['email'] || ''),
-      phone: String(row['الهاتف'] || row['phone'] || ''),
-      role: (row['الدور'] || row['role'] || 'viewer') as AppRole,
-      is_active: row['نشط'] === 'نعم' || row['is_active'] === true,
-      created_at: new Date().toISOString().split('T')[0],
-    }));
-    setAdmins([...admins, ...newAdmins]);
-  };
-
-  const exportData = admins.map(admin => ({
-    name: admin.name,
-    email: admin.email,
-    phone: admin.phone || '',
-    role: getRoleLabel(admin.role),
-    is_active: admin.is_active ? 'نعم' : 'لا',
-    created_at: admin.created_at,
-    last_login: admin.last_login || '',
-  }));
-
-  const columns = [
-    { key: 'name' as const, header: 'الاسم' },
-    { key: 'email' as const, header: 'البريد الإلكتروني' },
-    { key: 'phone' as const, header: 'الهاتف' },
-    { key: 'role' as const, header: 'الدور' },
-    { key: 'is_active' as const, header: 'نشط' },
-    { key: 'created_at' as const, header: 'تاريخ الإنشاء' },
-    { key: 'last_login' as const, header: 'آخر دخول' },
-  ];
 
   const openEditRoleDialog = (role: Role) => {
     setEditingRole(role);
@@ -239,12 +206,6 @@ export default function Admins() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <ExcelActions
-                    data={exportData}
-                    columns={columns}
-                    filename="admins"
-                    onImport={handleImport}
-                  />
                 </div>
               </CardContent>
             </Card>

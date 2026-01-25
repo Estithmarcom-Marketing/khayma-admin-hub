@@ -1,4 +1,5 @@
 import { Bell, Search, User } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,12 +10,20 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useAuthStore } from '@/store/authStore';
 
 interface AdminHeaderProps {
   title: string;
 }
 
 export function AdminHeader({ title }: AdminHeaderProps) {
+  const navigate = useNavigate();
+  const { user, logout } = useAuthStore();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-card px-6">
       <h1 className="text-xl font-bold text-foreground">{title}</h1>
@@ -45,7 +54,7 @@ export function AdminHeader({ title }: AdminHeaderProps) {
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
                 <User className="h-4 w-4" />
               </div>
-              <span className="hidden text-sm font-medium md:inline-block">المسؤول</span>
+              <span className="hidden text-sm font-medium md:inline-block">{user?.name || 'المسؤول'}</span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-48">
@@ -54,7 +63,9 @@ export function AdminHeader({ title }: AdminHeaderProps) {
             <DropdownMenuItem>الملف الشخصي</DropdownMenuItem>
             <DropdownMenuItem>الإعدادات</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-destructive">تسجيل الخروج</DropdownMenuItem>
+            <DropdownMenuItem className="text-destructive" onClick={handleLogout}>
+              تسجيل الخروج
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
