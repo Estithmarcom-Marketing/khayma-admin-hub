@@ -13,13 +13,12 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Pagination } from '@/components/admin/Pagination';
-import { ExcelActions } from '@/components/admin/ExcelActions';
 import { usePagination } from '@/hooks/usePagination';
 import { Search, Trash2, Star, Eye } from 'lucide-react';
 
 export default function Reviews() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [reviews, setReviews] = useState<Review[]>(mockReviews);
+  const [reviews] = useState<Review[]>(mockReviews);
 
   const filteredReviews = reviews.filter((review) =>
     review.comment.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -40,27 +39,6 @@ export default function Reviews() {
   useEffect(() => {
     resetToFirstPage();
   }, [searchQuery]);
-
-  const handleImport = (data: Record<string, unknown>[]) => {
-    const newReviews: Review[] = data.map((item, index) => ({
-      id: reviews.length + index + 1,
-      product_id: Number(item['رقم المنتج'] || 0),
-      user_id: Number(item['رقم العميل'] || 0),
-      rating: Number(item['التقييم'] || 0),
-      comment: String(item['التعليق'] || ''),
-      created_at: String(item['التاريخ'] || new Date().toISOString()),
-    }));
-    setReviews([...reviews, ...newReviews]);
-  };
-
-  const exportColumns = [
-    { key: 'id' as keyof Review, header: 'الرقم' },
-    { key: 'product_id' as keyof Review, header: 'رقم المنتج' },
-    { key: 'user_id' as keyof Review, header: 'رقم العميل' },
-    { key: 'rating' as keyof Review, header: 'التقييم' },
-    { key: 'comment' as keyof Review, header: 'التعليق' },
-    { key: 'created_at' as keyof Review, header: 'التاريخ' },
-  ];
 
   const renderStars = (rating: number) => {
     return (
@@ -90,12 +68,6 @@ export default function Reviews() {
               className="pr-10"
             />
           </div>
-          <ExcelActions
-            data={reviews as unknown as Record<string, unknown>[]}
-            columns={exportColumns}
-            filename="التقييمات"
-            onImport={handleImport}
-          />
         </div>
 
         {/* Reviews Table */}

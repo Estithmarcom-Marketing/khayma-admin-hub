@@ -21,7 +21,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Pagination } from '@/components/admin/Pagination';
-import { ExcelActions } from '@/components/admin/ExcelActions';
 import { usePagination } from '@/hooks/usePagination';
 import { Search, Eye } from 'lucide-react';
 
@@ -37,7 +36,7 @@ const statusOptions: { value: string; label: string }[] = [
 export default function Orders() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
-  const [orders, setOrders] = useState<Order[]>(mockOrders);
+  const [orders] = useState<Order[]>(mockOrders);
 
   const filteredOrders = orders.filter((order) => {
     const matchesSearch = 
@@ -60,37 +59,6 @@ export default function Orders() {
   useEffect(() => {
     resetToFirstPage();
   }, [searchQuery, selectedStatus]);
-
-  const handleImport = (data: Record<string, unknown>[]) => {
-    const newOrders: Order[] = data.map((item) => ({
-      id: String(item['رقم الطلب'] || ''),
-      user_id: Number(item['رقم العميل'] || 0),
-      address_id: 1,
-      payment_gateway_id: 1,
-      delivery_method_id: 1,
-      total_price: Number(item['الإجمالي'] || 0),
-      subtotal_price: Number(item['المبلغ الفرعي'] || 0),
-      shipping_cost: Number(item['الشحن'] || 0),
-      tax_amount: Number(item['الضريبة'] || 0),
-      discount_amount: 0,
-      promo_code: null,
-      status: (item['الحالة'] as Order['status']) || 'pending',
-      created_at: String(item['التاريخ'] || new Date().toISOString()),
-      updated_at: new Date().toISOString(),
-    }));
-    setOrders([...orders, ...newOrders]);
-  };
-
-  const exportColumns = [
-    { key: 'id' as keyof Order, header: 'رقم الطلب' },
-    { key: 'user_id' as keyof Order, header: 'رقم العميل' },
-    { key: 'subtotal_price' as keyof Order, header: 'المبلغ الفرعي' },
-    { key: 'shipping_cost' as keyof Order, header: 'الشحن' },
-    { key: 'tax_amount' as keyof Order, header: 'الضريبة' },
-    { key: 'total_price' as keyof Order, header: 'الإجمالي' },
-    { key: 'status' as keyof Order, header: 'الحالة' },
-    { key: 'created_at' as keyof Order, header: 'التاريخ' },
-  ];
 
   return (
     <AdminLayout title="الطلبات">
@@ -121,12 +89,6 @@ export default function Orders() {
               </SelectContent>
             </Select>
           </div>
-          <ExcelActions
-            data={orders as unknown as Record<string, unknown>[]}
-            columns={exportColumns}
-            filename="الطلبات"
-            onImport={handleImport}
-          />
         </div>
 
         {/* Orders Table */}

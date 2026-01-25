@@ -20,7 +20,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Pagination } from '@/components/admin/Pagination';
-import { ExcelActions } from '@/components/admin/ExcelActions';
 import { usePagination } from '@/hooks/usePagination';
 import { Plus, Search, Edit, Trash2, Eye, EyeOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -28,7 +27,7 @@ import { cn } from '@/lib/utils';
 export default function Products() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [products, setProducts] = useState<Product[]>(mockProducts);
+  const [products] = useState<Product[]>(mockProducts);
 
   const filteredProducts = products.filter((product) => {
     const matchesSearch = product.name_ar.toLowerCase().includes(searchQuery.toLowerCase());
@@ -60,37 +59,6 @@ export default function Products() {
     return product.variations.reduce((sum, v) => sum + v.stock_quantity, 0);
   };
 
-  const handleImport = (data: Record<string, unknown>[]) => {
-    const newProducts: Product[] = data.map((item, index) => ({
-      id: products.length + index + 1,
-      name_ar: String(item['الاسم بالعربية'] || ''),
-      name_en: String(item['الاسم بالإنجليزية'] || ''),
-      description_ar: String(item['الوصف بالعربية'] || ''),
-      description_en: String(item['الوصف بالإنجليزية'] || ''),
-      slug_ar: '',
-      slug_en: '',
-      category_id: Number(item['رقم التصنيف'] || 0),
-      brand_id: Number(item['رقم العلامة التجارية'] || 0),
-      is_published: item['منشور'] === 'نعم',
-      meta_title_ar: '',
-      meta_title_en: '',
-      meta_description_ar: '',
-      meta_description_en: '',
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    }));
-    setProducts([...products, ...newProducts]);
-  };
-
-  const exportColumns = [
-    { key: 'id' as keyof Product, header: 'الرقم' },
-    { key: 'name_ar' as keyof Product, header: 'الاسم بالعربية' },
-    { key: 'name_en' as keyof Product, header: 'الاسم بالإنجليزية' },
-    { key: 'category_id' as keyof Product, header: 'رقم التصنيف' },
-    { key: 'brand_id' as keyof Product, header: 'رقم العلامة التجارية' },
-    { key: 'is_published' as keyof Product, header: 'منشور' },
-  ];
-
   return (
     <AdminLayout title="المنتجات">
       <div className="animate-fade-in space-y-6">
@@ -121,18 +89,10 @@ export default function Products() {
               </SelectContent>
             </Select>
           </div>
-          <div className="flex gap-2">
-            <ExcelActions
-              data={products as unknown as Record<string, unknown>[]}
-              columns={exportColumns}
-              filename="المنتجات"
-              onImport={handleImport}
-            />
-            <Button className="gap-2">
-              <Plus className="h-4 w-4" />
-              إضافة منتج
-            </Button>
-          </div>
+          <Button className="gap-2">
+            <Plus className="h-4 w-4" />
+            إضافة منتج
+          </Button>
         </div>
 
         {/* Products Table */}

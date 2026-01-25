@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Package,
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import logo from '@/assets/logo.png';
 import { cn } from '@/lib/utils';
+import { useAuthStore } from '@/store/authStore';
 
 const menuItems = [
   { icon: LayoutDashboard, label: 'لوحة التحكم', path: '/' },
@@ -34,6 +35,13 @@ const menuItems = [
 
 export function AdminSidebar() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { logout } = useAuthStore();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
 
   return (
     <aside className="fixed right-0 top-0 z-40 h-screen w-64 bg-sidebar text-sidebar-foreground">
@@ -70,7 +78,10 @@ export function AdminSidebar() {
 
         {/* Logout */}
         <div className="border-t border-sidebar-border p-4">
-          <button className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-sidebar-foreground transition-all duration-200 hover:bg-destructive hover:text-destructive-foreground">
+          <button 
+            onClick={handleLogout}
+            className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-sidebar-foreground transition-all duration-200 hover:bg-destructive hover:text-destructive-foreground"
+          >
             <LogOut className="h-5 w-5" />
             <span>تسجيل الخروج</span>
           </button>

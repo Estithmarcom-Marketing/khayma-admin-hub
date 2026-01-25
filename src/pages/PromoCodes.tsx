@@ -13,14 +13,13 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Pagination } from '@/components/admin/Pagination';
-import { ExcelActions } from '@/components/admin/ExcelActions';
 import { usePagination } from '@/hooks/usePagination';
 import { Plus, Search, Edit, Trash2, Ticket, CheckCircle, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export default function PromoCodes() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [promoCodes, setPromoCodes] = useState<PromoCode[]>(mockPromoCodes);
+  const [promoCodes] = useState<PromoCode[]>(mockPromoCodes);
 
   const filteredCodes = promoCodes.filter((code) =>
     code.code.toLowerCase().includes(searchQuery.toLowerCase())
@@ -40,31 +39,6 @@ export default function PromoCodes() {
     resetToFirstPage();
   }, [searchQuery]);
 
-  const handleImport = (data: Record<string, unknown>[]) => {
-    const newCodes: PromoCode[] = data.map((item, index) => ({
-      id: promoCodes.length + index + 1,
-      code: String(item['الكود'] || ''),
-      value: Number(item['القيمة'] || 0),
-      is_percentage: item['نسبة مئوية'] === 'نعم',
-      expires_at: String(item['تاريخ الانتهاء'] || ''),
-      is_active: item['مفعل'] === 'نعم',
-      usage_limit: Number(item['حد الاستخدام'] || 0),
-      times_used: Number(item['مرات الاستخدام'] || 0),
-    }));
-    setPromoCodes([...promoCodes, ...newCodes]);
-  };
-
-  const exportColumns = [
-    { key: 'id' as keyof PromoCode, header: 'الرقم' },
-    { key: 'code' as keyof PromoCode, header: 'الكود' },
-    { key: 'value' as keyof PromoCode, header: 'القيمة' },
-    { key: 'is_percentage' as keyof PromoCode, header: 'نسبة مئوية' },
-    { key: 'expires_at' as keyof PromoCode, header: 'تاريخ الانتهاء' },
-    { key: 'is_active' as keyof PromoCode, header: 'مفعل' },
-    { key: 'usage_limit' as keyof PromoCode, header: 'حد الاستخدام' },
-    { key: 'times_used' as keyof PromoCode, header: 'مرات الاستخدام' },
-  ];
-
   const isExpired = (date: string) => new Date(date) < new Date();
 
   return (
@@ -82,18 +56,10 @@ export default function PromoCodes() {
               className="pr-10"
             />
           </div>
-          <div className="flex gap-2">
-            <ExcelActions
-              data={promoCodes as unknown as Record<string, unknown>[]}
-              columns={exportColumns}
-              filename="أكواد_الخصم"
-              onImport={handleImport}
-            />
-            <Button className="gap-2">
-              <Plus className="h-4 w-4" />
-              إضافة كود خصم
-            </Button>
-          </div>
+          <Button className="gap-2">
+            <Plus className="h-4 w-4" />
+            إضافة كود خصم
+          </Button>
         </div>
 
         {/* Promo Codes Table */}
