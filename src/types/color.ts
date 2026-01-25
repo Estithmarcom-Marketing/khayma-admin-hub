@@ -1,24 +1,6 @@
 import { Color } from './api';
+import { PaginatedResponse } from './pagination';
 
-export interface ColorPaginationMeta {
-  current_page: number;
-  from: number;
-  last_page: number;
-  per_page: number;
-  to: number;
-  total: number;
-}
-
-export interface ColorPaginationLinks {
-  first: string | null;
-  last: string | null;
-  prev: string | null;
-  next: string | null;
-}
-
-export interface ColorPaginatedResponse {
+export interface ColorPaginatedResponse extends Omit<PaginatedResponse<Color>, 'data'> {
   colors: Color[];
-  meta: ColorPaginationMeta;
-  links: ColorPaginationLinks;
-  message?: string;
 }

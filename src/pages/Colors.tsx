@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { Color, CreateColorRequest } from '@/types/api';
 import { colorService } from '@/services/colorService';
-import { ColorPaginationMeta } from '@/types/color';
+import { PaginationMeta } from '@/types/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { LoadingState } from '@/components/ui/loading-state';
@@ -22,7 +22,7 @@ export default function Colors() {
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
-  const [paginationMeta, setPaginationMeta] = useState<ColorPaginationMeta>({
+  const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
     current_page: 1,
     from: 0,
     last_page: 1,

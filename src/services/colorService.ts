@@ -13,7 +13,7 @@ export const colorService = {
     const data = response.data?.data || response.data;
 
     return {
-      colors: data.colors || [],
+      colors: data.data || data.colors || [],
       meta: data.meta || {
         current_page: 1,
         from: 0,
