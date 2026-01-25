@@ -55,7 +55,7 @@ export interface Color {
   id: number;
   name_ar: string;
   name_en: string;
-  hex_code: string;
+  code: string;
 }
 
 export interface Size {

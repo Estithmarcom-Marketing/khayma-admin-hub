@@ -1,37 +1,193 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { AdminLayout } from '@/layouts/AdminLayout';
-import { mockColors } from '@/data/mockData';
-import { Color } from '@/types';
+import { Color, CreateColorRequest } from '@/types/api';
+import { colorService } from '@/services/colorService';
+import { ColorPaginationMeta } from '@/types/color';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
+import { LoadingState } from '@/components/ui/loading-state';
+import { ErrorState } from '@/components/ui/error-state';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Pagination } from '@/components/admin/Pagination';
-import { usePagination } from '@/hooks/usePagination';
-import { Plus, Search, Edit, Trash2 } from 'lucide-react';
+import { ColorFormDialog } from '@/components/admin/ColorFormDialog';
+import { DeleteConfirmDialog } from '@/components/admin/DeleteConfirmDialog';
+import { ColorCard } from '@/components/colors';
+import { useToast } from '@/hooks/use-toast';
+import { Plus, Search } from 'lucide-react';
 
 export default function Colors() {
+  const [colors, setColors] = useState<Color[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [colors] = useState<Color[]>(mockColors);
 
-  const filteredColors = colors.filter((color) =>
-    color.name_ar.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    color.name_en.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    color.hex_code.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const [paginationMeta, setPaginationMeta] = useState<ColorPaginationMeta>({
+    current_page: 1,
+    from: 0,
+    last_page: 1,
+    per_page: 10,
+    to: 0,
+    total: 0,
+  });
 
-  const { 
-    currentPage, 
-    totalPages, 
-    paginatedItems, 
-    setCurrentPage, 
-    totalItems, 
-    itemsPerPage,
-    resetToFirstPage 
-  } = usePagination(filteredColors, { itemsPerPage: 8 });
+  const [formDialog, setFormDialog] = useState<{
+    open: boolean;
+    color: Color | null;
+  }>({
+    open: false,
+    color: null,
+  });
+
+  const [deleteDialog, setDeleteDialog] = useState<{
+    open: boolean;
+    color: Color | null;
+  }>({
+    open: false,
+    color: null,
+  });
+
+  const { toast } = useToast();
+
+  const fetchColors = useCallback(async (page: number = 1) => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const response = await colorService.getAll(page);
+      console.log('Colors API Response:', response);
+
+      if (response?.colors && Array.isArray(response.colors)) {
+        setColors(response.colors);
+        setPaginationMeta(response.meta);
+      } else {
+        console.error('Invalid response structure:', response);
+        setColors([]);
+      }
+    } catch (err: any) {
+      const errorMessage = err?.response?.data?.message || 'فشل في تحميل الألوان';
+      setError(errorMessage);
+      setColors([]);
+      toast({
+        title: 'خطأ',
+        description: errorMessage,
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [toast]);
 
   useEffect(() => {
-    resetToFirstPage();
-  }, [searchQuery]);
+    fetchColors();
+  }, [fetchColors]);
+
+  const filteredColors = (colors ?? []).filter((color) =>
+    color.name_ar.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    color.name_en.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    color.code.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const handlePageChange = (page: number) => {
+    fetchColors(page);
+  };
+
+  const handleOpenCreateDialog = () => {
+    setFormDialog({ open: true, color: null });
+  };
+
+  const handleOpenEditDialog = (color: Color) => {
+    setFormDialog({ open: true, color });
+  };
+
+  const handleOpenDeleteDialog = (color: Color) => {
+    setDeleteDialog({ open: true, color });
+  };
+
+  const handleCloseFormDialog = () => {
+    setFormDialog({ open: false, color: null });
+  };
+
+  const handleCloseDeleteDialog = () => {
+    setDeleteDialog({ open: false, color: null });
+  };
+
+  const handleSubmitForm = async (data: CreateColorRequest) => {
+    setIsSubmitting(true);
+
+    try {
+      const isUpdate = !!formDialog.color;
+
+      if (isUpdate) {
+        const response = await colorService.update(formDialog.color.id, data);
+        console.log('Update response:', response);
+        toast({
+          title: 'نجح',
+          description: 'تم تحديث اللون بنجاح',
+        });
+      } else {
+        const response = await colorService.create(data);
+        console.log('Create response:', response);
+        toast({
+          title: 'نجح',
+          description: 'تم إضافة اللون بنجاح',
+        });
+      }
+
+      handleCloseFormDialog();
+
+      // After creating, go to page 1 to see the new item
+      // After updating, stay on current page
+      const targetPage = isUpdate ? paginationMeta.current_page : 1;
+      await fetchColors(targetPage);
+    } catch (err: any) {
+      const errorMessage =
+        err?.response?.data?.message ||
+        (formDialog.color ? 'فشل في تحديث اللون' : 'فشل في إضافة اللون');
+
+      console.error('Submit error:', err);
+      toast({
+        title: 'خطأ',
+        description: errorMessage,
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteDialog.color) return;
+
+    setIsSubmitting(true);
+
+    try {
+      await colorService.delete(deleteDialog.color.id);
+      toast({
+        title: 'نجح',
+        description: 'تم حذف اللون بنجاح',
+      });
+
+      handleCloseDeleteDialog();
+
+      const newTotal = paginationMeta.total - 1;
+      const newLastPage = Math.ceil(newTotal / paginationMeta.per_page);
+      const targetPage = paginationMeta.current_page > newLastPage
+        ? Math.max(1, newLastPage)
+        : paginationMeta.current_page;
+
+      await fetchColors(targetPage);
+    } catch (err: any) {
+      const errorMessage = err?.response?.data?.message || 'فشل في حذف اللون';
+      toast({
+        title: 'خطأ',
+        description: errorMessage,
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <AdminLayout title="الألوان">
@@ -46,53 +202,94 @@ export default function Colors() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pr-10"
+              disabled={isLoading}
             />
           </div>
-          <Button className="gap-2">
+          <Button className="gap-2" onClick={handleOpenCreateDialog}>
             <Plus className="h-4 w-4" />
             إضافة لون
           </Button>
         </div>
 
-        {/* Colors Grid */}
-        <div className="rounded-xl border border-border bg-card">
-          <div className="grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {paginatedItems.map((color) => (
-              <Card key={color.id} className="group transition-all duration-200 hover:shadow-card-hover">
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-4">
-                    <div 
-                      className="h-12 w-12 rounded-xl border-2 border-border shadow-sm"
-                      style={{ backgroundColor: color.hex_code }}
-                    />
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-foreground">{color.name_ar}</h3>
-                      <p className="text-sm text-muted-foreground">{color.name_en}</p>
-                      <p className="text-xs font-mono text-muted-foreground">{color.hex_code}</p>
-                    </div>
-                    <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-          
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={setCurrentPage}
-            totalItems={totalItems}
-            itemsPerPage={itemsPerPage}
+        {/* Error State */}
+        {error && !isLoading && (
+          <ErrorState
+            message={error}
+            onRetry={() => fetchColors(paginationMeta.current_page)}
           />
-        </div>
+        )}
+
+        {/* Loading State */}
+        {isLoading && <LoadingState />}
+
+        {/* Colors Grid */}
+        {!isLoading && !error && (
+          <div className="rounded-xl border border-border bg-card">
+            {filteredColors.length === 0 ? (
+              <EmptyState
+                icon={Search}
+                title="لا توجد ألوان"
+                description={
+                  searchQuery
+                    ? 'لم يتم العثور على نتائج مطابقة لبحثك'
+                    : 'ابدأ بإضافة لون جديد'
+                }
+                action={
+                  !searchQuery
+                    ? {
+                        label: 'إضافة لون',
+                        onClick: handleOpenCreateDialog,
+                        icon: Plus,
+                      }
+                    : undefined
+                }
+              />
+            ) : (
+              <>
+                <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                  {filteredColors.map((color) => (
+                    <ColorCard
+                      key={color.id}
+                      color={color}
+                      onEdit={handleOpenEditDialog}
+                      onDelete={handleOpenDeleteDialog}
+                    />
+                  ))}
+                </div>
+
+                {!searchQuery && (
+                  <Pagination
+                    currentPage={paginationMeta.current_page}
+                    totalPages={paginationMeta.last_page}
+                    onPageChange={handlePageChange}
+                    totalItems={paginationMeta.total}
+                    itemsPerPage={paginationMeta.per_page}
+                  />
+                )}
+              </>
+            )}
+          </div>
+        )}
       </div>
+
+      {/* Form Dialog */}
+      <ColorFormDialog
+        open={formDialog.open}
+        onOpenChange={handleCloseFormDialog}
+        onSubmit={handleSubmitForm}
+        color={formDialog.color}
+        isLoading={isSubmitting}
+      />
+
+      {/* Delete Confirmation Dialog */}
+      <DeleteConfirmDialog
+        open={deleteDialog.open}
+        onOpenChange={handleCloseDeleteDialog}
+        onConfirm={handleConfirmDelete}
+        title="تأكيد حذف اللون"
+        description={`هل أنت متأكد من حذف اللون "${deleteDialog.color?.name_ar}"؟ لا يمكن التراجع عن هذا الإجراء.`}
+        isLoading={isSubmitting}
+      />
     </AdminLayout>
   );
 }
