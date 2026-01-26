@@ -113,7 +113,7 @@ export const categoryService = {
     console.log('Extracted data:', data);
 
     // Handle different response structures
-    let subCategories = data.subCategories || data.data || data;
+    let subCategories = data.sub_categories || data.subCategories || data.data || data;
 
     // Ensure it's always an array
     if (!Array.isArray(subCategories)) {

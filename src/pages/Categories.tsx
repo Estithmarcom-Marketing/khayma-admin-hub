@@ -17,16 +17,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Pagination } from '@/components/admin/Pagination';
 import { DeleteConfirmDialog } from '@/components/admin/DeleteConfirmDialog';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Search, Edit, Trash2, FolderTree, Download, Upload, Eye, FolderPlus, MoreVertical } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, FolderTree, Download, Upload, Eye, FolderPlus } from 'lucide-react';
 
 export default function Categories() {
   const navigate = useNavigate();
@@ -232,31 +226,24 @@ export default function Categories() {
             />
           </div>
           <div className="flex items-center gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="gap-2 border-green-600 text-green-600 hover:bg-green-50 hover:text-green-700 dark:border-green-500 dark:text-green-500 dark:hover:bg-green-950"
-                >
-                  <Download className="h-4 w-4" />
-                  تصدير
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={handleExportCsv}>
-                  <Download className="ml-2 h-4 w-4" />
-                  تصدير CSV
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={handleExportExcel}>
-                  <Download className="ml-2 h-4 w-4" />
-                  تصدير Excel
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <Button
+              className="gap-2 bg-green-600 hover:bg-green-700 text-white"
+              onClick={handleExportCsv}
+            >
+              <Download className="h-4 w-4" />
+              تصدير CSV
+            </Button>
 
             <Button
-              variant="outline"
-              className="gap-2 border-blue-600 text-blue-600 hover:bg-blue-50 hover:text-blue-700 dark:border-blue-500 dark:text-blue-500 dark:hover:bg-blue-950"
+              className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
+              onClick={handleExportExcel}
+            >
+              <Download className="h-4 w-4" />
+              تصدير Excel
+            </Button>
+
+            <Button
+              className="gap-2 bg-blue-600 hover:bg-blue-700 text-white"
               onClick={() => fileInputRef.current?.click()}
             >
               <Upload className="h-4 w-4" />
@@ -364,49 +351,43 @@ export default function Categories() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-2">
                             <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8"
+                              size="sm"
+                              className="h-8 gap-1 bg-blue-600 hover:bg-blue-700 text-white"
                               onClick={() => navigate(`/categories/${category.id}`)}
                               title="عرض التفاصيل والتصنيفات الفرعية"
                             >
-                              <Eye className="h-4 w-4" />
+                              <Eye className="h-3.5 w-3.5" />
+                              عرض
                             </Button>
                             <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8"
+                              size="sm"
+                              className="h-8 gap-1 bg-amber-600 hover:bg-amber-700 text-white"
                               onClick={() => navigate(`/categories/${category.id}/edit`)}
                               title="تعديل"
                             >
-                              <Edit className="h-4 w-4" />
+                              <Edit className="h-3.5 w-3.5" />
+                              تعديل
                             </Button>
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8"
-                                >
-                                  <MoreVertical className="h-4 w-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => navigate(`/categories/${category.id}/subcategories/new`)}>
-                                  <FolderPlus className="ml-2 h-4 w-4" />
-                                  إضافة تصنيف فرعي
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onClick={() => handleOpenDeleteDialog(category)}
-                                  className="text-destructive focus:text-destructive"
-                                >
-                                  <Trash2 className="ml-2 h-4 w-4" />
-                                  حذف
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
+                            <Button
+                              size="sm"
+                              className="h-8 gap-1 bg-green-600 hover:bg-green-700 text-white"
+                              onClick={() => navigate(`/categories/${category.id}/subcategories/new`)}
+                              title="إضافة تصنيف فرعي"
+                            >
+                              <FolderPlus className="h-3.5 w-3.5" />
+                              فرعي
+                            </Button>
+                            <Button
+                              size="sm"
+                              className="h-8 gap-1 bg-red-600 hover:bg-red-700 text-white"
+                              onClick={() => handleOpenDeleteDialog(category)}
+                              title="حذف"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              حذف
+                            </Button>
                           </div>
                         </TableCell>
                       </TableRow>
