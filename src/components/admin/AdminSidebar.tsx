@@ -13,6 +13,7 @@ import {
   Ticket,
   Star,
   ShieldCheck,
+  Truck,
 } from 'lucide-react';
 import logo from '@/assets/logo.png';
 import { cn } from '@/lib/utils';
@@ -28,6 +29,7 @@ const menuItems = [
   { icon: Ruler, label: 'المقاسات', path: '/sizes' },
   { icon: Users, label: 'العملاء', path: '/customers' },
   { icon: Ticket, label: 'أكواد الخصم', path: '/promo-codes' },
+  { icon: Truck, label: 'طرق التوصيل', path: '/delivery-methods' },
   { icon: Star, label: 'التقييمات', path: '/reviews' },
   { icon: ShieldCheck, label: 'المشرفين', path: '/admins' },
   { icon: Settings, label: 'الإعدادات', path: '/settings' },

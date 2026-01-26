@@ -18,6 +18,7 @@ import Settings from "./pages/Settings";
 import Colors from "./pages/Colors";
 import Sizes from "./pages/Sizes";
 import PromoCodes from "./pages/PromoCodes";
+import DeliveryMethods from "./pages/DeliveryMethods";
 import Reviews from "./pages/Reviews";
 import Admins from "./pages/Admins";
 import NotFound from "./pages/NotFound";
@@ -47,6 +48,7 @@ const App = () => (
           <Route path="/colors" element={<ProtectedRoute><Colors /></ProtectedRoute>} />
           <Route path="/sizes" element={<ProtectedRoute><Sizes /></ProtectedRoute>} />
           <Route path="/promo-codes" element={<ProtectedRoute><PromoCodes /></ProtectedRoute>} />
+          <Route path="/delivery-methods" element={<ProtectedRoute><DeliveryMethods /></ProtectedRoute>} />
           <Route path="/reviews" element={<ProtectedRoute><Reviews /></ProtectedRoute>} />
           <Route path="/admins" element={<ProtectedRoute><Admins /></ProtectedRoute>} />
           <Route path="*" element={<NotFound />} />
