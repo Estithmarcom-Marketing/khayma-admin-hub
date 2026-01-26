@@ -1,12 +1,35 @@
 import api, { ADMIN_V1 } from '@/lib/axios';
 import { ApiResponse, Brand, CreateBrandRequest, UpdateBrandRequest } from '@/types/api';
+import { BrandPaginatedResponse } from '@/types/brand';
 
 const BASE_PATH = `${ADMIN_V1}/brands`;
 
 export const brandService = {
-  getAll: async (): Promise<ApiResponse<Brand[]>> => {
-    const response = await api.get(BASE_PATH);
-    return response.data;
+  getAll: async (page: number = 1): Promise<BrandPaginatedResponse> => {
+    const response = await api.get(`${BASE_PATH}?page=${page}`);
+    console.log('Raw API response for getAll:', response);
+
+    // Handle if response is wrapped in a data property
+    const data = response.data?.data || response.data;
+
+    return {
+      brands: data.data || data.brands || [],
+      meta: data.meta || {
+        current_page: 1,
+        from: 0,
+        last_page: 1,
+        per_page: 10,
+        to: 0,
+        total: 0,
+      },
+      links: data.links || {
+        first: null,
+        last: null,
+        prev: null,
+        next: null,
+      },
+      message: data.message,
+    };
   },
 
   getById: async (id: number): Promise<ApiResponse<Brand>> => {
