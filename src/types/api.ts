@@ -240,6 +240,12 @@ export interface Product {
   category_id: number;
   brand_id: number;
   is_published: boolean;
+  price?: number;
+  offer?: number;
+  rating?: {
+    average: number;
+    count: number;
+  };
   meta_title_ar?: string;
   meta_title_en?: string;
   meta_description_ar?: string;
@@ -253,10 +259,12 @@ export interface Product {
 }
 
 export interface ProductImage {
-  id: number;
-  product_id: number;
-  image: string;
-  is_primary: boolean;
+  id?: number;
+  product_id?: number;
+  name?: string;
+  image?: string;
+  url?: string;
+  is_primary?: boolean;
   created_at?: string;
 }
 

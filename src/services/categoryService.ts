@@ -156,4 +156,20 @@ export const categoryService = {
     const response = await api.delete(`${BASE_PATH}/${categoryId}/sub-categories/${subCategoryId}`);
     return response.data?.data || response.data;
   },
+
+  getCategoriesNoPagination: async (): Promise<Category[]> => {
+    const response = await api.get(`${BASE_PATH}/categories-no-pagination`);
+    const data = response.data?.data || response.data;
+    return data.categories || data || [];
+  },
+
+  getSubCategoriesNoPagination: async (categoryId: number): Promise<Category[]> => {
+    const response = await api.get(`${BASE_PATH}/${categoryId}/subcategories-no-pagination`);
+    const data = response.data?.data || response.data;
+    let subCategories = data.sub_categories || data.subCategories || data || [];
+    if (!Array.isArray(subCategories)) {
+      subCategories = [];
+    }
+    return subCategories;
+  },
 };

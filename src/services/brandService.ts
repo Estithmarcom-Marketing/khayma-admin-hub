@@ -68,4 +68,10 @@ export const brandService = {
     const response = await api.delete(`${BASE_PATH}/${id}`);
     return response.data;
   },
+
+  getBrandsNoPagination: async (): Promise<Brand[]> => {
+    const response = await api.get(`${BASE_PATH}/no-pagination`);
+    const data = response.data?.data || response.data;
+    return data.brands || data || [];
+  },
 };
