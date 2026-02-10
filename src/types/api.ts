@@ -277,6 +277,9 @@ export interface ProductVariation {
   price: number;
   sku: string;
   is_active: boolean;
+  offer?: number | null;
+  offer_started_date?: string | null;
+  offer_expired_date?: string | null;
   color?: Color;
   size?: Size;
   properties?: ProductVariationProperty[];

@@ -166,7 +166,7 @@ export const categoryService = {
   getSubCategoriesNoPagination: async (categoryId: number): Promise<Category[]> => {
     const response = await api.get(`${BASE_PATH}/${categoryId}/subcategories-no-pagination`);
     const data = response.data?.data || response.data;
-    let subCategories = data.sub_categories || data.subCategories || data || [];
+    let subCategories = data.sub_categories || data.subCategories ||  [];
     if (!Array.isArray(subCategories)) {
       subCategories = [];
     }

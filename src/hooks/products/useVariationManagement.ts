@@ -69,8 +69,8 @@ export function useVariationManagement(productId: number) {
         stock_quantity: variation.stock_quantity.toString(),
         is_active: variation.is_active,
         offer: variation.offer?.toString() || '',
-        offer_started_date: variation.offer_started_date || '',
-        offer_expired_date: variation.offer_expired_date || '',
+        offer_started_date: variation.offer_started_date ? variation.offer_started_date.split('T')[0] : '',
+        offer_expired_date: variation.offer_expired_date ? variation.offer_expired_date.split('T')[0] : '',
       };
       
       setVariationForm(formData);
