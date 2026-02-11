@@ -257,8 +257,8 @@ export default function Products() {
                       <TableHead className="text-right">المنتج</TableHead>
                       <TableHead className="text-right hidden md:table-cell">التصنيف</TableHead>
                       <TableHead className="text-right hidden lg:table-cell">العلامة التجارية</TableHead>
-                      <TableHead className="text-right">السعر</TableHead>
-                      <TableHead className="text-right hidden sm:table-cell">العرض</TableHead>
+                      {/* <TableHead className="text-right">السعر</TableHead> */}
+                      {/* <TableHead className="text-right hidden sm:table-cell">العرض</TableHead> */}
                       <TableHead className="text-right hidden sm:table-cell">الحالة</TableHead>
                       <TableHead className="text-right">الإجراءات</TableHead>
                     </TableRow>
@@ -294,10 +294,10 @@ export default function Products() {
                         <TableCell className="hidden lg:table-cell">
                           {product.brand?.name_ar || '-'}
                         </TableCell>
-                        <TableCell>
+                        {/* <TableCell>
                           {product.price?.toLocaleString('ar-SA') || '0'} ر.س
-                        </TableCell>
-                        <TableCell className="hidden sm:table-cell">
+                        </TableCell> */}
+                        {/* <TableCell className="hidden sm:table-cell">
                           {product.offer ? (
                             <span className="text-green-600 font-medium">
                               {product.offer.toLocaleString('ar-SA')} ر.س
@@ -305,7 +305,7 @@ export default function Products() {
                           ) : (
                             '-'
                           )}
-                        </TableCell>
+                        </TableCell> */}
                         <TableCell className="hidden sm:table-cell">
                           {product.is_published ? (
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">

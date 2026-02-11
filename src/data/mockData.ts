@@ -1,4 +1,18 @@
 import { Product, Category, Brand, Order, User, DashboardStats, Color, Size, PromoCode, Review, Admin, Role } from '@/types';
+import { Permission } from '@/types/api';
+
+export const mockPermissions: Permission[] = [
+  { id: 1, name: 'عرض المنتجات' },
+  { id: 2, name: 'إضافة المنتجات' },
+  { id: 3, name: 'تعديل المنتجات' },
+  { id: 4, name: 'حذف المنتجات' },
+  { id: 5, name: 'عرض الطلبات' },
+  { id: 6, name: 'تعديل الطلبات' },
+  { id: 7, name: 'عرض المشرفين' },
+  { id: 8, name: 'إضافة المشرفين' },
+  { id: 9, name: 'عرض التقارير' },
+  { id: 10, name: 'إدارة الإعدادات' },
+];
 
 export const mockColors: Color[] = [
   { id: 1, name_ar: 'أحمر', name_en: 'Red', hex_code: '#EF4444' },
