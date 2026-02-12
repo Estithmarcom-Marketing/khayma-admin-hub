@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Plus, Shield, UserCheck } from 'lucide-react';
 import { mockRoles, mockPermissions } from '@/data/mockData';
 import { Admin, Role } from '@/types';
+import { Role as ApiRole } from '@/types/api';
 import { useToast } from '@/hooks/use-toast';
 import { PaginationMeta } from '@/types/pagination';
 
@@ -16,10 +17,12 @@ import { AddRoleDialog, CreateRoleFormData } from '@/components/admin/admins/Add
 import { LoadingState } from '@/components/ui/loading-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { adminService } from '@/services/adminService';
+import { roleService } from '@/services/roleService';
 
 export default function Admins() {
   const [admins, setAdmins] = useState<Admin[]>([]);
   const [roles, setRoles] = useState<Role[]>(mockRoles);
+  const [apiRoles, setApiRoles] = useState<ApiRole[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -66,21 +69,41 @@ export default function Admins() {
     }
   }, [toast]);
 
+  const fetchRoles = useCallback(async () => {
+    try {
+      const response = await roleService.getAllRoles();
+      // console.log('Fetched roles:', response.data);
+      setApiRoles(response.data.roles || []);
+    } catch (err: unknown) {
+      toast({
+        title: 'خطأ',
+        description: (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'فشل في تحميل الأدوار',
+        variant: 'destructive',
+      });
+    }
+  }, [toast]);
+
   useEffect(() => {
     fetchAdmins();
-  }, [fetchAdmins]);
+    fetchRoles();
+  }, [fetchAdmins, fetchRoles]);
 
   const handlePageChange = (page: number) => {
     fetchAdmins(page);
   };
 
-  const handleAddAdmin = async (_data: AddAdminFormData) => {
+  const handleAddAdmin = async (data: AddAdminFormData) => {
     setIsSubmitting(true);
     try {
-      // TODO: wire up create API when endpoint is ready
+      await adminService.create({
+        name: data.name,
+        email: data.email,
+        password: data.password,
+        role_id: data.role_id ? Number(data.role_id) : undefined,
+      });
       toast({ title: 'نجح', description: 'تم إضافة المشرف بنجاح' });
       setAddAdminOpen(false);
-      fetchAdmins(paginationMeta.current_page);
+      fetchAdmins(1);
     } catch (err: unknown) {
       toast({
         title: 'خطأ',
@@ -185,7 +208,7 @@ export default function Admins() {
           open={addAdminOpen}
           onOpenChange={setAddAdminOpen}
           onSubmit={handleAddAdmin}
-          roles={roles}
+          roles={apiRoles}
           isLoading={isSubmitting}
         />
 

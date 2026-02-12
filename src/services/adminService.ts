@@ -29,7 +29,7 @@ export const adminService = {
         formData.append(key, String(value));
       }
     });
-    const response = await api.post(`${BASE_PATH}/store`, formData, {
+    const response = await api.post(`${BASE_PATH}/admins/admins`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
     return response.data;

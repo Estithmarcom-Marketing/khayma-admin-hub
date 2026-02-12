@@ -449,9 +449,8 @@ export interface CreateAdminRequest {
   name: string;
   email: string;
   password: string;
-  password_confirmation: string;
-  phone?: string;
-  role_id: number;
+  is_active?: boolean;
+  role_id?: number;
 }
 
 // ================== Common Questions Types ==================

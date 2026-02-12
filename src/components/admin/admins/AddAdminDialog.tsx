@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Role } from '@/types';
+import { Role } from '@/types/api';
 import {
   Dialog,
   DialogContent,
@@ -23,7 +23,6 @@ import { Loader2, Shield } from 'lucide-react';
 export interface AddAdminFormData {
   name: string;
   email: string;
-  phone: string;
   role_id: string;
   password: string;
 }
@@ -33,7 +32,6 @@ type FormErrors = Partial<Record<keyof AddAdminFormData, string>>;
 const EMPTY_FORM: AddAdminFormData = {
   name: '',
   email: '',
-  phone: '',
   role_id: '',
   password: '',
 };
@@ -130,18 +128,6 @@ export function AddAdminDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="admin-phone">رقم الهاتف</Label>
-            <Input
-              id="admin-phone"
-              value={formData.phone}
-              onChange={(e) => handleInputChange('phone', e.target.value)}
-              placeholder="+966500000000"
-              disabled={isLoading}
-              dir="ltr"
-            />
-          </div>
-
-          <div className="space-y-2">
             <Label htmlFor="admin-role">الدور</Label>
             <Select
               value={formData.role_id}
@@ -156,10 +142,10 @@ export function AddAdminDialog({
               </SelectTrigger>
               <SelectContent>
                 {roles.map((role) => (
-                  <SelectItem key={role.id} value={role.id}>
+                  <SelectItem key={role.id} value={String(role.id)}>
                     <div className="flex items-center gap-2">
                       <Shield className="h-4 w-4" />
-                      {role.name_ar}
+                      {role.name}
                     </div>
                   </SelectItem>
                 ))}
