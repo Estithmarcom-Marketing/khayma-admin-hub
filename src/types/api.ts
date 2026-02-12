@@ -453,6 +453,10 @@ export interface CreateAdminRequest {
   role_id?: number;
 }
 
+export interface UpdateAdminRequest extends Partial<CreateAdminRequest> {
+  _method?: 'patch';
+}
+
 // ================== Common Questions Types ==================
 export interface CommonQuestion {
   id: number;

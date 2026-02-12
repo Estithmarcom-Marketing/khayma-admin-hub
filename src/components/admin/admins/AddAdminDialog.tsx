@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Admin } from '@/types';
 import { Role } from '@/types/api';
 import {
   Dialog,
@@ -18,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { Loader2, Shield } from 'lucide-react';
 
 export interface AddAdminFormData {
@@ -25,6 +27,7 @@ export interface AddAdminFormData {
   email: string;
   role_id: string;
   password: string;
+  is_active: boolean;
 }
 
 type FormErrors = Partial<Record<keyof AddAdminFormData, string>>;
@@ -34,12 +37,14 @@ const EMPTY_FORM: AddAdminFormData = {
   email: '',
   role_id: '',
   password: '',
+  is_active: true,
 };
 
 interface AddAdminDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (data: AddAdminFormData) => void;
+  admin?: Admin | null;
   roles: Role[];
   isLoading?: boolean;
 }
@@ -48,20 +53,33 @@ export function AddAdminDialog({
   open,
   onOpenChange,
   onSubmit,
+  admin = null,
   roles,
   isLoading = false,
 }: AddAdminDialogProps) {
   const [formData, setFormData] = useState<AddAdminFormData>(EMPTY_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
 
+  const isEditing = !!admin;
+
   useEffect(() => {
     if (open) {
-      setFormData(EMPTY_FORM);
+      if (admin) {
+        setFormData({
+          name: admin.name,
+          email: admin.email,
+          role_id: admin.roles?.[0]?.id ? String(admin.roles[0].id) : '',
+          password: '',
+          is_active: admin.is_active,
+        });
+      } else {
+        setFormData(EMPTY_FORM);
+      }
       setErrors({});
     }
-  }, [open]);
+  }, [open, admin]);
 
-  const handleInputChange = (field: keyof AddAdminFormData, value: string) => {
+  const handleInputChange = (field: keyof AddAdminFormData, value: string | boolean) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
@@ -76,9 +94,15 @@ export function AddAdminDialog({
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email))
       newErrors.email = 'البريد الإلكتروني غير صحيح';
     if (!formData.role_id) newErrors.role_id = 'الدور مطلوب';
-    if (!formData.password.trim()) newErrors.password = 'كلمة المرور مطلوبة';
-    else if (formData.password.length < 8)
-      newErrors.password = 'كلمة المرور يجب أن تكون 8 أحرف على الأقل';
+
+    if (isEditing) {
+      if (formData.password && formData.password.length < 8)
+        newErrors.password = 'كلمة المرور يجب أن تكون 8 أحرف على الأقل';
+    } else {
+      if (!formData.password.trim()) newErrors.password = 'كلمة المرور مطلوبة';
+      else if (formData.password.length < 8)
+        newErrors.password = 'كلمة المرور يجب أن تكون 8 أحرف على الأقل';
+    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -94,8 +118,10 @@ export function AddAdminDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
-          <DialogTitle>إضافة مشرف جديد</DialogTitle>
-          <DialogDescription>أدخل بيانات المشرف الجديد</DialogDescription>
+          <DialogTitle>{isEditing ? 'تعديل المشرف' : 'إضافة مشرف جديد'}</DialogTitle>
+          <DialogDescription>
+            {isEditing ? 'تعديل بيانات المشرف' : 'أدخل بيانات المشرف الجديد'}
+          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -155,19 +181,38 @@ export function AddAdminDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="admin-password">كلمة المرور</Label>
+            <Label htmlFor="admin-password">
+              {isEditing ? 'كلمة المرور (اتركها فارغة للإبقاء على الحالية)' : 'كلمة المرور'}
+            </Label>
             <Input
               id="admin-password"
               type="password"
               value={formData.password}
               onChange={(e) => handleInputChange('password', e.target.value)}
-              placeholder="8 أحرف على الأقل"
+              placeholder={isEditing ? 'كلمة المرور الجديدة' : '8 أحرف على الأقل'}
               disabled={isLoading}
               dir="ltr"
               className={errors.password ? 'border-destructive' : ''}
             />
             {errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
           </div>
+
+          {isEditing && (
+            <div className="flex items-center justify-between">
+              <Label htmlFor="admin-active">الحالة</Label>
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-muted-foreground">
+                  {formData.is_active ? 'نشط' : 'غير نشط'}
+                </span>
+                <Switch
+                  id="admin-active"
+                  checked={formData.is_active}
+                  onCheckedChange={(checked) => handleInputChange('is_active', checked)}
+                  disabled={isLoading}
+                />
+              </div>
+            </div>
+          )}
 
           <DialogFooter className="gap-2 sm:gap-0">
             <Button
@@ -180,7 +225,7 @@ export function AddAdminDialog({
             </Button>
             <Button type="submit" disabled={isLoading}>
               {isLoading && <Loader2 className="ml-2 h-4 w-4 animate-spin" />}
-              إضافة المشرف
+              {isEditing ? 'حفظ التعديلات' : 'إضافة المشرف'}
             </Button>
           </DialogFooter>
         </form>
