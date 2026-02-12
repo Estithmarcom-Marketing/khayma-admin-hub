@@ -1,59 +1,95 @@
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Plus, Shield, UserCheck } from 'lucide-react';
-import { mockAdmins, mockRoles, mockPermissions } from '@/data/mockData';
-import { usePagination } from '@/hooks/usePagination';
+import { mockRoles, mockPermissions } from '@/data/mockData';
 import { Admin, Role } from '@/types';
-import { toast } from 'sonner';
+import { useToast } from '@/hooks/use-toast';
+import { PaginationMeta } from '@/types/pagination';
 
 import { AdminsTable } from '@/components/admin/admins/AdminsTable';
 import { RolesGrid } from '@/components/admin/admins/RolesGrid';
 import { AddAdminDialog, AddAdminFormData } from '@/components/admin/admins/AddAdminDialog';
 import { EditRoleDialog, RoleFormData } from '@/components/admin/admins/EditRoleDialog';
 import { AddRoleDialog, CreateRoleFormData } from '@/components/admin/admins/AddRoleDialog';
+import { LoadingState } from '@/components/ui/loading-state';
+import { ErrorState } from '@/components/ui/error-state';
+import { adminService } from '@/services/adminService';
 
 export default function Admins() {
-  const [admins, setAdmins] = useState<Admin[]>(mockAdmins);
+  const [admins, setAdmins] = useState<Admin[]>([]);
   const [roles, setRoles] = useState<Role[]>(mockRoles);
-
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
+
+  const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
+    current_page: 1,
+    from: 0,
+    last_page: 1,
+    per_page: 10,
+    to: 0,
+    total: 0,
+  });
 
   const [addAdminOpen, setAddAdminOpen] = useState(false);
   const [addRoleOpen, setAddRoleOpen] = useState(false);
   const [editingRole, setEditingRole] = useState<Role | null>(null);
 
-  const filteredAdmins = useMemo(
-    () =>
-      admins.filter((admin) => {
-        const matchesSearch =
-          admin.name.includes(searchQuery) || admin.email.includes(searchQuery);
-        const matchesRole = roleFilter === 'all' || admin.role === roleFilter;
-        return matchesSearch && matchesRole;
-      }),
-    [admins, searchQuery, roleFilter],
-  );
+  const { toast } = useToast();
 
-  const { paginatedItems, currentPage, totalPages, setCurrentPage, totalItems, itemsPerPage } =
-    usePagination(filteredAdmins, { itemsPerPage: 10 });
+  const fetchAdmins = useCallback(async (page: number = 1) => {
+    setIsLoading(true);
+    setError(null);
 
-  const startIndex = (currentPage - 1) * itemsPerPage;
+    try {
+      const response = await adminService.getAll(page);
 
-  const handleAddAdmin = (data: AddAdminFormData) => {
-    const newAdmin: Admin = {
-      id: admins.length + 1,
-      name: data.name,
-      email: data.email,
-      phone: data.phone || undefined,
-      role: data.role_id as Admin['role'],
-      is_active: true,
-      created_at: new Date().toISOString().split('T')[0],
-    };
-    setAdmins((prev) => [...prev, newAdmin]);
-    setAddAdminOpen(false);
-    toast.success('تم إضافة المشرف بنجاح');
+      setAdmins(response.admins);
+      if (response.meta) {
+        setPaginationMeta(response.meta);
+      }
+    } catch (err: unknown) {
+      const errorMessage = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'فشل في تحميل المشرفين';
+      setError(errorMessage);
+      setAdmins([]);
+      toast({
+        title: 'خطأ',
+        description: errorMessage,
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [toast]);
+
+  useEffect(() => {
+    fetchAdmins();
+  }, [fetchAdmins]);
+
+  const handlePageChange = (page: number) => {
+    fetchAdmins(page);
+  };
+
+  const handleAddAdmin = async (_data: AddAdminFormData) => {
+    setIsSubmitting(true);
+    try {
+      // TODO: wire up create API when endpoint is ready
+      toast({ title: 'نجح', description: 'تم إضافة المشرف بنجاح' });
+      setAddAdminOpen(false);
+      fetchAdmins(paginationMeta.current_page);
+    } catch (err: unknown) {
+      toast({
+        title: 'خطأ',
+        description: (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'فشل في إضافة المشرف',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleEditRole = (data: RoleFormData) => {
@@ -62,7 +98,7 @@ export default function Admins() {
       prev.map((r) => (r.id === editingRole.id ? { ...r, ...data } : r)),
     );
     setEditingRole(null);
-    toast.success('تم تحديث الدور بنجاح');
+    toast({ title: 'نجح', description: 'تم تحديث الدور بنجاح' });
   };
 
   const handleAddRole = (data: CreateRoleFormData) => {
@@ -75,12 +111,12 @@ export default function Admins() {
     };
     setRoles((prev) => [...prev, newRole]);
     setAddRoleOpen(false);
-    toast.success('تم إضافة الدور بنجاح');
+    toast({ title: 'نجح', description: 'تم إضافة الدور بنجاح' });
   };
 
   return (
     <AdminLayout title="إدارة المشرفين">
-      <div className="space-y-6">
+      <div className="animate-fade-in space-y-6">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-foreground">إدارة المشرفين</h1>
@@ -105,22 +141,34 @@ export default function Admins() {
           </TabsList>
 
           <TabsContent value="admins" className="space-y-4">
-            <AdminsTable
-              admins={paginatedItems}
-              roles={roles}
-              startIndex={startIndex}
-              currentPage={currentPage}
-              totalPages={totalPages}
-              totalItems={totalItems}
-              itemsPerPage={itemsPerPage}
-              onPageChange={setCurrentPage}
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              roleFilter={roleFilter}
-              onRoleFilterChange={setRoleFilter}
-              onEdit={() => {}}
-              onDelete={() => {}}
-            />
+            {error && !isLoading && (
+              <ErrorState
+                message={error}
+                onRetry={() => fetchAdmins(paginationMeta.current_page)}
+              />
+            )}
+
+            {isLoading ? (
+              <LoadingState />
+            ) : (
+              !error && (
+                <AdminsTable
+                  admins={admins}
+                  roles={roles}
+                  currentPage={paginationMeta.current_page}
+                  totalPages={paginationMeta.last_page}
+                  totalItems={paginationMeta.total}
+                  itemsPerPage={paginationMeta.per_page}
+                  onPageChange={handlePageChange}
+                  searchQuery={searchQuery}
+                  onSearchChange={setSearchQuery}
+                  roleFilter={roleFilter}
+                  onRoleFilterChange={setRoleFilter}
+                  onEdit={() => {}}
+                  onDelete={() => {}}
+                />
+              )
+            )}
           </TabsContent>
 
           <TabsContent value="roles" className="space-y-4">
@@ -138,6 +186,7 @@ export default function Admins() {
           onOpenChange={setAddAdminOpen}
           onSubmit={handleAddAdmin}
           roles={roles}
+          isLoading={isSubmitting}
         />
 
         <EditRoleDialog

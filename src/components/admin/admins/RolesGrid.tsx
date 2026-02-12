@@ -1,10 +1,10 @@
-import { Admin, AppRole, Role } from '@/types';
+import { Admin, Role } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Edit2, Plus, Shield } from 'lucide-react';
 
-const getRoleColor = (role: AppRole) => {
+const getRoleColor = (role: string) => {
   switch (role) {
     case 'admin':
       return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400';
@@ -54,7 +54,7 @@ export function RolesGrid({ roles, admins, onEditRole, onAddRole }: RolesGridPro
               <p className="text-sm text-muted-foreground mb-4">{role.description_ar}</p>
               <div className="flex items-center justify-between">
                 <span className="text-sm">
-                  عدد المشرفين: {admins.filter((a) => a.role === role.id).length}
+                  عدد المشرفين: {admins.filter((a) => a.roles.some((r) => r.name === role.id)).length}
                 </span>
                 <Button variant="outline" size="sm" onClick={() => onEditRole(role)}>
                   <Edit2 className="h-4 w-4 ml-2" />

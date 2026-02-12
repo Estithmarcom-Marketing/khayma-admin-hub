@@ -1,5 +1,4 @@
-import { Admin, AppRole, Role } from '@/types';
-import { Card, CardContent } from '@/components/ui/card';
+import { Admin, Role } from '@/types';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -19,10 +18,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Pagination } from '@/components/admin/Pagination';
-import { Search, Edit2, Trash2, Key, Shield, UserCheck, UserX } from 'lucide-react';
+import { Search, Edit, Trash2, Key, Shield, UserCheck, UserX } from 'lucide-react';
 
-const getRoleColor = (role: AppRole) => {
-  switch (role) {
+const getRoleColor = (roleName: string) => {
+  switch (roleName) {
     case 'admin':
       return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400';
     case 'moderator':
@@ -39,7 +38,6 @@ const getRoleColor = (role: AppRole) => {
 interface AdminsTableProps {
   admins: Admin[];
   roles: Role[];
-  startIndex: number;
   currentPage: number;
   totalPages: number;
   totalItems: number;
@@ -56,7 +54,6 @@ interface AdminsTableProps {
 export function AdminsTable({
   admins,
   roles,
-  startIndex,
   currentPage,
   totalPages,
   totalItems,
@@ -69,122 +66,133 @@ export function AdminsTable({
   onEdit,
   onDelete,
 }: AdminsTableProps) {
-  const getRoleLabel = (role: AppRole) => roles.find((r) => r.id === role)?.name_ar ?? role;
+  const startIndex = (currentPage - 1) * itemsPerPage;
+
+  const filteredAdmins = admins.filter((admin) => {
+    const matchesSearch =
+      admin.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      admin.email.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesRole =
+      roleFilter === 'all' || admin.roles.some((r) => r.name === roleFilter);
+    return matchesSearch && matchesRole;
+  });
 
   return (
-    <div className="space-y-4">
-      <Card>
-        <CardContent className="pt-6">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center">
-            <div className="relative flex-1 max-w-sm">
-              <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder="البحث في المشرفين..."
-                value={searchQuery}
-                onChange={(e) => onSearchChange(e.target.value)}
-                className="pr-10"
-              />
-            </div>
-            <Select value={roleFilter} onValueChange={onRoleFilterChange}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="جميع الأدوار" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">جميع الأدوار</SelectItem>
-                {roles.map((role) => (
-                  <SelectItem key={role.id} value={role.id}>
-                    {role.name_ar}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </CardContent>
-      </Card>
+    <div className="space-y-4" dir="rtl">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="البحث في المشرفين..."
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            className="pr-10"
+          />
+        </div>
+        <Select value={roleFilter} onValueChange={onRoleFilterChange}>
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder="جميع الأدوار" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">جميع الأدوار</SelectItem>
+            {roles.map((role) => (
+              <SelectItem key={role.id} value={role.id}>
+                {role.name_ar}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
 
-      <Card>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="text-right w-12">#</TableHead>
-                <TableHead className="text-right">المشرف</TableHead>
-                <TableHead className="text-right">الدور</TableHead>
-                <TableHead className="text-right">الحالة</TableHead>
-                <TableHead className="text-right">آخر دخول</TableHead>
-                <TableHead className="text-right">تاريخ الإنشاء</TableHead>
-                <TableHead className="text-right w-24">الإجراءات</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {admins.map((admin, index) => (
-                <TableRow key={admin.id}>
-                  <TableCell className="font-medium text-right">
-                    {startIndex + index + 1}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex flex-col items-start">
-                      <span className="font-medium">{admin.name}</span>
-                      <span className="text-sm text-muted-foreground">{admin.email}</span>
-                      {admin.phone && (
-                        <span className="text-xs text-muted-foreground">{admin.phone}</span>
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Badge className={getRoleColor(admin.role)}>
-                      <Shield className="h-3 w-3 ml-1" />
-                      {getRoleLabel(admin.role)}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    {admin.is_active ? (
-                      <Badge variant="outline" className="text-green-600 border-green-600">
-                        <UserCheck className="h-3 w-3 ml-1" />
-                        نشط
-                      </Badge>
+      <div className="rounded-xl border border-border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="text-right w-12">#</TableHead>
+              <TableHead className="text-right">المشرف</TableHead>
+              <TableHead className="text-right">الدور</TableHead>
+              <TableHead className="text-right">الحالة</TableHead>
+              <TableHead className="text-right">تاريخ الإنشاء</TableHead>
+              <TableHead className="text-right">الإجراءات</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filteredAdmins.map((admin, index) => (
+              <TableRow key={admin.id} className="cursor-pointer transition-colors hover:bg-muted/50">
+                <TableCell className="font-medium text-right">
+                  {startIndex + index + 1}
+                </TableCell>
+                <TableCell className="text-right">
+                  <div className="flex flex-col items-start">
+                    <span className="font-medium">{admin.name}</span>
+                    <span className="text-sm text-muted-foreground">{admin.email}</span>
+                  </div>
+                </TableCell>
+                <TableCell className="text-right">
+                  <div className="flex flex-wrap gap-1">
+                    {admin.roles.length > 0 ? (
+                      admin.roles.map((role) => (
+                        <Badge key={role.id} className={getRoleColor(role.name)}>
+                          <Shield className="h-3 w-3 ml-1" />
+                          {role.name}
+                        </Badge>
+                      ))
                     ) : (
-                      <Badge variant="outline" className="text-red-600 border-red-600">
-                        <UserX className="h-3 w-3 ml-1" />
-                        غير نشط
-                      </Badge>
+                      <span className="text-sm text-muted-foreground">—</span>
                     )}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground text-right">
-                    {admin.last_login ?? 'لم يسجل دخول'}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground text-right">
-                    {admin.created_at}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => onEdit(admin)}
-                      >
-                        <Edit2 className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <Key className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-destructive"
-                        onClick={() => onDelete(admin)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+                  </div>
+                </TableCell>
+                <TableCell className="text-right">
+                  {admin.is_active ? (
+                    <Badge variant="outline" className="text-green-600 border-green-600">
+                      <UserCheck className="h-3 w-3 ml-1" />
+                      نشط
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="text-red-600 border-red-600">
+                      <UserX className="h-3 w-3 ml-1" />
+                      غير نشط
+                    </Badge>
+                  )}
+                </TableCell>
+                <TableCell className="text-muted-foreground text-right">
+                  {admin.created_at}
+                </TableCell>
+                <TableCell className="text-right">
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      className="h-8 gap-1 bg-amber-600 hover:bg-amber-700 text-white"
+                      onClick={() => onEdit(admin)}
+                      title="تعديل"
+                    >
+                      <Edit className="h-3.5 w-3.5" />
+                      تعديل
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="h-8 gap-1 bg-blue-600 hover:bg-blue-700 text-white"
+                      title="إعادة تعيين كلمة المرور"
+                    >
+                      <Key className="h-3.5 w-3.5" />
+                      كلمة المرور
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="h-8 gap-1 bg-red-600 hover:bg-red-700 text-white"
+                      onClick={() => onDelete(admin)}
+                      title="حذف"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      حذف
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
 
       <Pagination
         currentPage={currentPage}
