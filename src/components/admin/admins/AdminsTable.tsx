@@ -1,4 +1,5 @@
-import { Admin, Role } from '@/types';
+import { Admin } from '@/types';
+import { Role } from '@/types/api';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -96,8 +97,8 @@ export function AdminsTable({
           <SelectContent>
             <SelectItem value="all">جميع الأدوار</SelectItem>
             {roles.map((role) => (
-              <SelectItem key={role.id} value={role.id}>
-                {role.name_ar}
+              <SelectItem key={role.id} value={role.name}>
+                {role.name}
               </SelectItem>
             ))}
           </SelectContent>

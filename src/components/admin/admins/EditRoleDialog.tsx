@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Role } from '@/types';
+import { Role as ApiRole, Permission } from '@/types/api';
 import {
   Dialog,
   DialogContent,
@@ -11,29 +11,24 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Loader2 } from 'lucide-react';
 
 export interface RoleFormData {
-  name_ar: string;
-  name_en: string;
-  description_ar: string;
-  description_en: string;
+  name: string;
+  permission_ids: number[];
 }
 
-type FormErrors = Partial<Record<keyof RoleFormData, string>>;
-
-const EMPTY_FORM: RoleFormData = {
-  name_ar: '',
-  name_en: '',
-  description_ar: '',
-  description_en: '',
-};
+interface FormErrors {
+  name?: string;
+}
 
 interface EditRoleDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (data: RoleFormData) => void;
-  role: Role | null;
+  role: ApiRole | null;
+  permissions: Permission[];
   isLoading?: boolean;
 }
 
@@ -42,38 +37,53 @@ export function EditRoleDialog({
   onOpenChange,
   onSubmit,
   role,
+  permissions,
   isLoading = false,
 }: EditRoleDialogProps) {
-  const [formData, setFormData] = useState<RoleFormData>(EMPTY_FORM);
+  const [formData, setFormData] = useState<RoleFormData>({ name: '', permission_ids: [] });
   const [errors, setErrors] = useState<FormErrors>({});
 
   useEffect(() => {
     if (role) {
+      const rolePermNames = role.permissions ?? [];
+      const matchedIds = permissions
+        .filter((p) => rolePermNames.includes(p.name))
+        .map((p) => p.id);
       setFormData({
-        name_ar: role.name_ar,
-        name_en: role.name_en,
-        description_ar: role.description_ar,
-        description_en: role.description_en,
+        name: role.name,
+        permission_ids: matchedIds,
       });
     } else {
-      setFormData(EMPTY_FORM);
+      setFormData({ name: '', permission_ids: [] });
     }
     setErrors({});
-  }, [role, open]);
+  }, [role, open, permissions]);
 
-  const handleInputChange = (field: keyof RoleFormData, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-    if (errors[field]) {
-      setErrors((prev) => ({ ...prev, [field]: undefined }));
-    }
+  const handleNameChange = (value: string) => {
+    setFormData((prev) => ({ ...prev, name: value }));
+    if (errors.name) setErrors({});
+  };
+
+  const togglePermission = (id: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      permission_ids: prev.permission_ids.includes(id)
+        ? prev.permission_ids.filter((p) => p !== id)
+        : [...prev.permission_ids, id],
+    }));
+  };
+
+  const selectAllPermissions = () => {
+    setFormData((prev) => ({ ...prev, permission_ids: permissions.map((p) => p.id) }));
+  };
+
+  const clearAllPermissions = () => {
+    setFormData((prev) => ({ ...prev, permission_ids: [] }));
   };
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
-
-    if (!formData.name_ar.trim()) newErrors.name_ar = 'الاسم بالعربية مطلوب';
-    if (!formData.name_en.trim()) newErrors.name_en = 'الاسم بالإنجليزية مطلوب';
-
+    if (!formData.name.trim()) newErrors.name = 'اسم الدور مطلوب';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -84,65 +94,79 @@ export function EditRoleDialog({
     onSubmit(formData);
   };
 
+  const allSelected = permissions.length > 0 && formData.permission_ids.length === permissions.length;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
           <DialogTitle>تعديل الدور</DialogTitle>
-          <DialogDescription>قم بتعديل بيانات الدور أدناه</DialogDescription>
+          <DialogDescription>قم بتعديل بيانات الدور والصلاحيات</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="role-name-ar">الاسم بالعربية</Label>
-              <Input
-                id="role-name-ar"
-                value={formData.name_ar}
-                onChange={(e) => handleInputChange('name_ar', e.target.value)}
-                placeholder="مدير"
-                disabled={isLoading}
-                className={errors.name_ar ? 'border-destructive' : ''}
-              />
-              {errors.name_ar && <p className="text-sm text-destructive">{errors.name_ar}</p>}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="role-name-en">الاسم بالإنجليزية</Label>
-              <Input
-                id="role-name-en"
-                value={formData.name_en}
-                onChange={(e) => handleInputChange('name_en', e.target.value)}
-                placeholder="Admin"
-                disabled={isLoading}
-                dir="ltr"
-                className={errors.name_en ? 'border-destructive' : ''}
-              />
-              {errors.name_en && <p className="text-sm text-destructive">{errors.name_en}</p>}
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="role-name">اسم الدور</Label>
+            <Input
+              id="role-name"
+              value={formData.name}
+              onChange={(e) => handleNameChange(e.target.value)}
+              placeholder="مدير"
+              disabled={isLoading}
+              className={errors.name ? 'border-destructive' : ''}
+            />
+            {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="role-desc-ar">الوصف بالعربية</Label>
-            <Input
-              id="role-desc-ar"
-              value={formData.description_ar}
-              onChange={(e) => handleInputChange('description_ar', e.target.value)}
-              placeholder="صلاحيات كاملة للنظام"
-              disabled={isLoading}
-            />
-          </div>
+            <div className="flex items-center justify-between">
+              <Label>الصلاحيات</Label>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-auto py-0 text-xs text-muted-foreground"
+                  onClick={selectAllPermissions}
+                  disabled={isLoading || allSelected}
+                >
+                  تحديد الكل
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-auto py-0 text-xs text-muted-foreground"
+                  onClick={clearAllPermissions}
+                  disabled={isLoading || formData.permission_ids.length === 0}
+                >
+                  إلغاء الكل
+                </Button>
+              </div>
+            </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="role-desc-en">الوصف بالإنجليزية</Label>
-            <Input
-              id="role-desc-en"
-              value={formData.description_en}
-              onChange={(e) => handleInputChange('description_en', e.target.value)}
-              placeholder="Full system access"
-              disabled={isLoading}
-              dir="ltr"
-            />
+            <div className="max-h-48 overflow-y-auto rounded-md border p-3 space-y-2">
+              {permissions.map((permission) => (
+                <div key={permission.id} className="flex items-center gap-2">
+                  <Checkbox
+                    id={`edit-perm-${permission.id}`}
+                    checked={formData.permission_ids.includes(permission.id)}
+                    onCheckedChange={() => togglePermission(permission.id)}
+                    disabled={isLoading}
+                  />
+                  <label
+                    htmlFor={`edit-perm-${permission.id}`}
+                    className="text-sm cursor-pointer select-none"
+                  >
+                    {permission.name}
+                  </label>
+                </div>
+              ))}
+            </div>
+
+            <p className="text-xs text-muted-foreground">
+              {formData.permission_ids.length} من {permissions.length} صلاحية محددة
+            </p>
           </div>
 
           <DialogFooter className="gap-2 sm:gap-0">

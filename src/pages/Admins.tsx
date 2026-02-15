@@ -3,9 +3,8 @@ import { AdminLayout } from '@/layouts/AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Plus, Shield, UserCheck } from 'lucide-react';
-import { mockRoles, mockPermissions } from '@/data/mockData';
-import { Admin, Role } from '@/types';
-import { Role as ApiRole } from '@/types/api';
+import { Admin } from '@/types';
+import { Role as ApiRole, Permission } from '@/types/api';
 import { useToast } from '@/hooks/use-toast';
 import { PaginationMeta } from '@/types/pagination';
 
@@ -22,9 +21,11 @@ import { roleService } from '@/services/roleService';
 
 export default function Admins() {
   const [admins, setAdmins] = useState<Admin[]>([]);
-  const [roles, setRoles] = useState<Role[]>(mockRoles);
   const [apiRoles, setApiRoles] = useState<ApiRole[]>([]);
+  const [permissions, setPermissions] = useState<Permission[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRolesLoading, setIsRolesLoading] = useState(true);
+  const [rolesError, setRolesError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -56,7 +57,14 @@ export default function Admins() {
   });
 
   const [addRoleOpen, setAddRoleOpen] = useState(false);
-  const [editingRole, setEditingRole] = useState<Role | null>(null);
+  const [editingRole, setEditingRole] = useState<ApiRole | null>(null);
+  const [deleteRoleDialog, setDeleteRoleDialog] = useState<{
+    open: boolean;
+    role: ApiRole | null;
+  }>({
+    open: false,
+    role: null,
+  });
 
   const { toast } = useToast();
 
@@ -86,13 +94,34 @@ export default function Admins() {
   }, [toast]);
 
   const fetchRoles = useCallback(async () => {
+    setIsRolesLoading(true);
+    setRolesError(null);
+
     try {
       const response = await roleService.getAllRoles();
-      setApiRoles(response.data.roles || []);
+      setApiRoles(response.data.roles || response.data || []);
+    } catch (err: unknown) {
+      const errorMessage = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'فشل في تحميل الأدوار';
+      setRolesError(errorMessage);
+      toast({
+        title: 'خطأ',
+        description: errorMessage,
+        variant: 'destructive',
+      });
+    } finally {
+      setIsRolesLoading(false);
+    }
+  }, [toast]);
+
+  const fetchPermissions = useCallback(async () => {
+    try {
+      const response = await roleService.getAllPermissions();
+      const data = response.data as unknown as { permissions?: Permission[] } | Permission[];
+      setPermissions(Array.isArray(data) ? data : data.permissions || []);
     } catch (err: unknown) {
       toast({
         title: 'خطأ',
-        description: (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'فشل في تحميل الأدوار',
+        description: (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'فشل في تحميل الصلاحيات',
         variant: 'destructive',
       });
     }
@@ -101,7 +130,8 @@ export default function Admins() {
   useEffect(() => {
     fetchAdmins();
     fetchRoles();
-  }, [fetchAdmins, fetchRoles]);
+    fetchPermissions();
+  }, [fetchAdmins, fetchRoles, fetchPermissions]);
 
   const handlePageChange = (page: number) => {
     fetchAdmins(page);
@@ -201,26 +231,74 @@ export default function Admins() {
     }
   };
 
-  const handleEditRole = (data: RoleFormData) => {
+  const handleEditRole = async (data: RoleFormData) => {
     if (!editingRole) return;
-    setRoles((prev) =>
-      prev.map((r) => (r.id === editingRole.id ? { ...r, ...data } : r)),
-    );
-    setEditingRole(null);
-    toast({ title: 'نجح', description: 'تم تحديث الدور بنجاح' });
+
+    setIsSubmitting(true);
+
+    try {
+      await roleService.updateRole(editingRole.id, {
+        name: data.name,
+        permissions: data.permission_ids.map((id) => ({ id })),
+      });
+      toast({ title: 'نجح', description: 'تم تحديث الدور بنجاح' });
+      setEditingRole(null);
+      await fetchRoles();
+    } catch (err: unknown) {
+      const errorMessage = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'فشل في تحديث الدور';
+      toast({
+        title: 'خطأ',
+        description: errorMessage,
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleAddRole = (data: CreateRoleFormData) => {
-    const newRole: Role = {
-      id: data.name_en.toLowerCase().replace(/\s+/g, '_') as Role['id'],
-      name_ar: data.name_ar,
-      name_en: data.name_en,
-      description_ar: data.description_ar,
-      description_en: data.description_en,
-    };
-    setRoles((prev) => [...prev, newRole]);
-    setAddRoleOpen(false);
-    toast({ title: 'نجح', description: 'تم إضافة الدور بنجاح' });
+  const handleAddRole = async (data: CreateRoleFormData) => {
+    setIsSubmitting(true);
+
+    try {
+      await roleService.createRoleWithPermissions({
+        name: data.name,
+        permissions: data.permission_ids.map((id) => ({ id })),
+      });
+      toast({ title: 'نجح', description: 'تم إضافة الدور بنجاح' });
+      setAddRoleOpen(false);
+      await fetchRoles();
+    } catch (err: unknown) {
+      const errorMessage = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'فشل في إضافة الدور';
+      toast({
+        title: 'خطأ',
+        description: errorMessage,
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleConfirmDeleteRole = async () => {
+    if (!deleteRoleDialog.role) return;
+
+    setIsSubmitting(true);
+
+    try {
+      await roleService.deleteRole(deleteRoleDialog.role.id);
+      toast({ title: 'نجح', description: 'تم حذف الدور بنجاح' });
+      setDeleteRoleDialog({ open: false, role: null });
+      await fetchRoles();
+    } catch (err: unknown) {
+      const errorMessage = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'فشل في حذف الدور';
+      toast({
+        title: 'خطأ',
+        description: errorMessage,
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -263,7 +341,7 @@ export default function Admins() {
               !error && (
                 <AdminsTable
                   admins={admins}
-                  roles={roles}
+                  roles={apiRoles}
                   currentPage={paginationMeta.current_page}
                   totalPages={paginationMeta.last_page}
                   totalItems={paginationMeta.total}
@@ -282,9 +360,12 @@ export default function Admins() {
 
           <TabsContent value="roles" className="space-y-4">
             <RolesGrid
-              roles={roles}
-              admins={admins}
+              roles={apiRoles}
+              isLoading={isRolesLoading}
+              error={rolesError}
+              onRetry={fetchRoles}
               onEditRole={setEditingRole}
+              onDeleteRole={(role) => setDeleteRoleDialog({ open: true, role })}
               onAddRole={() => setAddRoleOpen(true)}
             />
           </TabsContent>
@@ -313,13 +394,25 @@ export default function Admins() {
           onOpenChange={(open) => !open && setEditingRole(null)}
           onSubmit={handleEditRole}
           role={editingRole}
+          permissions={permissions}
+          isLoading={isSubmitting}
         />
 
         <AddRoleDialog
           open={addRoleOpen}
           onOpenChange={setAddRoleOpen}
           onSubmit={handleAddRole}
-          permissions={mockPermissions}
+          permissions={permissions}
+          isLoading={isSubmitting}
+        />
+
+        <DeleteConfirmDialog
+          open={deleteRoleDialog.open}
+          onOpenChange={(open) => !open && setDeleteRoleDialog({ open: false, role: null })}
+          onConfirm={handleConfirmDeleteRole}
+          title="تأكيد حذف الدور"
+          description={`هل أنت متأكد من حذف الدور "${deleteRoleDialog.role?.name}"؟ لا يمكن التراجع عن هذا الإجراء.`}
+          isLoading={isSubmitting}
         />
       </div>
     </AdminLayout>

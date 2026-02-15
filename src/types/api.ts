@@ -418,7 +418,10 @@ export interface UpdateReviewRequest extends Partial<CreateReviewRequest> {
 export interface Role {
   id: number;
   name: string;
-  permissions?: Permission[];
+  // guard_name?: string;
+  // users_count?: number;
+  permissions_count?: number;
+  permissions?: string[];
   created_at?: string;
   updated_at?: string;
 }

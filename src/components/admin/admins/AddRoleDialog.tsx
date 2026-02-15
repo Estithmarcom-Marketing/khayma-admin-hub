@@ -15,20 +15,14 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Loader2 } from 'lucide-react';
 
 export interface CreateRoleFormData {
-  name_ar: string;
-  name_en: string;
-  description_ar: string;
-  description_en: string;
+  name: string;
   permission_ids: number[];
 }
 
-type FormErrors = Partial<Record<'name_ar' | 'name_en', string>>;
+type FormErrors = Partial<Record<'name', string>>;
 
 const EMPTY_FORM: CreateRoleFormData = {
-  name_ar: '',
-  name_en: '',
-  description_ar: '',
-  description_en: '',
+  name: '',
   permission_ids: [],
 };
 
@@ -84,8 +78,7 @@ export function AddRoleDialog({
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
 
-    if (!formData.name_ar.trim()) newErrors.name_ar = 'الاسم بالعربية مطلوب';
-    if (!formData.name_en.trim()) newErrors.name_en = 'الاسم بالإنجليزية مطلوب';
+    if (!formData.name.trim()) newErrors.name = 'الاسم مطلوب';
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -108,58 +101,20 @@ export function AddRoleDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="new-role-name-ar">الاسم بالعربية</Label>
+              <Label htmlFor="new-role-name">اسم الدور</Label>
               <Input
-                id="new-role-name-ar"
-                value={formData.name_ar}
-                onChange={(e) => handleInputChange('name_ar', e.target.value)}
+                id="new-role-name"
+                value={formData.name}
+                onChange={(e) => handleInputChange('name', e.target.value)}
                 placeholder="مشرف"
                 disabled={isLoading}
-                className={errors.name_ar ? 'border-destructive' : ''}
+                className={errors.name ? 'border-destructive' : ''}
               />
-              {errors.name_ar && <p className="text-sm text-destructive">{errors.name_ar}</p>}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="new-role-name-en">الاسم بالإنجليزية</Label>
-              <Input
-                id="new-role-name-en"
-                value={formData.name_en}
-                onChange={(e) => handleInputChange('name_en', e.target.value)}
-                placeholder="Supervisor"
-                disabled={isLoading}
-                dir="ltr"
-                className={errors.name_en ? 'border-destructive' : ''}
-              />
-              {errors.name_en && <p className="text-sm text-destructive">{errors.name_en}</p>}
+              {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
             </div>
           </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="new-role-desc-ar">الوصف بالعربية</Label>
-            <Input
-              id="new-role-desc-ar"
-              value={formData.description_ar}
-              onChange={(e) => handleInputChange('description_ar', e.target.value)}
-              placeholder="وصف مختصر للدور"
-              disabled={isLoading}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="new-role-desc-en">الوصف بالإنجليزية</Label>
-            <Input
-              id="new-role-desc-en"
-              value={formData.description_en}
-              onChange={(e) => handleInputChange('description_en', e.target.value)}
-              placeholder="Brief role description"
-              disabled={isLoading}
-              dir="ltr"
-            />
-          </div>
-
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <Label>الصلاحيات</Label>
