@@ -1,6 +1,6 @@
 import api, { ADMIN_V1 } from '@/lib/axios';
 import { ApiResponse } from '@/types/api';
-import { CustomerPaginatedResponse } from '@/types/customer';
+import { CustomerPaginatedResponse, CustomerWithOrders } from '@/types/customer';
 
 const BASE_PATH = `${ADMIN_V1}/customers`;
 
@@ -30,6 +30,12 @@ export const customerService = {
       },
       message: data.message,
     };
+  },
+
+  getById: async (id: number): Promise<CustomerWithOrders> => {
+    const response = await api.get(`${BASE_PATH}/${id}`);
+    const data = response.data?.data || response.data;
+    return data.customer || data.data || data;
   },
 
   delete: async (id: number): Promise<ApiResponse<null>> => {

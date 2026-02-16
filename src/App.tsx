@@ -16,6 +16,7 @@ import CategoryView from "./pages/CategoryView";
 import SubcategoryForm from "./pages/SubcategoryForm";
 import Brands from "./pages/Brands";
 import Customers from "./pages/Customers";
+import CustomerView from "./pages/CustomerView";
 import Settings from "./pages/Settings";
 import Colors from "./pages/Colors";
 import Sizes from "./pages/Sizes";
@@ -50,6 +51,7 @@ const App = () => (
           <Route path="/categories/:id" element={<ProtectedRoute><CategoryView /></ProtectedRoute>} />
           <Route path="/brands" element={<ProtectedRoute><Brands /></ProtectedRoute>} />
           <Route path="/customers" element={<ProtectedRoute><Customers /></ProtectedRoute>} />
+          <Route path="/customers/:id" element={<ProtectedRoute><CustomerView /></ProtectedRoute>} />
           <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
           <Route path="/colors" element={<ProtectedRoute><Colors /></ProtectedRoute>} />
           <Route path="/sizes" element={<ProtectedRoute><Sizes /></ProtectedRoute>} />

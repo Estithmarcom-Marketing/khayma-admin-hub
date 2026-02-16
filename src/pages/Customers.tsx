@@ -19,9 +19,11 @@ import {
 import { Pagination } from '@/components/admin/Pagination';
 import { DeleteConfirmDialog } from '@/components/admin/DeleteConfirmDialog';
 import { useToast } from '@/hooks/use-toast';
-import { Search, Trash2, Mail, Phone, User, ShoppingCart } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Search, Trash2, Mail, Phone, User, ShoppingCart, Eye } from 'lucide-react';
 
 export default function Customers() {
+  const navigate = useNavigate();
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -237,6 +239,16 @@ export default function Customers() {
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-8 gap-1"
+                              onClick={() => navigate(`/customers/${customer.id}`)}
+                              title="عرض"
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                              عرض
+                            </Button>
                             <Button
                               size="sm"
                               className="h-8 gap-1 bg-red-600 hover:bg-red-700 text-white"
