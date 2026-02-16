@@ -1,0 +1,37 @@
+import api, { ADMIN_V1 } from '@/lib/axios';
+import { ApiResponse } from '@/types/api';
+import { CustomerPaginatedResponse } from '@/types/customer';
+
+const BASE_PATH = `${ADMIN_V1}/customers`;
+
+export const customerService = {
+  getAll: async (page: number = 1): Promise<CustomerPaginatedResponse> => {
+    const response = await api.get(`${BASE_PATH}?page=${page}`);
+
+    const data = response.data?.data || response.data;
+
+    return {
+      customers: data.customers || data.data || [],
+      meta: data.meta || {
+        current_page: 1,
+        from: 0,
+        last_page: 1,
+        per_page: 10,
+        to: 0,
+        total: 0,
+      },
+      links: data.links || {
+        first: null,
+        last: null,
+        prev: null,
+        next: null,
+      },
+      message: data.message,
+    };
+  },
+
+  delete: async (id: number): Promise<ApiResponse<null>> => {
+    const response = await api.delete(`${BASE_PATH}/${id}`);
+    return response.data?.data || response.data;
+  },
+};
