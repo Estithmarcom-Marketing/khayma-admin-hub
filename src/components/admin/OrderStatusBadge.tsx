@@ -22,7 +22,7 @@ const statusConfig: Record<OrderStatus, { label: string; className: string }> = 
     label: 'تم التسليم',
     className: 'bg-success/20 text-success border-success/30',
   },
-  cancelled: {
+  canceled: {
     label: 'ملغي',
     className: 'bg-destructive/20 text-destructive border-destructive/30',
   },

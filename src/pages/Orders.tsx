@@ -1,18 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { AdminLayout } from '@/layouts/AdminLayout';
-import { mockOrders } from '@/data/mockData';
-import { Order } from '@/types';
-import { OrderStatusBadge } from '@/components/admin/OrderStatusBadge';
+import { AdminOrder, OrderStatus, PaymentStatus, OrderFilters } from '@/types/order';
+import { orderService } from '@/services/orderService';
+import { PaginationMeta } from '@/types/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import {
   Select,
   SelectContent,
@@ -20,68 +12,188 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { LoadingState } from '@/components/ui/loading-state';
+import { ErrorState } from '@/components/ui/error-state';
+import { EmptyState } from '@/components/ui/empty-state';
+import { OrdersTable } from '@/components/admin/orders/OrdersTable';
 import { Pagination } from '@/components/admin/Pagination';
-import { usePagination } from '@/hooks/usePagination';
-import { Search, Eye } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { Search } from 'lucide-react';
 
-const statusOptions: { value: string; label: string }[] = [
+const orderStatusOptions: { value: string; label: string }[] = [
   { value: 'all', label: 'جميع الحالات' },
   { value: 'pending', label: 'قيد الانتظار' },
   { value: 'processing', label: 'قيد المعالجة' },
   { value: 'shipped', label: 'تم الشحن' },
   { value: 'delivered', label: 'تم التسليم' },
-  { value: 'cancelled', label: 'ملغي' },
+  { value: 'canceled', label: 'ملغي' },
+];
+
+const paymentStatusOptions: { value: string; label: string }[] = [
+  { value: 'all', label: 'جميع حالات الدفع' },
+  { value: 'pending', label: 'قيد الانتظار' },
+  { value: 'completed', label: 'مكتمل' },
+  { value: 'failed', label: 'فشل' },
+];
+
+const deliveredOptions: { value: string; label: string }[] = [
+  { value: 'all', label: 'الكل' },
+  { value: '1', label: 'تم التوصيل' },
+  { value: '0', label: 'لم يتم التوصيل' },
 ];
 
 export default function Orders() {
+  const [orders, setOrders] = useState<AdminOrder[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [appliedSearch, setAppliedSearch] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
-  const [orders] = useState<Order[]>(mockOrders);
-
-  const filteredOrders = orders.filter((order) => {
-    const matchesSearch = 
-      order.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      order.user?.name.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = selectedStatus === 'all' || order.status === selectedStatus;
-    return matchesSearch && matchesStatus;
+  const [selectedPaymentStatus, setSelectedPaymentStatus] = useState<string>('all');
+  const [selectedDelivered, setSelectedDelivered] = useState<string>('all');
+  const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
+    current_page: 1,
+    from: 0,
+    last_page: 1,
+    per_page: 10,
+    to: 0,
+    total: 0,
   });
 
-  const { 
-    currentPage, 
-    totalPages, 
-    paginatedItems, 
-    setCurrentPage, 
-    totalItems, 
-    itemsPerPage,
-    resetToFirstPage 
-  } = usePagination(filteredOrders, { itemsPerPage: 10 });
+  const { toast } = useToast();
+
+  const handleSearch = () => {
+    setAppliedSearch(searchQuery);
+  };
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      handleSearch();
+    }
+  };
+
+  const fetchOrders = useCallback(
+    async (page: number = 1) => {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const filters: OrderFilters = { page };
+
+        if (appliedSearch) {
+          filters.search = appliedSearch;
+        }
+        if (selectedStatus !== 'all') {
+          filters.order_status = selectedStatus as OrderStatus;
+        }
+        if (selectedPaymentStatus !== 'all') {
+          filters.payment_status = selectedPaymentStatus as PaymentStatus;
+        }
+        if (selectedDelivered !== 'all') {
+          filters.is_delivered = selectedDelivered === '1';
+        }
+
+        const response = await orderService.getAll(filters);
+
+        if (response?.orders && Array.isArray(response.orders)) {
+          setOrders(response.orders);
+          setPaginationMeta(response.meta);
+        } else {
+          setOrders([]);
+        }
+      } catch (err: any) {
+        const errorMessage =
+          err?.response?.data?.message || 'فشل في تحميل الطلبات';
+        setError(errorMessage);
+        setOrders([]);
+        toast({
+          title: 'خطأ',
+          description: errorMessage,
+          variant: 'destructive',
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [toast, appliedSearch, selectedStatus, selectedPaymentStatus, selectedDelivered],
+  );
 
   useEffect(() => {
-    resetToFirstPage();
-  }, [searchQuery, selectedStatus]);
+    fetchOrders(1);
+  }, [fetchOrders]);
+
+  const handlePageChange = (page: number) => {
+    fetchOrders(page);
+  };
+
+  const hasActiveFilters =
+    appliedSearch ||
+    selectedStatus !== 'all' ||
+    selectedPaymentStatus !== 'all' ||
+    selectedDelivered !== 'all';
 
   return (
     <AdminLayout title="الطلبات">
       <div className="animate-fade-in space-y-6">
-        {/* Header Actions */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-1 gap-4">
-            <div className="relative flex-1 max-w-sm">
+        {/* Header: Search + Filters */}
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-1 max-w-sm gap-2">
+            <div className="relative flex-1">
               <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 type="search"
-                placeholder="بحث برقم الطلب أو اسم العميل..."
+                placeholder="بحث في الطلبات..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={handleSearchKeyDown}
                 className="pr-10"
+                disabled={isLoading}
               />
             </div>
+            <Button onClick={handleSearch} disabled={isLoading}>
+              بحث
+            </Button>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
             <Select value={selectedStatus} onValueChange={setSelectedStatus}>
               <SelectTrigger className="w-48">
                 <SelectValue placeholder="جميع الحالات" />
               </SelectTrigger>
               <SelectContent>
-                {statusOptions.map((option) => (
+                {orderStatusOptions.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select
+              value={selectedPaymentStatus}
+              onValueChange={setSelectedPaymentStatus}
+            >
+              <SelectTrigger className="w-48">
+                <SelectValue placeholder="جميع حالات الدفع" />
+              </SelectTrigger>
+              <SelectContent>
+                {paymentStatusOptions.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select
+              value={selectedDelivered}
+              onValueChange={setSelectedDelivered}
+            >
+              <SelectTrigger className="w-48">
+                <SelectValue placeholder="حالة التوصيل" />
+              </SelectTrigger>
+              <SelectContent>
+                {deliveredOptions.map((option) => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
                   </SelectItem>
@@ -91,58 +203,44 @@ export default function Orders() {
           </div>
         </div>
 
-        {/* Orders Table */}
-        <div className="rounded-xl border border-border bg-card">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="text-right">رقم الطلب</TableHead>
-                <TableHead className="text-right">العميل</TableHead>
-                <TableHead className="text-right">المبلغ الفرعي</TableHead>
-                <TableHead className="text-right">الشحن</TableHead>
-                <TableHead className="text-right">الإجمالي</TableHead>
-                <TableHead className="text-right">الحالة</TableHead>
-                <TableHead className="text-right">التاريخ</TableHead>
-                <TableHead className="text-right">الإجراءات</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {paginatedItems.map((order) => (
-                <TableRow key={order.id} className="cursor-pointer transition-colors hover:bg-muted/50">
-                  <TableCell className="font-medium">{order.id}</TableCell>
-                  <TableCell>
-                    <div>
-                      <p className="font-medium">{order.user?.name}</p>
-                      <p className="text-sm text-muted-foreground">{order.user?.email}</p>
-                    </div>
-                  </TableCell>
-                  <TableCell>{order.subtotal_price.toLocaleString('ar-SA')} ر.س</TableCell>
-                  <TableCell>{order.shipping_cost.toLocaleString('ar-SA')} ر.س</TableCell>
-                  <TableCell className="font-semibold">{order.total_price.toLocaleString('ar-SA')} ر.س</TableCell>
-                  <TableCell>
-                    <OrderStatusBadge status={order.status} />
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {new Date(order.created_at).toLocaleDateString('ar-SA')}
-                  </TableCell>
-                  <TableCell>
-                    <Button variant="ghost" size="icon" className="h-8 w-8">
-                      <Eye className="h-4 w-4" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-          
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={setCurrentPage}
-            totalItems={totalItems}
-            itemsPerPage={itemsPerPage}
+        {/* Error State */}
+        {error && !isLoading && (
+          <ErrorState
+            message={error}
+            onRetry={() => fetchOrders(paginationMeta.current_page)}
           />
-        </div>
+        )}
+
+        {/* Loading State */}
+        {isLoading && <LoadingState />}
+
+        {/* Orders Table */}
+        {!isLoading && !error && (
+          <div className="rounded-xl border border-border bg-card">
+            {orders.length === 0 ? (
+              <EmptyState
+                icon={Search}
+                title="لا يوجد طلبات"
+                description={
+                  hasActiveFilters
+                    ? 'لم يتم العثور على نتائج مطابقة للبحث أو الفلتر'
+                    : 'لا يوجد طلبات حالياً'
+                }
+              />
+            ) : (
+              <>
+                <OrdersTable orders={orders} />
+                <Pagination
+                  currentPage={paginationMeta.current_page}
+                  totalPages={paginationMeta.last_page}
+                  onPageChange={handlePageChange}
+                  totalItems={paginationMeta.total}
+                  itemsPerPage={paginationMeta.per_page}
+                />
+              </>
+            )}
+          </div>
+        )}
       </div>
     </AdminLayout>
   );

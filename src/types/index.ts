@@ -97,7 +97,7 @@ export interface Order {
   items?: OrderProduct[];
 }
 
-export type OrderStatus = 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+export type OrderStatus = 'pending' | 'processing' | 'shipped' | 'delivered' | 'canceled';
 
 export interface OrderProduct {
   id: number;

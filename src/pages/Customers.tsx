@@ -27,6 +27,17 @@ export default function Customers() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [appliedSearch, setAppliedSearch] = useState('');
+
+  const handleSearch = () => {
+    setAppliedSearch(searchQuery);
+  };
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      handleSearch();
+    }
+  };
 
   const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
     current_page: 1,
@@ -47,12 +58,12 @@ export default function Customers() {
 
   const { toast } = useToast();
 
-  const fetchCustomers = useCallback(async (page: number = 1) => {
+  const fetchCustomers = useCallback(async (page: number = 1, search?: string) => {
     setIsLoading(true);
     setError(null);
 
     try {
-      const response = await customerService.getAll(page);
+      const response = await customerService.getAll(page, search);
 
       if (response?.customers && Array.isArray(response.customers)) {
         setCustomers(response.customers);
@@ -75,16 +86,11 @@ export default function Customers() {
   }, [toast]);
 
   useEffect(() => {
-    fetchCustomers();
-  }, [fetchCustomers]);
-
-  const filteredCustomers = (customers ?? []).filter((customer) =>
-    customer.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    customer.email.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+    fetchCustomers(1, appliedSearch || undefined);
+  }, [fetchCustomers, appliedSearch]);
 
   const handlePageChange = (page: number) => {
-    fetchCustomers(page);
+    fetchCustomers(page, appliedSearch || undefined);
   };
 
   const handleOpenDeleteDialog = (customer: Customer) => {
@@ -133,16 +139,22 @@ export default function Customers() {
       <div className="animate-fade-in space-y-6">
         {/* Header Actions */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder="بحث عن عميل..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pr-10"
-              disabled={isLoading}
-            />
+          <div className="flex flex-1 max-w-sm gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="search"
+                placeholder="بحث عن عميل..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={handleSearchKeyDown}
+                className="pr-10"
+                disabled={isLoading}
+              />
+            </div>
+            <Button onClick={handleSearch} disabled={isLoading}>
+              بحث
+            </Button>
           </div>
         </div>
 
@@ -160,7 +172,7 @@ export default function Customers() {
         {/* Customers Table */}
         {!isLoading && !error && (
           <div className="rounded-xl border border-border bg-card">
-            {filteredCustomers.length === 0 ? (
+            {customers.length === 0 ? (
               <EmptyState
                 icon={Search}
                 title="لا يوجد عملاء"
@@ -184,7 +196,7 @@ export default function Customers() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredCustomers.map((customer) => (
+                    {customers.map((customer) => (
                       <TableRow key={customer.id} className="cursor-pointer transition-colors hover:bg-muted/50">
                         <TableCell>
                           <div className="flex items-center gap-3">
@@ -241,15 +253,13 @@ export default function Customers() {
                   </TableBody>
                 </Table>
 
-                {!searchQuery && (
-                  <Pagination
-                    currentPage={paginationMeta.current_page}
-                    totalPages={paginationMeta.last_page}
-                    onPageChange={handlePageChange}
-                    totalItems={paginationMeta.total}
-                    itemsPerPage={paginationMeta.per_page}
-                  />
-                )}
+                <Pagination
+                  currentPage={paginationMeta.current_page}
+                  totalPages={paginationMeta.last_page}
+                  onPageChange={handlePageChange}
+                  totalItems={paginationMeta.total}
+                  itemsPerPage={paginationMeta.per_page}
+                />
               </>
             )}
           </div>

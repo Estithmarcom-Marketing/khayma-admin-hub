@@ -5,8 +5,10 @@ import { CustomerPaginatedResponse } from '@/types/customer';
 const BASE_PATH = `${ADMIN_V1}/customers`;
 
 export const customerService = {
-  getAll: async (page: number = 1): Promise<CustomerPaginatedResponse> => {
-    const response = await api.get(`${BASE_PATH}?page=${page}`);
+  getAll: async (page: number = 1, search?: string): Promise<CustomerPaginatedResponse> => {
+    const params = new URLSearchParams({ page: String(page) });
+    if (search) params.append('search', search);
+    const response = await api.get(`${BASE_PATH}?${params.toString()}`);
 
     const data = response.data?.data || response.data;
 

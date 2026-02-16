@@ -1,26 +1,68 @@
 import api, { ADMIN_V1 } from '@/lib/axios';
-import { ApiResponse, Order, UpdateOrderStatusRequest } from '@/types/api';
+import { ApiResponse } from '@/types/api';
+import { AdminOrder, OrderFilters, OrderPaginatedResponse } from '@/types/order';
 
 const BASE_PATH = `${ADMIN_V1}/orders`;
 
 export const orderService = {
-  getAll: async (): Promise<ApiResponse<Order[]>> => {
-    const response = await api.get(BASE_PATH);
-    return response.data;
+  getAll: async (filters: OrderFilters = {}): Promise<OrderPaginatedResponse> => {
+    const params = new URLSearchParams();
+    params.append('page', String(filters.page || 1));
+
+    if (filters.per_page) {
+      params.append('per_page', String(filters.per_page));
+    }
+    if (filters.search) {
+      params.append('search', filters.search);
+    }
+    if (filters.order_status) {
+      params.append('order_status', filters.order_status);
+    }
+    if (filters.payment_status) {
+      params.append('payment_status', filters.payment_status);
+    }
+    if (filters.is_delivered !== undefined && filters.is_delivered !== null) {
+      params.append('is_delivered', filters.is_delivered ? '1' : '0');
+    }
+
+    const response = await api.get(`${BASE_PATH}?${params.toString()}`);
+    const data = response.data?.data || response.data;
+
+    return {
+      orders: data.orders || data.data || [],
+      meta: data.meta || {
+        current_page: 1,
+        from: 0,
+        last_page: 1,
+        per_page: 10,
+        to: 0,
+        total: 0,
+      },
+      links: data.links || {
+        first: null,
+        last: null,
+        prev: null,
+        next: null,
+      },
+      message: data.message,
+    };
   },
 
-  getById: async (id: string): Promise<ApiResponse<Order>> => {
+  getById: async (id: number | string): Promise<ApiResponse<AdminOrder>> => {
     const response = await api.get(`${BASE_PATH}/${id}`);
-    return response.data;
+    return response.data?.data || response.data;
   },
 
-  updateStatus: async (id: string, data: UpdateOrderStatusRequest): Promise<ApiResponse<Order>> => {
+  updateStatus: async (
+    id: number | string,
+    data: { status: string; _method?: 'patch' },
+  ): Promise<ApiResponse<AdminOrder>> => {
     const response = await api.post(`${BASE_PATH}/${id}`, { ...data, _method: 'patch' });
-    return response.data;
+    return response.data?.data || response.data;
   },
 
-  delete: async (id: string): Promise<ApiResponse<null>> => {
+  delete: async (id: number | string): Promise<ApiResponse<null>> => {
     const response = await api.delete(`${BASE_PATH}/${id}`);
-    return response.data;
+    return response.data?.data || response.data;
   },
 };

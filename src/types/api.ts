@@ -331,7 +331,7 @@ export interface UpdateProductVariationRequest extends Partial<CreateProductVari
 }
 
 // ================== Order Types ==================
-export type OrderStatus = 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+export type OrderStatus = 'pending' | 'processing' | 'shipped' | 'delivered' | 'canceled';
 
 export interface Order {
   id: string;
