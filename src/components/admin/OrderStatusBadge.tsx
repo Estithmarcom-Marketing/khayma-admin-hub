@@ -31,6 +31,14 @@ const statusConfig: Record<OrderStatus, { label: string; className: string }> = 
 export function OrderStatusBadge({ status }: OrderStatusBadgeProps) {
   const config = statusConfig[status];
 
+  if (!config) {
+    return (
+      <span className="inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium bg-muted text-muted-foreground border-muted">
+        {status}
+      </span>
+    );
+  }
+
   return (
     <span className={cn('inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium', config.className)}>
       {config.label}
