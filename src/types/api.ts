@@ -57,12 +57,22 @@ export interface UpdateColorRequest extends Partial<CreateColorRequest> {
 }
 
 // ================== City Types ==================
+export interface CityShipment {
+  id: number;
+  cost: string;
+  estimated_delivery_days: number | null;
+  city_id: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface City {
   id: number;
   name_ar: string;
   name_en: string;
   is_active: boolean;
   can_ship: boolean;
+  shipments?: CityShipment[];
   created_at?: string;
   updated_at?: string;
 }
@@ -70,6 +80,8 @@ export interface City {
 export interface CreateCityRequest {
   name_ar: string;
   name_en: string;
+  cost: number | string;
+  estimated_delivery_days?: number | string | null;
   is_active: boolean | number;
   can_ship: boolean | number;
 }
@@ -171,6 +183,7 @@ export interface DeliveryMethod {
   name_ar: string;
   name_en: string;
   is_active: boolean;
+  has_shipping_cost: boolean;
   created_at?: string;
   updated_at?: string;
 }
@@ -179,6 +192,7 @@ export interface CreateDeliveryMethodRequest {
   name_ar: string;
   name_en: string;
   is_active: boolean | number;
+  has_shipping_cost: boolean | number;
 }
 
 export interface UpdateDeliveryMethodRequest extends Partial<CreateDeliveryMethodRequest> {

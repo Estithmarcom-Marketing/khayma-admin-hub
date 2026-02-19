@@ -240,6 +240,7 @@ export default function DeliveryMethods() {
                       <TableHead className="text-right">طريقة التوصيل</TableHead>
                       <TableHead className="text-right">الاسم بالإنجليزية</TableHead>
                       <TableHead className="text-right">الحالة</TableHead>
+                      <TableHead className="text-right">تكلفة الشحن</TableHead>
                       <TableHead className="text-right">الإجراءات</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -267,6 +268,19 @@ export default function DeliveryMethods() {
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-destructive/20 px-3 py-1 text-xs font-medium text-destructive">
                               <XCircle className="h-3 w-3" />
                               معطل
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {method.has_shipping_cost ? (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-success/20 px-3 py-1 text-xs font-medium text-success">
+                              <CheckCircle className="h-3 w-3" />
+                              نعم
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+                              <XCircle className="h-3 w-3" />
+                              لا
                             </span>
                           )}
                         </TableCell>

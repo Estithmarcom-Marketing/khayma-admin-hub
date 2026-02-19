@@ -42,10 +42,12 @@ export function DeliveryMethodFormDialog({
       name_ar: '',
       name_en: '',
       is_active: 1,
+      has_shipping_cost: 0,
     },
   });
 
   const isActive = watch('is_active');
+  const hasShippingCost = watch('has_shipping_cost');
 
   useEffect(() => {
     if (deliveryMethod) {
@@ -53,12 +55,14 @@ export function DeliveryMethodFormDialog({
         name_ar: deliveryMethod.name_ar,
         name_en: deliveryMethod.name_en,
         is_active: deliveryMethod.is_active ? 1 : 0,
+        has_shipping_cost: deliveryMethod.has_shipping_cost ? 1 : 0,
       });
     } else {
       reset({
         name_ar: '',
         name_en: '',
         is_active: 1,
+        has_shipping_cost: 0,
       });
     }
   }, [deliveryMethod, reset]);
@@ -134,6 +138,23 @@ export function DeliveryMethodFormDialog({
               id="is_active"
               checked={Boolean(isActive)}
               onCheckedChange={(checked) => setValue('is_active', checked ? 1 : 0)}
+              disabled={isLoading}
+            />
+          </div>
+
+          <div className="flex items-center justify-between rounded-lg border p-4">
+            <div className="space-y-0.5">
+              <Label htmlFor="has_shipping_cost" className="cursor-pointer">
+                له تكلفة شحن
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                تحديد ما إذا كانت هذه الطريقة تتضمن تكلفة شحن
+              </p>
+            </div>
+            <Switch
+              id="has_shipping_cost"
+              checked={Boolean(hasShippingCost)}
+              onCheckedChange={(checked) => setValue('has_shipping_cost', checked ? 1 : 0)}
               disabled={isLoading}
             />
           </div>

@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   Truck,
   HelpCircle,
+  MapPin,
 } from 'lucide-react';
 import logo from '@/assets/logo.png';
 import { cn } from '@/lib/utils';
@@ -31,6 +32,7 @@ const menuItems = [
   { icon: Users, label: 'العملاء', path: '/customers' },
   { icon: Ticket, label: 'أكواد الخصم', path: '/promo-codes' },
   { icon: Truck, label: 'طرق التوصيل', path: '/delivery-methods' },
+  { icon: MapPin, label: 'المدن', path: '/cities' },
   { icon: HelpCircle, label: 'الأسئلة الشائعة', path: '/common-questions' },
   { icon: Star, label: 'التقييمات', path: '/reviews' },
   { icon: ShieldCheck, label: 'المشرفين', path: '/admins' },
