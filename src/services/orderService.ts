@@ -53,11 +53,11 @@ export const orderService = {
     return response.data?.data || response.data;
   },
 
-  updateStatus: async (
+  update: async (
     id: number | string,
-    data: { status: string; _method?: 'patch' },
+    data: { order_status?: string; payment_status?: string; is_delivered?: boolean },
   ): Promise<ApiResponse<AdminOrder>> => {
-    const response = await api.post(`${BASE_PATH}/${id}`, { ...data, _method: 'patch' });
+    const response = await api.patch(`${BASE_PATH}/${id}`, data);
     return response.data?.data || response.data;
   },
 

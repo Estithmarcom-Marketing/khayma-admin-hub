@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { AdminOrder, OrderStatus, PaymentStatus, OrderFilters } from '@/types/order';
 import { orderService } from '@/services/orderService';
@@ -60,6 +61,7 @@ export default function Orders() {
     total: 0,
   });
 
+  const navigate = useNavigate();
   const { toast } = useToast();
 
   const handleSearch = () => {
@@ -229,7 +231,10 @@ export default function Orders() {
               />
             ) : (
               <>
-                <OrdersTable orders={orders} />
+                <OrdersTable
+                  orders={orders}
+                  onViewOrder={(order) => navigate(`/orders/${order.id}`)}
+                />
                 <Pagination
                   currentPage={paginationMeta.current_page}
                   totalPages={paginationMeta.last_page}

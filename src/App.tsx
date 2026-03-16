@@ -10,6 +10,7 @@ import Products from "./pages/Products";
 import ProductForm from "./pages/ProductForm";
 import ProductView from "./pages/ProductView";
 import Orders from "./pages/Orders";
+import OrderView from "./pages/OrderView";
 import Categories from "./pages/Categories";
 import CategoryForm from "./pages/CategoryForm";
 import CategoryView from "./pages/CategoryView";
@@ -44,6 +45,7 @@ const App = () => (
           <Route path="/products/:id" element={<ProtectedRoute><ProductView /></ProtectedRoute>} />
           <Route path="/products/:id/edit" element={<ProtectedRoute><ProductForm /></ProtectedRoute>} />
           <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
+          <Route path="/orders/:id" element={<ProtectedRoute><OrderView /></ProtectedRoute>} />
           <Route path="/categories" element={<ProtectedRoute><Categories /></ProtectedRoute>} />
           <Route path="/categories/new" element={<ProtectedRoute><CategoryForm /></ProtectedRoute>} />
           <Route path="/categories/:categoryId/subcategories/new" element={<ProtectedRoute><SubcategoryForm /></ProtectedRoute>} />

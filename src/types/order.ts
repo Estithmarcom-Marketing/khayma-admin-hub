@@ -35,17 +35,38 @@ export interface OrderPaymentMethod {
   is_active: boolean;
 }
 
+export interface Payment {
+  id: number;
+  order_id: string | number;
+  amount: string | number;
+  status: PaymentStatus;
+  transaction_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface OrderItem {
   id: number;
   order_id: number | string;
   product_variation_id: number;
   quantity: number;
   price: number;
+  product?: {
+    id: number;
+    name_ar: string;
+    name_en: string;
+    image?: string;
+  };
+  variation?: {
+    color?: { name_ar: string; hex_code?: string };
+    size?: { name_ar: string };
+  };
 }
 
 export interface AdminOrder {
   id: number;
   status: OrderStatus;
+  payment_status: PaymentStatus | null;
   subtotal: number;
   tax: number;
   shipping: number;
@@ -58,6 +79,7 @@ export interface AdminOrder {
   phone: string | null;
   delivery_method: OrderDeliveryMethod | null;
   payment_method: OrderPaymentMethod | null;
+  payments: Payment[];
   customer: OrderCustomer;
   created_at: string;
   delivered_at: string | null;
