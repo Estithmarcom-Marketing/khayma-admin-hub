@@ -1,73 +1,71 @@
-# Welcome to your Lovable project
+# Khayma Admin Hub
 
-## Project info
+A full-featured e-commerce admin dashboard built with React, TypeScript, and Tailwind CSS. It provides a centralized control panel for managing products, orders, customers, inventory, promotions, and admin users for the Khayma platform.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+---
 
-## How can I edit this code?
+## Tech Stack
 
-There are several ways of editing your application.
+- **React 18** + **TypeScript 5** — UI and type safety
+- **Vite 7** (SWC) — build tooling and dev server
+- **React Router 6** — client-side routing
+- **Zustand** — global client state management
+- **TanStack React Query** — server state and data fetching
+- **Axios** — HTTP client
+- **shadcn/ui** + **Radix UI** — accessible UI primitives
+- **Tailwind CSS** — utility-first styling
+- **React Hook Form** + **Zod** — form handling and validation
+- **Recharts** — data visualization
 
-**Use Lovable**
+---
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## Getting Started
 
-Changes made via Lovable will be committed automatically to this repo.
+```bash
+# Install dependencies
+npm install
 
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# Start development server (http://localhost:8080)
 npm run dev
+
+# Production build
+npm run build
+
+# Preview production build
+npm run preview
 ```
 
-**Edit a file directly in GitHub**
+---
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Environment Variables
 
-**Use GitHub Codespaces**
+Copy `.env.example` to `.env` and fill in your values before running the app:
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```bash
+cp .env.example .env
+```
 
-## What technologies are used for this project?
+---
 
-This project is built with:
+## Project Structure
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+The codebase is organized into clearly separated layers: pages, feature components, services, Zustand stores, custom hooks, and TypeScript types.
 
-## How can I deploy this project?
+For a full annotated directory tree, routing map, services index, store index, and architectural conventions, see:
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+**[PROJECT_STRUCTURE.md](./PROJECT_STRUCTURE.md)**
 
-## Can I connect a custom domain to my Lovable project?
+---
 
-Yes, you can!
+## Key Features
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+- **Dashboard** — sales charts, stats cards, and recent orders overview
+- **Product Management** — full CRUD with image uploads and product variations
+- **Order Management** — order list with filters, status updates, and detail view
+- **Customer Management** — customer profiles with order history
+- **Inventory** — brands, colors, sizes, and categories (with subcategories)
+- **Logistics** — cities, delivery methods, and shipping configuration
+- **Promotions** — promo codes management
+- **Content** — banners, common questions (FAQ), and customer reviews
+- **Admin & Roles** — admin user management with role-based permissions
+- **Authentication** — JWT-based login with protected routes
