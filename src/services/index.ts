@@ -17,3 +17,4 @@ export { adminService } from './adminService';
 export { commonQuestionService } from './commonQuestionService';
 export { bannerService } from './bannerService';
 export { userService } from './userService';
+export { settingService } from './settingService';

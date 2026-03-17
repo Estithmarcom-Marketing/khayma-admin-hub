@@ -1,3 +1,4 @@
+import { useState, useEffect, useCallback } from 'react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -5,134 +6,307 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Store, Globe, CreditCard, Truck, Bell } from 'lucide-react';
+import { LoadingState } from '@/components/ui/loading-state';
+import { ErrorState } from '@/components/ui/error-state';
+import { Store, Share2 } from 'lucide-react';
+import { settingService } from '@/services/settingService';
+import { CreateOrUpdateSettingRequest } from '@/types/api';
+import { useToast } from '@/hooks/use-toast';
 
 export default function Settings() {
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const [contactForm, setContactForm] = useState<CreateOrUpdateSettingRequest>({
+    address: '',
+    phone: '',
+    email: '',
+    whatsapp: '',
+    telegram: '',
+  });
+
+  const [socialForm, setSocialForm] = useState<CreateOrUpdateSettingRequest>({
+    facebook: '',
+    instagram: '',
+    x: '',
+    snapchat: '',
+    tiktok: '',
+    linkedin: '',
+  });
+
+  const { toast } = useToast();
+
+  const fetchSettings = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const data = await settingService.get();
+      setContactForm({
+        address: data?.address || '',
+        phone: data?.phone || '',
+        email: data?.email || '',
+        whatsapp: data?.whatsapp || '',
+        telegram: data?.telegram || '',
+      });
+      setSocialForm({
+        facebook: data?.facebook || '',
+        instagram: data?.instagram || '',
+        x: data?.x || '',
+        snapchat: data?.snapchat || '',
+        tiktok: data?.tiktok || '',
+        linkedin: data?.linkedin || '',
+      });
+    } catch (err) {
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      const errorMessage = axiosErr?.response?.data?.message || 'فشل في تحميل الإعدادات';
+      setError(errorMessage);
+      toast({
+        title: 'خطأ',
+        description: errorMessage,
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [toast]);
+
+  useEffect(() => {
+    fetchSettings();
+  }, [fetchSettings]);
+
+  const handleSaveContact = async () => {
+    setIsSubmitting(true);
+    try {
+      await settingService.createOrUpdate({
+        ...socialForm,
+        ...contactForm,
+      });
+      toast({
+        title: 'نجح',
+        description: 'تم حفظ معلومات التواصل بنجاح',
+      });
+      await fetchSettings();
+    } catch (err) {
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      const errorMessage = axiosErr?.response?.data?.message || 'فشل في حفظ الإعدادات';
+      toast({
+        title: 'خطأ',
+        description: errorMessage,
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleSaveSocial = async () => {
+    setIsSubmitting(true);
+    try {
+      await settingService.createOrUpdate({
+        ...contactForm,
+        ...socialForm,
+      });
+      toast({
+        title: 'نجح',
+        description: 'تم حفظ روابط التواصل الاجتماعي بنجاح',
+      });
+      await fetchSettings();
+    } catch (err) {
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      const errorMessage = axiosErr?.response?.data?.message || 'فشل في حفظ الإعدادات';
+      toast({
+        title: 'خطأ',
+        description: errorMessage,
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <AdminLayout title="الإعدادات">
       <div className="animate-fade-in">
-        <Tabs defaultValue="store" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 lg:w-auto lg:inline-grid">
-            <TabsTrigger value="store" className="gap-2">
-              <Store className="h-4 w-4" />
-              <span className="hidden sm:inline">المتجر</span>
-            </TabsTrigger>
-            <TabsTrigger value="localization" className="gap-2">
-              <Globe className="h-4 w-4" />
-              <span className="hidden sm:inline">اللغة والعملة</span>
-            </TabsTrigger>
-            <TabsTrigger value="payment" className="gap-2">
-              <CreditCard className="h-4 w-4" />
-              <span className="hidden sm:inline">الدفع</span>
-            </TabsTrigger>
-            <TabsTrigger value="shipping" className="gap-2">
-              <Truck className="h-4 w-4" />
-              <span className="hidden sm:inline">الشحن</span>
-            </TabsTrigger>
-            <TabsTrigger value="notifications" className="gap-2">
-              <Bell className="h-4 w-4" />
-              <span className="hidden sm:inline">الإشعارات</span>
-            </TabsTrigger>
-          </TabsList>
+        {isLoading && <LoadingState />}
 
-          <TabsContent value="store">
-            <Card>
-              <CardHeader>
-                <CardTitle>معلومات المتجر</CardTitle>
-                <CardDescription>قم بتحديث معلومات متجرك الأساسية</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="store-name-ar">اسم المتجر (عربي)</Label>
-                    <Input id="store-name-ar" defaultValue="الخيمة" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="store-name-en">اسم المتجر (إنجليزي)</Label>
-                    <Input id="store-name-en" defaultValue="Al-Khayma" />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="store-description">وصف المتجر</Label>
-                  <Textarea
-                    id="store-description"
-                    placeholder="أضف وصفاً لمتجرك..."
-                    rows={4}
-                  />
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="store-email">البريد الإلكتروني</Label>
-                    <Input id="store-email" type="email" placeholder="info@alkhayma.com" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="store-phone">رقم الهاتف</Label>
-                    <Input id="store-phone" type="tel" placeholder="+966501234567" dir="ltr" />
-                  </div>
-                </div>
-                <Button>حفظ التغييرات</Button>
-              </CardContent>
-            </Card>
-          </TabsContent>
+        {error && !isLoading && (
+          <ErrorState message={error} onRetry={fetchSettings} />
+        )}
 
-          <TabsContent value="localization">
-            <Card>
-              <CardHeader>
-                <CardTitle>اللغة والعملة</CardTitle>
-                <CardDescription>إعدادات اللغة والعملة الافتراضية</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label>اللغة الافتراضية</Label>
-                    <Input defaultValue="العربية" disabled />
+        {!isLoading && !error && (
+          <Tabs defaultValue="store" className="space-y-6">
+            <TabsList className="grid w-full grid-cols-2 lg:w-auto lg:inline-grid">
+              <TabsTrigger value="store" className="gap-2">
+                <Store className="h-4 w-4" />
+                <span className="hidden sm:inline">المتجر</span>
+              </TabsTrigger>
+              <TabsTrigger value="social" className="gap-2">
+                <Share2 className="h-4 w-4" />
+                <span className="hidden sm:inline">التواصل الاجتماعي</span>
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="store">
+              <Card>
+                <CardHeader>
+                  <CardTitle>معلومات التواصل</CardTitle>
+                  <CardDescription>قم بتحديث معلومات التواصل مع المتجر</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="store-email">البريد الإلكتروني</Label>
+                      <Input
+                        id="store-email"
+                        type="email"
+                        placeholder="info@alkhayma.com"
+                        value={contactForm.email || ''}
+                        onChange={(e) => setContactForm((prev) => ({ ...prev, email: e.target.value }))}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="store-phone">رقم الهاتف</Label>
+                      <Input
+                        id="store-phone"
+                        type="tel"
+                        placeholder="+966501234567"
+                        dir="ltr"
+                        value={contactForm.phone || ''}
+                        onChange={(e) => setContactForm((prev) => ({ ...prev, phone: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="store-whatsapp">واتساب</Label>
+                      <Input
+                        id="store-whatsapp"
+                        type="tel"
+                        placeholder="+966501234567"
+                        dir="ltr"
+                        value={contactForm.whatsapp || ''}
+                        onChange={(e) => setContactForm((prev) => ({ ...prev, whatsapp: e.target.value }))}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="store-telegram">تيليجرام</Label>
+                      <Input
+                        id="store-telegram"
+                        placeholder="@username"
+                        dir="ltr"
+                        value={contactForm.telegram || ''}
+                        onChange={(e) => setContactForm((prev) => ({ ...prev, telegram: e.target.value }))}
+                      />
+                    </div>
                   </div>
                   <div className="space-y-2">
-                    <Label>العملة</Label>
-                    <Input defaultValue="ريال سعودي (SAR)" disabled />
+                    <Label htmlFor="store-address">العنوان</Label>
+                    <Textarea
+                      id="store-address"
+                      placeholder="أدخل عنوان المتجر..."
+                      rows={3}
+                      value={contactForm.address || ''}
+                      onChange={(e) => setContactForm((prev) => ({ ...prev, address: e.target.value }))}
+                    />
                   </div>
-                </div>
-                <Button>حفظ التغييرات</Button>
-              </CardContent>
-            </Card>
-          </TabsContent>
+                  <Button onClick={handleSaveContact} disabled={isSubmitting}>
+                    {isSubmitting ? 'جارٍ الحفظ...' : 'حفظ التغييرات'}
+                  </Button>
+                </CardContent>
+              </Card>
+            </TabsContent>
 
-          <TabsContent value="payment">
-            <Card>
-              <CardHeader>
-                <CardTitle>بوابات الدفع</CardTitle>
-                <CardDescription>إدارة طرق الدفع المتاحة</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground">سيتم إضافة إعدادات الدفع قريباً...</p>
-              </CardContent>
-            </Card>
-          </TabsContent>
+            <TabsContent value="social">
+              <Card>
+                <CardHeader>
+                  <CardTitle>روابط التواصل الاجتماعي</CardTitle>
+                  <CardDescription>قم بتحديث روابط حسابات التواصل الاجتماعي</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="facebook">فيسبوك</Label>
+                      <Input
+                        id="facebook"
+                        type="url"
+                        placeholder="https://facebook.com/..."
+                        dir="ltr"
+                        value={socialForm.facebook || ''}
+                        onChange={(e) => setSocialForm((prev) => ({ ...prev, facebook: e.target.value }))}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="instagram">إنستجرام</Label>
+                      <Input
+                        id="instagram"
+                        type="url"
+                        placeholder="https://instagram.com/..."
+                        dir="ltr"
+                        value={socialForm.instagram || ''}
+                        onChange={(e) => setSocialForm((prev) => ({ ...prev, instagram: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="x">X (تويتر)</Label>
+                      <Input
+                        id="x"
+                        type="url"
+                        placeholder="https://x.com/..."
+                        dir="ltr"
+                        value={socialForm.x || ''}
+                        onChange={(e) => setSocialForm((prev) => ({ ...prev, x: e.target.value }))}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="snapchat">سناب شات</Label>
+                      <Input
+                        id="snapchat"
+                        type="url"
+                        placeholder="https://snapchat.com/..."
+                        dir="ltr"
+                        value={socialForm.snapchat || ''}
+                        onChange={(e) => setSocialForm((prev) => ({ ...prev, snapchat: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="tiktok">تيك توك</Label>
+                      <Input
+                        id="tiktok"
+                        type="url"
+                        placeholder="https://tiktok.com/..."
+                        dir="ltr"
+                        value={socialForm.tiktok || ''}
+                        onChange={(e) => setSocialForm((prev) => ({ ...prev, tiktok: e.target.value }))}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="linkedin">لينكد إن</Label>
+                      <Input
+                        id="linkedin"
+                        type="url"
+                        placeholder="https://linkedin.com/..."
+                        dir="ltr"
+                        value={socialForm.linkedin || ''}
+                        onChange={(e) => setSocialForm((prev) => ({ ...prev, linkedin: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+                  <Button onClick={handleSaveSocial} disabled={isSubmitting}>
+                    {isSubmitting ? 'جارٍ الحفظ...' : 'حفظ التغييرات'}
+                  </Button>
+                </CardContent>
+              </Card>
+            </TabsContent>
 
-          <TabsContent value="shipping">
-            <Card>
-              <CardHeader>
-                <CardTitle>إعدادات الشحن</CardTitle>
-                <CardDescription>إدارة طرق ومناطق الشحن</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground">سيتم إضافة إعدادات الشحن قريباً...</p>
-              </CardContent>
-            </Card>
-          </TabsContent>
 
-          <TabsContent value="notifications">
-            <Card>
-              <CardHeader>
-                <CardTitle>الإشعارات</CardTitle>
-                <CardDescription>إدارة إعدادات الإشعارات</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground">سيتم إضافة إعدادات الإشعارات قريباً...</p>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+          </Tabs>
+        )}
       </div>
     </AdminLayout>
   );

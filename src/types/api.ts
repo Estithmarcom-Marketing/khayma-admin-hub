@@ -559,6 +559,38 @@ export interface Favourite {
   created_at?: string;
 }
 
+// ================== Setting Types ==================
+export interface Setting {
+  id: number;
+  facebook?: string | null;
+  instagram?: string | null;
+  x?: string | null;
+  snapchat?: string | null;
+  tiktok?: string | null;
+  linkedin?: string | null;
+  address?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  whatsapp?: string | null;
+  telegram?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface CreateOrUpdateSettingRequest {
+  facebook?: string | null;
+  instagram?: string | null;
+  x?: string | null;
+  snapchat?: string | null;
+  tiktok?: string | null;
+  linkedin?: string | null;
+  address?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  whatsapp?: string | null;
+  telegram?: string | null;
+}
+
 // ================== Dashboard Stats Types ==================
 export interface DashboardStats {
   totalOrders: number;
