@@ -1,4 +1,4 @@
-import { Order } from '@/types';
+import { AdminOrder } from '@/types/order';
 import { OrderStatusBadge } from './OrderStatusBadge';
 import {
   Table,
@@ -8,12 +8,15 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface RecentOrdersTableProps {
-  orders: Order[];
+  orders: AdminOrder[];
+  isLoading?: boolean;
+  onViewOrder?: (order: AdminOrder) => void;
 }
 
-export function RecentOrdersTable({ orders }: RecentOrdersTableProps) {
+export function RecentOrdersTable({ orders, isLoading = false, onViewOrder }: RecentOrdersTableProps) {
   return (
     <div className="rounded-xl border border-border bg-card">
       <div className="border-b border-border p-4">
@@ -30,19 +33,31 @@ export function RecentOrdersTable({ orders }: RecentOrdersTableProps) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {orders.map((order) => (
-            <TableRow key={order.id} className="cursor-pointer transition-colors hover:bg-muted/50">
-              <TableCell className="font-medium">{order.id}</TableCell>
-              <TableCell>{order.user?.name || 'غير معروف'}</TableCell>
-              <TableCell>{order.total_price.toLocaleString('ar-SA')} ر.س</TableCell>
-              <TableCell>
-                <OrderStatusBadge status={order.status} />
-              </TableCell>
-              <TableCell className="text-muted-foreground">
-                {new Date(order.created_at).toLocaleDateString('ar-SA')}
-              </TableCell>
-            </TableRow>
-          ))}
+          {isLoading ? (
+            Array.from({ length: 5 }).map((_, i) => (
+              <TableRow key={i}>
+                <TableCell><Skeleton className="h-4 w-12" /></TableCell>
+                <TableCell><Skeleton className="h-4 w-28" /></TableCell>
+                <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                <TableCell><Skeleton className="h-5 w-20 rounded-full" /></TableCell>
+                <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+              </TableRow>
+            ))
+          ) : (
+            orders.map((order) => (
+              <TableRow key={order.id} className="cursor-pointer transition-colors hover:bg-muted/50" onClick={() => onViewOrder?.(order)}>
+                <TableCell className="font-medium">{order.id}</TableCell>
+                <TableCell>{order.customer?.name || 'غير معروف'}</TableCell>
+                <TableCell>{order.total.toLocaleString('ar-SA')} ر.س</TableCell>
+                <TableCell>
+                  <OrderStatusBadge status={order.status} />
+                </TableCell>
+                <TableCell className="text-muted-foreground">
+                  {new Date(order.created_at).toLocaleDateString('ar-SA')}
+                </TableCell>
+              </TableRow>
+            ))
+          )}
         </TableBody>
       </Table>
     </div>

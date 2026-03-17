@@ -1,12 +1,38 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { StatsCard } from '@/components/admin/StatsCard';
 import { RecentOrdersTable } from '@/components/admin/RecentOrdersTable';
 import { SalesChart } from '@/components/admin/SalesChart';
 import { mockDashboardStats } from '@/data/mockData';
+import { AdminOrder } from '@/types/order';
+import { orderService } from '@/services/orderService';
+import { useToast } from '@/hooks/use-toast';
 import { ShoppingCart, DollarSign, Package, Users, Clock } from 'lucide-react';
 
 export default function Dashboard() {
   const stats = mockDashboardStats;
+  const [recentOrders, setRecentOrders] = useState<AdminOrder[]>([]);
+  const [isOrdersLoading, setIsOrdersLoading] = useState(true);
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const fetchRecentOrders = async () => {
+      setIsOrdersLoading(true);
+      try {
+        const response = await orderService.getAll({ per_page: 5 });
+        setRecentOrders(response.orders || []);
+      } catch (err) {
+        const errorMessage = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'فشل في تحميل الطلبات';
+        toast({ title: 'خطأ', description: errorMessage, variant: 'destructive' });
+      } finally {
+        setIsOrdersLoading(false);
+      }
+    };
+
+    fetchRecentOrders();
+  }, [toast]);
 
   return (
     <AdminLayout title="لوحة التحكم">
@@ -51,7 +77,7 @@ export default function Dashboard() {
         {/* Charts and Tables */}
         <div className="grid gap-6 lg:grid-cols-2">
           <SalesChart data={stats.monthlySales} />
-          <RecentOrdersTable orders={stats.recentOrders} />
+          <RecentOrdersTable orders={recentOrders} isLoading={isOrdersLoading} onViewOrder={(order) => navigate(`/orders/${order.id}`)} />
         </div>
       </div>
     </AdminLayout>
