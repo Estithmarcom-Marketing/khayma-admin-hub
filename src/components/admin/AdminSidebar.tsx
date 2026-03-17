@@ -16,6 +16,7 @@ import {
   Truck,
   HelpCircle,
   MapPin,
+  Image,
 } from 'lucide-react';
 import logo from '@/assets/logo.png';
 import { cn } from '@/lib/utils';
@@ -35,6 +36,7 @@ const menuItems = [
   { icon: MapPin, label: 'المدن', path: '/cities' },
   { icon: HelpCircle, label: 'الأسئلة الشائعة', path: '/common-questions' },
   { icon: Star, label: 'التقييمات', path: '/reviews' },
+  { icon: Image, label: 'البنرات', path: '/banners' },
   { icon: ShieldCheck, label: 'المشرفين', path: '/admins' },
   { icon: Settings, label: 'الإعدادات', path: '/settings' },
 ];

@@ -26,6 +26,7 @@ import DeliveryMethods from "./pages/DeliveryMethods";
 import Cities from "./pages/Cities";
 import CommonQuestions from "./pages/CommonQuestions";
 import Reviews from "./pages/Reviews";
+import Banners from "./pages/Banners";
 import Admins from "./pages/Admins";
 import NotFound from "./pages/NotFound";
 
@@ -63,6 +64,7 @@ const App = () => (
           <Route path="/cities" element={<ProtectedRoute><Cities /></ProtectedRoute>} />
           <Route path="/common-questions" element={<ProtectedRoute><CommonQuestions /></ProtectedRoute>} />
           <Route path="/reviews" element={<ProtectedRoute><Reviews /></ProtectedRoute>} />
+          <Route path="/banners" element={<ProtectedRoute><Banners /></ProtectedRoute>} />
           <Route path="/admins" element={<ProtectedRoute><Admins /></ProtectedRoute>} />
           <Route path="*" element={<NotFound />} />
         </Routes>

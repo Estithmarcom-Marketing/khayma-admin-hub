@@ -498,14 +498,20 @@ export interface UpdateCommonQuestionRequest extends Partial<CreateCommonQuestio
 }
 
 // ================== Banner Types ==================
+export interface BannerMediaItem {
+  id: number;
+  name: string;
+  url: string;
+}
+
 export interface Banner {
   id: number;
   title_ar: string;
   title_en: string;
-  position: 'top_right' | 'top_left' | 'bottom_right' | 'bottom_left' | 'main';
+  position: string;
   is_active: boolean;
   redirect_url?: string;
-  images?: BannerImage[];
+  banners?: BannerMediaItem[];
   created_at?: string;
   updated_at?: string;
 }
@@ -522,6 +528,12 @@ export interface CreateBannerRequest {
   position: string;
   is_active: boolean | number;
   redirect_url?: string;
+  banners?: File[];
+}
+
+export interface UpdateBannerRequest {
+  redirect_url?: string;
+  is_active?: boolean;
   banners?: File[];
 }
 
