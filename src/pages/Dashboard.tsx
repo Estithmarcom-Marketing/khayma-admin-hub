@@ -1,21 +1,61 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { StatsCard } from '@/components/admin/StatsCard';
 import { RecentOrdersTable } from '@/components/admin/RecentOrdersTable';
 import { SalesChart } from '@/components/admin/SalesChart';
 import { mockDashboardStats } from '@/data/mockData';
+import { TrendStats, SimpleStats } from '@/types/stats';
 import { AdminOrder } from '@/types/order';
+import { statsService } from '@/services/statsService';
 import { orderService } from '@/services/orderService';
 import { useToast } from '@/hooks/use-toast';
 import { ShoppingCart, DollarSign, Package, Users, Clock } from 'lucide-react';
 
+interface DashboardStats {
+  orders: TrendStats | null;
+  revenue: TrendStats | null;
+  products: SimpleStats | null;
+  customers: TrendStats | null;
+  pendingOrders: SimpleStats | null;
+}
+
 export default function Dashboard() {
-  const stats = mockDashboardStats;
+  const [stats, setStats] = useState<DashboardStats>({
+    orders: null,
+    revenue: null,
+    products: null,
+    customers: null,
+    pendingOrders: null,
+  });
+  const [isStatsLoading, setIsStatsLoading] = useState(true);
   const [recentOrders, setRecentOrders] = useState<AdminOrder[]>([]);
   const [isOrdersLoading, setIsOrdersLoading] = useState(true);
   const navigate = useNavigate();
   const { toast } = useToast();
+
+  const fetchStats = useCallback(async () => {
+    setIsStatsLoading(true);
+    try {
+      const [orders, revenue, products, customers, pendingOrders] = await Promise.all([
+        statsService.getOrdersStats(),
+        statsService.getRevenueStats(),
+        statsService.getProductsStats(),
+        statsService.getCustomersStats(),
+        statsService.getPendingOrdersStats(),
+      ]);
+      setStats({ orders, revenue, products, customers, pendingOrders });
+    } catch (err) {
+      const errorMessage = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'فشل في تحميل الإحصائيات';
+      toast({ title: 'خطأ', description: errorMessage, variant: 'destructive' });
+    } finally {
+      setIsStatsLoading(false);
+    }
+  }, [toast]);
+
+  useEffect(() => {
+    fetchStats();
+  }, [fetchStats]);
 
   useEffect(() => {
     const fetchRecentOrders = async () => {
@@ -41,34 +81,34 @@ export default function Dashboard() {
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
           <StatsCard
             title="إجمالي الطلبات"
-            value={stats.totalOrders}
+            value={isStatsLoading ? '—' : (stats.orders?.total ?? '—')}
             icon={ShoppingCart}
             variant="primary"
-            trend={{ value: 12, isPositive: true }}
+            trend={stats.orders ? { value: stats.orders.percentage_change, isPositive: stats.orders.trend === 'up' } : undefined}
           />
           <StatsCard
             title="إجمالي الإيرادات"
-            value={`${stats.totalRevenue.toLocaleString('ar-SA')} ر.س`}
+            value={isStatsLoading ? '—' : `${(stats.revenue?.total ?? 0).toLocaleString('ar-SA')} ر.س`}
             icon={DollarSign}
             variant="success"
-            trend={{ value: 8, isPositive: true }}
+            trend={stats.revenue ? { value: stats.revenue.percentage_change, isPositive: stats.revenue.trend === 'up' } : undefined}
           />
           <StatsCard
             title="المنتجات"
-            value={stats.totalProducts}
+            value={isStatsLoading ? '—' : (stats.products?.total ?? '—')}
             icon={Package}
             variant="default"
           />
           <StatsCard
             title="العملاء"
-            value={stats.totalCustomers}
+            value={isStatsLoading ? '—' : (stats.customers?.total ?? '—')}
             icon={Users}
             variant="default"
-            trend={{ value: 5, isPositive: true }}
+            trend={stats.customers ? { value: stats.customers.percentage_change, isPositive: stats.customers.trend === 'up' } : undefined}
           />
           <StatsCard
             title="طلبات معلقة"
-            value={stats.pendingOrders}
+            value={isStatsLoading ? '—' : (stats.pendingOrders?.total ?? '—')}
             icon={Clock}
             variant="warning"
           />
@@ -76,7 +116,7 @@ export default function Dashboard() {
 
         {/* Charts and Tables */}
         <div className="grid gap-6 lg:grid-cols-2">
-          <SalesChart data={stats.monthlySales} />
+          <SalesChart data={mockDashboardStats.monthlySales} />
           <RecentOrdersTable orders={recentOrders} isLoading={isOrdersLoading} onViewOrder={(order) => navigate(`/orders/${order.id}`)} />
         </div>
       </div>
