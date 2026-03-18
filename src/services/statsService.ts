@@ -1,5 +1,5 @@
 import api, { ADMIN_V1 } from '@/lib/axios';
-import { TrendStats, SimpleStats } from '@/types/stats';
+import { TrendStats, SimpleStats, SalesChartItem } from '@/types/stats';
 
 const BASE_PATH = `${ADMIN_V1}/stats`;
 
@@ -26,6 +26,11 @@ export const statsService = {
 
   getPendingOrdersStats: async (): Promise<SimpleStats> => {
     const response = await api.get(`${BASE_PATH}/pending-orders`);
+    return response.data?.data || response.data;
+  },
+
+  getSalesChartData: async (): Promise<SalesChartItem[]> => {
+    const response = await api.get(`${BASE_PATH}/sales-chart`);
     return response.data?.data || response.data;
   },
 };

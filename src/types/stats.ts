@@ -7,3 +7,8 @@ export interface TrendStats {
 export interface SimpleStats {
   total: number;
 }
+
+export interface SalesChartItem {
+  month: string;
+  sales: number;
+}

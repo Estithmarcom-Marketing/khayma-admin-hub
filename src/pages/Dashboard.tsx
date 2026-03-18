@@ -4,7 +4,6 @@ import { AdminLayout } from '@/layouts/AdminLayout';
 import { StatsCard } from '@/components/admin/StatsCard';
 import { RecentOrdersTable } from '@/components/admin/RecentOrdersTable';
 import { SalesChart } from '@/components/admin/SalesChart';
-import { mockDashboardStats } from '@/data/mockData';
 import { TrendStats, SimpleStats } from '@/types/stats';
 import { AdminOrder } from '@/types/order';
 import { statsService } from '@/services/statsService';
@@ -29,6 +28,8 @@ export default function Dashboard() {
     pendingOrders: null,
   });
   const [isStatsLoading, setIsStatsLoading] = useState(true);
+  const [salesChartData, setSalesChartData] = useState<{ month: string; sales: number }[]>([]);
+  const [isChartLoading, setIsChartLoading] = useState(true);
   const [recentOrders, setRecentOrders] = useState<AdminOrder[]>([]);
   const [isOrdersLoading, setIsOrdersLoading] = useState(true);
   const navigate = useNavigate();
@@ -37,19 +38,22 @@ export default function Dashboard() {
   const fetchStats = useCallback(async () => {
     setIsStatsLoading(true);
     try {
-      const [orders, revenue, products, customers, pendingOrders] = await Promise.all([
+      const [orders, revenue, products, customers, pendingOrders, salesChart] = await Promise.all([
         statsService.getOrdersStats(),
         statsService.getRevenueStats(),
         statsService.getProductsStats(),
         statsService.getCustomersStats(),
         statsService.getPendingOrdersStats(),
+        statsService.getSalesChartData(),
       ]);
       setStats({ orders, revenue, products, customers, pendingOrders });
+      setSalesChartData(salesChart);
     } catch (err) {
       const errorMessage = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'فشل في تحميل الإحصائيات';
       toast({ title: 'خطأ', description: errorMessage, variant: 'destructive' });
     } finally {
       setIsStatsLoading(false);
+      setIsChartLoading(false);
     }
   }, [toast]);
 
@@ -116,7 +120,7 @@ export default function Dashboard() {
 
         {/* Charts and Tables */}
         <div className="grid gap-6 lg:grid-cols-2">
-          <SalesChart data={mockDashboardStats.monthlySales} />
+          <SalesChart data={salesChartData} isLoading={isChartLoading} />
           <RecentOrdersTable orders={recentOrders} isLoading={isOrdersLoading} onViewOrder={(order) => navigate(`/orders/${order.id}`)} />
         </div>
       </div>
