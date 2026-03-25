@@ -17,6 +17,7 @@ import {
   HelpCircle,
   MapPin,
   Image,
+  BarChart2,
 } from 'lucide-react';
 import logo from '@/assets/logo.png';
 import { cn } from '@/lib/utils';
@@ -26,6 +27,7 @@ const menuItems = [
   { icon: LayoutDashboard, label: 'لوحة التحكم', path: '/' },
   { icon: Package, label: 'المنتجات', path: '/products' },
   { icon: ShoppingCart, label: 'الطلبات', path: '/orders' },
+  { icon: BarChart2, label: 'تقرير المبيعات', path: '/sales-report' },
   { icon: FolderTree, label: 'التصنيفات', path: '/categories' },
   { icon: Tag, label: 'العلامات التجارية', path: '/brands' },
   { icon: Palette, label: 'الألوان', path: '/colors' },
