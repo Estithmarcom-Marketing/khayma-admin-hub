@@ -30,6 +30,8 @@ import Reviews from "./pages/Reviews";
 import Banners from "./pages/Banners";
 import Admins from "./pages/Admins";
 import ProductReminders from "./pages/ProductReminders";
+import CustomTents from "./pages/CustomTents";
+import CustomTentView from "./pages/CustomTentView";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -70,6 +72,8 @@ const App = () => (
           <Route path="/banners" element={<ProtectedRoute><Banners /></ProtectedRoute>} />
           <Route path="/admins" element={<ProtectedRoute><Admins /></ProtectedRoute>} />
           <Route path="/product-reminders" element={<ProtectedRoute><ProductReminders /></ProtectedRoute>} />
+          <Route path="/custom-tents" element={<ProtectedRoute><CustomTents /></ProtectedRoute>} />
+          <Route path="/custom-tents/:id" element={<ProtectedRoute><CustomTentView /></ProtectedRoute>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

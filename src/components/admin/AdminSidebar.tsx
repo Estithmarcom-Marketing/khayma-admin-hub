@@ -19,6 +19,7 @@ import {
   Image,
   BarChart2,
   Bell,
+  Tent,
 } from 'lucide-react';
 import logo from '@/assets/logo.png';
 import { cn } from '@/lib/utils';
@@ -30,6 +31,7 @@ const menuItems = [
   { icon: ShoppingCart, label: 'الطلبات', path: '/orders' },
   { icon: BarChart2, label: 'تقرير المبيعات', path: '/sales-report' },
   { icon: Bell, label: 'طلبات توفير المنتجات', path: '/product-reminders' },
+  { icon: Tent, label: 'الخيام المخصصة', path: '/custom-tents' },
   { icon: FolderTree, label: 'التصنيفات', path: '/categories' },
   { icon: Tag, label: 'العلامات التجارية', path: '/brands' },
   { icon: Palette, label: 'الألوان', path: '/colors' },
