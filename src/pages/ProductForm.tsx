@@ -57,6 +57,7 @@ export default function ProductForm() {
               formData={formData}
               errors={errors}
               isSubmitting={isSubmitting}
+              isEdit={isEdit}
               selectedBrand={selectedBrand}
               selectedParentCategory={selectedParentCategory}
               parentCategories={parentCategories}

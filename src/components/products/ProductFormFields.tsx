@@ -2,6 +2,7 @@ import { Brand } from '@/types/api';
 import { Category } from '@/types/category';
 import { FormTextField } from '@/components/ui/form-text-field';
 import { FormTextareaField } from '@/components/ui/form-textarea-field';
+import { FormRichTextField } from '@/components/ui/form-rich-text-field';
 import { FormSelectField } from '@/components/ui/form-select-field';
 import { FormSwitchField } from '@/components/ui/form-switch-field';
 import { ProductFormData, FormErrors } from '@/hooks/products/useProductForm';
@@ -10,6 +11,7 @@ interface ProductFormFieldsProps {
   formData: ProductFormData;
   errors: FormErrors;
   isSubmitting: boolean;
+  isEdit?: boolean;
   selectedParentCategory: number | null;
   selectedBrand: number | null;
   parentCategories: Category[];
@@ -25,6 +27,7 @@ export function ProductFormFields({
   formData,
   errors,
   isSubmitting,
+  isEdit = false,
   selectedParentCategory,
   selectedBrand,
   parentCategories,
@@ -94,23 +97,23 @@ export function ProductFormFields({
           الوصف
         </h3>
         <div className="grid gap-4 md:grid-cols-2">
-          <FormTextareaField
+          <FormRichTextField
             id="description_ar"
             label="الوصف بالعربية"
             value={formData.description_ar}
-            onChange={(e) => onInputChange('description_ar', e.target.value)}
+            onChange={(value) => onInputChange('description_ar', value)}
             placeholder="أدخل وصف المنتج بالعربية..."
             disabled={isSubmitting}
-            rows={4}
+            dir="rtl"
           />
-          <FormTextareaField
+          <FormRichTextField
             id="description_en"
             label="الوصف بالإنجليزية"
             value={formData.description_en}
-            onChange={(e) => onInputChange('description_en', e.target.value)}
+            onChange={(value) => onInputChange('description_en', value)}
             placeholder="Enter product description in English..."
             disabled={isSubmitting}
-            rows={4}
+            dir="ltr"
           />
         </div>
       </section>
@@ -124,7 +127,7 @@ export function ProductFormFields({
           <FormSelectField
             id="parent_category"
             label="التصنيف الرئيسي"
-            required
+            required={!isEdit}
             value={selectedParentCategory?.toString() || ''}
             placeholder="اختر التصنيف الرئيسي"
             options={parentCategories.map((c) => ({ value: c.id.toString(), label: c.name_ar }))}
@@ -136,7 +139,7 @@ export function ProductFormFields({
             key={`subcategory-${selectedParentCategory}-${subCategories.length}`}
             id="category_id"
             label="التصنيف الفرعي"
-            required
+            required={!isEdit}
             value={formData.category_id?.toString() || ''}
             placeholder={selectedParentCategory ? 'اختر التصنيف الفرعي' : 'اختر التصنيف الرئيسي أولاً'}
             options={subCategories.map((c) => ({ value: c.id.toString(), label: c.name_ar }))}

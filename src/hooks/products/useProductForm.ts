@@ -233,8 +233,8 @@ export function useProductForm() {
     if (!formData.name_en.trim()) newErrors.name_en = 'الاسم بالإنجليزية مطلوب';
     if (!formData.slug_ar.trim()) newErrors.slug_ar = 'الرابط بالعربية مطلوب';
     if (!formData.slug_en.trim()) newErrors.slug_en = 'الرابط بالإنجليزية مطلوب';
-    if (!selectedParentCategory) newErrors.parent_category_id = 'التصنيف الرئيسي مطلوب';
-    if (!formData.category_id) newErrors.category_id = 'التصنيف الفرعي مطلوب';
+    if (!isEdit && !selectedParentCategory) newErrors.parent_category_id = 'التصنيف الرئيسي مطلوب';
+    if (!isEdit && !formData.category_id) newErrors.category_id = 'التصنيف الفرعي مطلوب';
     if (!formData.brand_id) newErrors.brand_id = 'العلامة التجارية مطلوبة';
 
     setErrors(newErrors);
