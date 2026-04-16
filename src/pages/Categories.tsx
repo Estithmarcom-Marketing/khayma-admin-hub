@@ -21,6 +21,7 @@ import { Pagination } from '@/components/admin/Pagination';
 import { DeleteConfirmDialog } from '@/components/admin/DeleteConfirmDialog';
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Search, Edit, Trash2, FolderTree, Download, Upload, Eye, FolderPlus } from 'lucide-react';
+import { ExportExcelButton } from '@/components/admin/ExportExcelButton';
 
 export default function Categories() {
   const navigate = useNavigate();
@@ -234,13 +235,7 @@ export default function Categories() {
               تصدير CSV
             </Button>
 
-            <Button
-              className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
-              onClick={handleExportExcel}
-            >
-              <Download className="h-4 w-4" />
-              تصدير Excel
-            </Button>
+            <ExportExcelButton onClick={handleExportExcel} />
 
             <Button
               className="gap-2 bg-blue-600 hover:bg-blue-700 text-white"

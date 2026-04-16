@@ -65,4 +65,11 @@ export const orderService = {
     const response = await api.delete(`${BASE_PATH}/${id}`);
     return response.data?.data || response.data;
   },
+
+  exportExcel: async (): Promise<Blob> => {
+    const response = await api.get(`${BASE_PATH}/export/excel`, {
+      responseType: 'blob',
+    });
+    return response.data;
+  },
 };

@@ -20,6 +20,7 @@ import { OrdersTable } from '@/components/admin/orders/OrdersTable';
 import { Pagination } from '@/components/admin/Pagination';
 import { useToast } from '@/hooks/use-toast';
 import { Search } from 'lucide-react';
+import { ExportExcelButton } from '@/components/admin/ExportExcelButton';
 
 const orderStatusOptions: { value: string; label: string }[] = [
   { value: 'all', label: 'جميع الحالات' },
@@ -61,8 +62,30 @@ export default function Orders() {
     total: 0,
   });
 
+  const [isExporting, setIsExporting] = useState(false);
+
   const navigate = useNavigate();
   const { toast } = useToast();
+
+  const handleExportExcel = async () => {
+    setIsExporting(true);
+    try {
+      const blob = await orderService.exportExcel();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'orders.xlsx');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      toast({ title: 'تم التصدير بنجاح', description: 'تم تحميل ملف Excel' });
+    } catch {
+      toast({ title: 'خطأ', description: 'فشل في تصدير الطلبات', variant: 'destructive' });
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const handleSearch = () => {
     setAppliedSearch(searchQuery);
@@ -137,8 +160,8 @@ export default function Orders() {
   return (
     <AdminLayout title="الطلبات">
       <div className="animate-fade-in space-y-6">
-        {/* Header: Search + Filters */}
-        <div className="flex flex-col gap-4">
+        {/* Header: Search + Filters + Export */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-1 max-w-sm gap-2">
             <div className="relative flex-1">
               <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -157,7 +180,7 @@ export default function Orders() {
             </Button>
           </div>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <Select value={selectedStatus} onValueChange={setSelectedStatus}>
               <SelectTrigger className="w-48">
                 <SelectValue placeholder="جميع الحالات" />
@@ -202,6 +225,12 @@ export default function Orders() {
                 ))}
               </SelectContent>
             </Select>
+
+            <ExportExcelButton
+              onClick={handleExportExcel}
+              disabled={isLoading}
+              isLoading={isExporting}
+            />
           </div>
         </div>
 
