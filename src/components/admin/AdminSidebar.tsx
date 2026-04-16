@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
+  LucideIcon,
   LayoutDashboard,
   Package,
   ShoppingCart,
@@ -28,27 +29,73 @@ import logo from '@/assets/logo.png';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/authStore';
 
-const menuItems = [
-  { icon: LayoutDashboard, label: 'لوحة التحكم', path: '/' },
-  { icon: Package, label: 'المنتجات', path: '/products' },
-  { icon: ShoppingCart, label: 'الطلبات', path: '/orders' },
-  { icon: BarChart2, label: 'تقرير المبيعات', path: '/sales-report' },
-  { icon: Bell, label: 'طلبات توفير المنتجات', path: '/product-reminders' },
-  { icon: Tent, label: 'الخيام المخصصة', path: '/custom-tents' },
-  { icon: FolderTree, label: 'التصنيفات', path: '/categories' },
-  { icon: Tag, label: 'العلامات التجارية', path: '/brands' },
-  { icon: Palette, label: 'الألوان', path: '/colors' },
-  { icon: Ruler, label: 'المقاسات', path: '/sizes' },
-  { icon: Users, label: 'العملاء', path: '/customers' },
-  { icon: Ticket, label: 'أكواد الخصم', path: '/promo-codes' },
-  { icon: Truck, label: 'طرق التوصيل', path: '/delivery-methods' },
-  { icon: CreditCard, label: 'وسائل الدفع', path: '/payment-methods' },
-  { icon: MapPin, label: 'المدن', path: '/cities' },
-  { icon: HelpCircle, label: 'الأسئلة الشائعة', path: '/common-questions' },
-  { icon: Star, label: 'التقييمات', path: '/reviews' },
-  { icon: Image, label: 'البنرات', path: '/banners' },
-  { icon: ShieldCheck, label: 'المشرفين', path: '/admins' },
-  { icon: Settings, label: 'الإعدادات', path: '/settings' },
+interface MenuItem {
+  icon: LucideIcon;
+  label: string;
+  path: string;
+}
+
+interface MenuGroup {
+  label: string;
+  items: MenuItem[];
+}
+
+const menuGroups: MenuGroup[] = [
+  {
+    label: 'الرئيسية',
+    items: [
+      { icon: LayoutDashboard, label: 'لوحة التحكم', path: '/' },
+    ],
+  },
+  {
+    label: 'المبيعات',
+    items: [
+      { icon: ShoppingCart, label: 'الطلبات', path: '/orders' },
+      { icon: BarChart2, label: 'تقرير المبيعات', path: '/sales-report' },
+      { icon: Bell, label: 'طلبات توفير المنتجات', path: '/product-reminders' },
+      { icon: Tent, label: 'الخيام المخصصة', path: '/custom-tents' },
+    ],
+  },
+  {
+    label: 'المنتجات',
+    items: [
+      { icon: Package, label: 'المنتجات', path: '/products' },
+      { icon: FolderTree, label: 'التصنيفات', path: '/categories' },
+      { icon: Tag, label: 'العلامات التجارية', path: '/brands' },
+      { icon: Palette, label: 'الألوان', path: '/colors' },
+      { icon: Ruler, label: 'المقاسات', path: '/sizes' },
+    ],
+  },
+  {
+    label: 'العملاء والتسويق',
+    items: [
+      { icon: Users, label: 'العملاء', path: '/customers' },
+      { icon: Ticket, label: 'أكواد الخصم', path: '/promo-codes' },
+    ],
+  },
+  {
+    label: 'التشغيل',
+    items: [
+      { icon: Truck, label: 'طرق التوصيل', path: '/delivery-methods' },
+      { icon: CreditCard, label: 'وسائل الدفع', path: '/payment-methods' },
+      { icon: MapPin, label: 'المدن', path: '/cities' },
+    ],
+  },
+  {
+    label: 'المحتوى',
+    items: [
+      { icon: HelpCircle, label: 'الأسئلة الشائعة', path: '/common-questions' },
+      { icon: Star, label: 'التقييمات', path: '/reviews' },
+      { icon: Image, label: 'البنرات', path: '/banners' },
+    ],
+  },
+  {
+    label: 'الإدارة',
+    items: [
+      { icon: ShieldCheck, label: 'المشرفين', path: '/admins' },
+      { icon: Settings, label: 'الإعدادات', path: '/settings' },
+    ],
+  },
 ];
 
 interface AdminSidebarProps {
@@ -105,27 +152,34 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
 
           {/* Navigation */}
           <nav className="flex-1 overflow-y-auto p-4">
-            <ul className="space-y-1">
-              {menuItems.map((item) => {
-                const isActive = location.pathname === item.path;
-                return (
-                  <li key={item.path}>
-                    <NavLink
-                      to={item.path}
-                      className={cn(
-                        'flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-all duration-200',
-                        isActive
-                          ? 'bg-sidebar-primary text-sidebar-primary-foreground'
-                          : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
-                      )}
-                    >
-                      <item.icon className="h-5 w-5" />
-                      <span>{item.label}</span>
-                    </NavLink>
-                  </li>
-                );
-              })}
-            </ul>
+            {menuGroups.map((group) => (
+              <div key={group.label} className="mt-3 first:mt-0">
+                <p className="px-4 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-sidebar-foreground/50">
+                  {group.label}
+                </p>
+                <ul className="space-y-1">
+                  {group.items.map((item) => {
+                    const isActive = location.pathname === item.path;
+                    return (
+                      <li key={item.path}>
+                        <NavLink
+                          to={item.path}
+                          className={cn(
+                            'flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-all duration-200',
+                            isActive
+                              ? 'bg-sidebar-primary text-sidebar-primary-foreground'
+                              : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
+                          )}
+                        >
+                          <item.icon className="h-5 w-5" />
+                          <span>{item.label}</span>
+                        </NavLink>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
           </nav>
 
           {/* Logout */}
