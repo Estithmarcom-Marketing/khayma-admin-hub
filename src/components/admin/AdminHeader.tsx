@@ -1,4 +1,4 @@
-import { Bell, Search, User } from 'lucide-react';
+import { Bell, Menu, Search, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -14,9 +14,10 @@ import { useAuthStore } from '@/store/authStore';
 
 interface AdminHeaderProps {
   title: string;
+  onMenuToggle: () => void;
 }
 
-export function AdminHeader({ title }: AdminHeaderProps) {
+export function AdminHeader({ title, onMenuToggle }: AdminHeaderProps) {
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
 
@@ -26,7 +27,19 @@ export function AdminHeader({ title }: AdminHeaderProps) {
   };
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-card px-6">
-      <h1 className="text-xl font-bold text-foreground">{title}</h1>
+      <div className="flex items-center gap-3">
+        {/* Hamburger — mobile only */}
+        <Button
+          variant="ghost"
+          size="icon"
+          className="lg:hidden"
+          onClick={onMenuToggle}
+          aria-label="فتح القائمة"
+        >
+          <Menu className="h-5 w-5" />
+        </Button>
+        <h1 className="text-xl font-bold text-foreground">{title}</h1>
+      </div>
 
       <div className="flex items-center gap-4">
         {/* Search */}
