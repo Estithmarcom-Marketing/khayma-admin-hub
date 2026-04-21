@@ -1,6 +1,14 @@
 import type { Size } from './size';
 import type { Color } from './api';
 
+export type {
+  Notification,
+  NotificationMeta,
+  NotificationLinks,
+  NotificationPaginatedResponse,
+  UnreadNotificationsResponse,
+} from './notification';
+
 export type { Size, Color };
 
 export interface Product {
