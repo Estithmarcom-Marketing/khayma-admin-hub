@@ -18,7 +18,7 @@ interface RecentOrdersTableProps {
 
 export function RecentOrdersTable({ orders, isLoading = false, onViewOrder }: RecentOrdersTableProps) {
   return (
-    <div className="rounded-xl border border-border bg-card">
+    <div className="rounded-xl border border-border bg-card overflow-hidden">
       <div className="border-b border-border p-4">
         <h3 className="text-lg font-semibold text-foreground">آخر الطلبات</h3>
       </div>
