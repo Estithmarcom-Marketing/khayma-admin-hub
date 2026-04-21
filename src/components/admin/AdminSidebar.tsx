@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   LucideIcon,
   LayoutDashboard,
@@ -138,7 +138,10 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
         <div className="flex h-full flex-col">
           {/* Logo */}
           <div className="flex h-20 items-center justify-between border-b border-sidebar-border px-4">
-            <img src={logo} alt="الخيمة" className="h-14 w-auto" />
+            <Link to={`/`}>
+              <img src={logo} alt="الخيمة" className="h-14 w-auto" />
+            
+            </Link>
             {/* Close button — mobile only */}
             <button
               onClick={onClose}
