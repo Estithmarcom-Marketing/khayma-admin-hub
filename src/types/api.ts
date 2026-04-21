@@ -1,4 +1,4 @@
-import { Size } from './size';
+import { Size } from "./size";
 
 // ================== Base Types ==================
 export interface ApiResponse<T> {
@@ -53,7 +53,7 @@ export interface CreateColorRequest {
 }
 
 export interface UpdateColorRequest extends Partial<CreateColorRequest> {
-  _method?: 'patch';
+  _method?: "patch";
 }
 
 // ================== City Types ==================
@@ -87,7 +87,7 @@ export interface CreateCityRequest {
 }
 
 export interface UpdateCityRequest extends Partial<CreateCityRequest> {
-  _method?: 'patch';
+  _method?: "patch";
 }
 
 // ================== Brand Types ==================
@@ -115,7 +115,7 @@ export interface CreateBrandRequest {
 }
 
 export interface UpdateBrandRequest extends Partial<CreateBrandRequest> {
-  _method?: 'patch';
+  _method?: "patch";
 }
 
 // ================== Category Types ==================
@@ -147,7 +147,7 @@ export interface CreateCategoryRequest {
 }
 
 export interface UpdateCategoryRequest extends Partial<CreateCategoryRequest> {
-  _method?: 'patch';
+  _method?: "patch";
 }
 
 // ================== Promo Code Types ==================
@@ -174,7 +174,7 @@ export interface CreatePromoCodeRequest {
 }
 
 export interface UpdatePromoCodeRequest extends Partial<CreatePromoCodeRequest> {
-  _method?: 'patch';
+  _method?: "patch";
 }
 
 // ================== Delivery Method Types ==================
@@ -196,7 +196,7 @@ export interface CreateDeliveryMethodRequest {
 }
 
 export interface UpdateDeliveryMethodRequest extends Partial<CreateDeliveryMethodRequest> {
-  _method?: 'patch';
+  _method?: "patch";
 }
 
 // ================== Payment Method Types ==================
@@ -216,7 +216,7 @@ export interface CreatePaymentMethodRequest {
 }
 
 export interface UpdatePaymentMethodRequest extends Partial<CreatePaymentMethodRequest> {
-  _method?: 'patch';
+  _method?: "patch";
 }
 
 // ================== Payment Gateway Types ==================
@@ -239,7 +239,7 @@ export interface CreatePaymentGatewayRequest {
 }
 
 export interface UpdatePaymentGatewayRequest extends Partial<CreatePaymentGatewayRequest> {
-  _method?: 'patch';
+  _method?: "patch";
 }
 
 // ================== Product Types ==================
@@ -327,7 +327,7 @@ export interface CreateProductRequest {
 }
 
 export interface UpdateProductRequest extends Partial<CreateProductRequest> {
-  _method?: 'patch';
+  _method?: "patch";
   images?: File[];
 }
 
@@ -341,11 +341,16 @@ export interface CreateProductVariationRequest {
 }
 
 export interface UpdateProductVariationRequest extends Partial<CreateProductVariationRequest> {
-  _method?: 'patch';
+  _method?: "patch";
 }
 
 // ================== Order Types ==================
-export type OrderStatus = 'pending' | 'processing' | 'shipped' | 'delivered' | 'canceled';
+export type OrderStatus =
+  | "pending"
+  | "processing"
+  | "shipped"
+  | "delivered"
+  | "canceled";
 
 export interface Order {
   id: string;
@@ -379,7 +384,7 @@ export interface OrderItem {
 }
 
 export interface UpdateOrderStatusRequest {
-  _method?: 'patch';
+  _method?: "patch";
   status: OrderStatus;
 }
 
@@ -426,7 +431,7 @@ export interface CreateReviewRequest {
 }
 
 export interface UpdateReviewRequest extends Partial<CreateReviewRequest> {
-  _method?: 'patch';
+  _method?: "patch";
 }
 
 // ================== Role & Permission Types ==================
@@ -454,7 +459,7 @@ export interface CreateRoleRequest {
 }
 
 export interface UpdateRoleRequest extends Partial<CreateRoleRequest> {
-  _method?: 'patch';
+  _method?: "patch";
 }
 
 export interface AssignRoleToUserRequest {
@@ -472,7 +477,7 @@ export interface CreateAdminRequest {
 }
 
 export interface UpdateAdminRequest extends Partial<CreateAdminRequest> {
-  _method?: 'patch';
+  _method?: "patch";
 }
 
 // ================== Common Questions Types ==================
@@ -494,7 +499,7 @@ export interface CreateCommonQuestionRequest {
 }
 
 export interface UpdateCommonQuestionRequest extends Partial<CreateCommonQuestionRequest> {
-  _method?: 'patch';
+  _method?: "patch";
 }
 
 // ================== Banner Types ==================
@@ -551,7 +556,7 @@ export interface AddToCartRequest {
 }
 
 export interface UpdateCartRequest {
-  _method?: 'patch';
+  _method?: "patch";
   quantity: number;
 }
 
@@ -612,4 +617,38 @@ export interface DashboardStats {
   pendingOrders: number;
   recentOrders: Order[];
   monthlySales: { month: string; sales: number }[];
+}
+
+// ================== FCM Notification Types ==================
+export type FCMNotificationType = "all" | "users";
+
+export interface FCMNotificationBase {
+  title: string;
+  body: string;
+}
+
+export interface SendToAllRequest extends FCMNotificationBase {
+  topic: string;
+}
+
+export interface SendToUsersRequest extends FCMNotificationBase {
+  users: number[];
+}
+
+export type SendFCMNotificationRequest = SendToAllRequest | SendToUsersRequest;
+
+export interface FCMNotificationResponse {
+  id?: number;
+  title: string;
+  body: string;
+  topic?: string;
+  users?: number[];
+  sent_at?: string;
+  created_at?: string;
+}
+
+export interface SendNotificationResult {
+  success: boolean;
+  message: string;
+  data?: FCMNotificationResponse;
 }

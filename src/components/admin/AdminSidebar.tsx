@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect } from "react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   LucideIcon,
   LayoutDashboard,
@@ -24,10 +24,10 @@ import {
   Bell,
   Tent,
   X,
-} from 'lucide-react';
-import logo from '@/assets/logo.png';
-import { cn } from '@/lib/utils';
-import { useAuthStore } from '@/store/authStore';
+} from "lucide-react";
+import logo from "@/assets/logo.png";
+import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/store/authStore";
 
 interface MenuItem {
   icon: LucideIcon;
@@ -42,58 +42,57 @@ interface MenuGroup {
 
 const menuGroups: MenuGroup[] = [
   {
-    label: 'الرئيسية',
+    label: "الرئيسية",
+    items: [{ icon: LayoutDashboard, label: "لوحة التحكم", path: "/" }],
+  },
+  {
+    label: "المبيعات",
     items: [
-      { icon: LayoutDashboard, label: 'لوحة التحكم', path: '/' },
+      { icon: ShoppingCart, label: "الطلبات", path: "/orders" },
+      { icon: BarChart2, label: "تقرير المبيعات", path: "/sales-report" },
+      { icon: Bell, label: "طلبات توفير المنتجات", path: "/product-reminders" },
+      { icon: Tent, label: "الخيام المخصصة", path: "/custom-tents" },
     ],
   },
   {
-    label: 'المبيعات',
+    label: "المنتجات",
     items: [
-      { icon: ShoppingCart, label: 'الطلبات', path: '/orders' },
-      { icon: BarChart2, label: 'تقرير المبيعات', path: '/sales-report' },
-      { icon: Bell, label: 'طلبات توفير المنتجات', path: '/product-reminders' },
-      { icon: Tent, label: 'الخيام المخصصة', path: '/custom-tents' },
+      { icon: Package, label: "المنتجات", path: "/products" },
+      { icon: FolderTree, label: "التصنيفات", path: "/categories" },
+      { icon: Tag, label: "العلامات التجارية", path: "/brands" },
+      { icon: Palette, label: "الألوان", path: "/colors" },
+      { icon: Ruler, label: "المقاسات", path: "/sizes" },
     ],
   },
   {
-    label: 'المنتجات',
+    label: "العملاء والتسويق",
     items: [
-      { icon: Package, label: 'المنتجات', path: '/products' },
-      { icon: FolderTree, label: 'التصنيفات', path: '/categories' },
-      { icon: Tag, label: 'العلامات التجارية', path: '/brands' },
-      { icon: Palette, label: 'الألوان', path: '/colors' },
-      { icon: Ruler, label: 'المقاسات', path: '/sizes' },
+      { icon: Users, label: "العملاء", path: "/customers" },
+      { icon: Ticket, label: "أكواد الخصم", path: "/promo-codes" },
     ],
   },
   {
-    label: 'العملاء والتسويق',
+    label: "التشغيل",
     items: [
-      { icon: Users, label: 'العملاء', path: '/customers' },
-      { icon: Ticket, label: 'أكواد الخصم', path: '/promo-codes' },
+      { icon: Truck, label: "طرق التوصيل", path: "/delivery-methods" },
+      { icon: CreditCard, label: "وسائل الدفع", path: "/payment-methods" },
+      { icon: MapPin, label: "المدن", path: "/cities" },
     ],
   },
   {
-    label: 'التشغيل',
+    label: "المحتوى",
     items: [
-      { icon: Truck, label: 'طرق التوصيل', path: '/delivery-methods' },
-      { icon: CreditCard, label: 'وسائل الدفع', path: '/payment-methods' },
-      { icon: MapPin, label: 'المدن', path: '/cities' },
+      { icon: HelpCircle, label: "الأسئلة الشائعة", path: "/common-questions" },
+      { icon: Star, label: "التقييمات", path: "/reviews" },
+      { icon: Image, label: "البنرات", path: "/banners" },
     ],
   },
   {
-    label: 'المحتوى',
+    label: "الإدارة",
     items: [
-      { icon: HelpCircle, label: 'الأسئلة الشائعة', path: '/common-questions' },
-      { icon: Star, label: 'التقييمات', path: '/reviews' },
-      { icon: Image, label: 'البنرات', path: '/banners' },
-    ],
-  },
-  {
-    label: 'الإدارة',
-    items: [
-      { icon: ShieldCheck, label: 'المشرفين', path: '/admins' },
-      { icon: Settings, label: 'الإعدادات', path: '/settings' },
+      { icon: ShieldCheck, label: "المشرفين", path: "/admins" },
+      { icon: Settings, label: "الإعدادات", path: "/settings" },
+      { icon: Bell, label: "إشعارات FCM", path: "/fcm-notifications" },
     ],
   },
 ];
@@ -115,7 +114,7 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
 
   const handleLogout = () => {
     logout();
-    navigate('/login');
+    navigate("/login");
   };
 
   return (
@@ -131,9 +130,9 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
 
       <aside
         className={cn(
-          'fixed right-0 top-0 z-40 h-screen w-64 bg-sidebar text-sidebar-foreground transition-transform duration-300 ease-in-out',
-          'lg:translate-x-0',
-          isOpen ? 'translate-x-0' : 'translate-x-full'
+          "fixed right-0 top-0 z-40 h-screen w-64 bg-sidebar text-sidebar-foreground transition-transform duration-300 ease-in-out",
+          "lg:translate-x-0",
+          isOpen ? "translate-x-0" : "translate-x-full",
         )}
       >
         <div className="flex h-full flex-col">
@@ -165,10 +164,10 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
                         <NavLink
                           to={item.path}
                           className={cn(
-                            'flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-all duration-200',
+                            "flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-all duration-200",
                             isActive
-                              ? 'bg-sidebar-primary text-sidebar-primary-foreground'
-                              : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
+                              ? "bg-sidebar-primary text-sidebar-primary-foreground"
+                              : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                           )}
                         >
                           <item.icon className="h-5 w-5" />

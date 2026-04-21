@@ -33,6 +33,7 @@ import Admins from "./pages/Admins";
 import ProductReminders from "./pages/ProductReminders";
 import CustomTents from "./pages/CustomTents";
 import CustomTentView from "./pages/CustomTentView";
+import FCMNotifications from "./pages/FCMNotifications";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -45,37 +46,262 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
-          <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-          <Route path="/products" element={<ProtectedRoute><Products /></ProtectedRoute>} />
-          <Route path="/products/new" element={<ProtectedRoute><ProductForm /></ProtectedRoute>} />
-          <Route path="/products/:id" element={<ProtectedRoute><ProductView /></ProtectedRoute>} />
-          <Route path="/products/:id/edit" element={<ProtectedRoute><ProductForm /></ProtectedRoute>} />
-          <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
-          <Route path="/orders/:id" element={<ProtectedRoute><OrderView /></ProtectedRoute>} />
-          <Route path="/sales-report" element={<ProtectedRoute><SalesReport /></ProtectedRoute>} />
-          <Route path="/categories" element={<ProtectedRoute><Categories /></ProtectedRoute>} />
-          <Route path="/categories/new" element={<ProtectedRoute><CategoryForm /></ProtectedRoute>} />
-          <Route path="/categories/:categoryId/subcategories/new" element={<ProtectedRoute><SubcategoryForm /></ProtectedRoute>} />
-          <Route path="/categories/:categoryId/subcategories/:subCategoryId/edit" element={<ProtectedRoute><SubcategoryForm /></ProtectedRoute>} />
-          <Route path="/categories/:id/edit" element={<ProtectedRoute><CategoryForm /></ProtectedRoute>} />
-          <Route path="/categories/:id" element={<ProtectedRoute><CategoryView /></ProtectedRoute>} />
-          <Route path="/brands" element={<ProtectedRoute><Brands /></ProtectedRoute>} />
-          <Route path="/customers" element={<ProtectedRoute><Customers /></ProtectedRoute>} />
-          <Route path="/customers/:id" element={<ProtectedRoute><CustomerView /></ProtectedRoute>} />
-          <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-          <Route path="/colors" element={<ProtectedRoute><Colors /></ProtectedRoute>} />
-          <Route path="/sizes" element={<ProtectedRoute><Sizes /></ProtectedRoute>} />
-          <Route path="/promo-codes" element={<ProtectedRoute><PromoCodes /></ProtectedRoute>} />
-          <Route path="/delivery-methods" element={<ProtectedRoute><DeliveryMethods /></ProtectedRoute>} />
-          <Route path="/payment-methods" element={<ProtectedRoute><PaymentMethods /></ProtectedRoute>} />
-          <Route path="/cities" element={<ProtectedRoute><Cities /></ProtectedRoute>} />
-          <Route path="/common-questions" element={<ProtectedRoute><CommonQuestions /></ProtectedRoute>} />
-          <Route path="/reviews" element={<ProtectedRoute><Reviews /></ProtectedRoute>} />
-          <Route path="/banners" element={<ProtectedRoute><Banners /></ProtectedRoute>} />
-          <Route path="/admins" element={<ProtectedRoute><Admins /></ProtectedRoute>} />
-          <Route path="/product-reminders" element={<ProtectedRoute><ProductReminders /></ProtectedRoute>} />
-          <Route path="/custom-tents" element={<ProtectedRoute><CustomTents /></ProtectedRoute>} />
-          <Route path="/custom-tents/:id" element={<ProtectedRoute><CustomTentView /></ProtectedRoute>} />
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/products"
+            element={
+              <ProtectedRoute>
+                <Products />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/products/new"
+            element={
+              <ProtectedRoute>
+                <ProductForm />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/products/:id"
+            element={
+              <ProtectedRoute>
+                <ProductView />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/products/:id/edit"
+            element={
+              <ProtectedRoute>
+                <ProductForm />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/orders"
+            element={
+              <ProtectedRoute>
+                <Orders />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/orders/:id"
+            element={
+              <ProtectedRoute>
+                <OrderView />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/sales-report"
+            element={
+              <ProtectedRoute>
+                <SalesReport />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/categories"
+            element={
+              <ProtectedRoute>
+                <Categories />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/categories/new"
+            element={
+              <ProtectedRoute>
+                <CategoryForm />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/categories/:categoryId/subcategories/new"
+            element={
+              <ProtectedRoute>
+                <SubcategoryForm />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/categories/:categoryId/subcategories/:subCategoryId/edit"
+            element={
+              <ProtectedRoute>
+                <SubcategoryForm />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/categories/:id/edit"
+            element={
+              <ProtectedRoute>
+                <CategoryForm />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/categories/:id"
+            element={
+              <ProtectedRoute>
+                <CategoryView />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/brands"
+            element={
+              <ProtectedRoute>
+                <Brands />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/customers"
+            element={
+              <ProtectedRoute>
+                <Customers />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/customers/:id"
+            element={
+              <ProtectedRoute>
+                <CustomerView />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <ProtectedRoute>
+                <Settings />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/colors"
+            element={
+              <ProtectedRoute>
+                <Colors />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/sizes"
+            element={
+              <ProtectedRoute>
+                <Sizes />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/promo-codes"
+            element={
+              <ProtectedRoute>
+                <PromoCodes />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/delivery-methods"
+            element={
+              <ProtectedRoute>
+                <DeliveryMethods />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/payment-methods"
+            element={
+              <ProtectedRoute>
+                <PaymentMethods />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/cities"
+            element={
+              <ProtectedRoute>
+                <Cities />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/common-questions"
+            element={
+              <ProtectedRoute>
+                <CommonQuestions />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/reviews"
+            element={
+              <ProtectedRoute>
+                <Reviews />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/banners"
+            element={
+              <ProtectedRoute>
+                <Banners />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admins"
+            element={
+              <ProtectedRoute>
+                <Admins />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/product-reminders"
+            element={
+              <ProtectedRoute>
+                <ProductReminders />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/custom-tents"
+            element={
+              <ProtectedRoute>
+                <CustomTents />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/custom-tents/:id"
+            element={
+              <ProtectedRoute>
+                <CustomTentView />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/fcm-notifications"
+            element={
+              <ProtectedRoute>
+                <FCMNotifications />
+              </ProtectedRoute>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
