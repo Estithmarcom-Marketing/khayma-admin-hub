@@ -37,6 +37,7 @@ import FCMNotifications from "./pages/FCMNotifications";
 import StaticPages from "./pages/StaticPages";
 import StaticPageForm from "./pages/StaticPageForm";
 import StaticPageView from "./pages/StaticPageView";
+import ContactUs from "./pages/ContactUs";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -182,6 +183,14 @@ const App = () => (
             element={
               <ProtectedRoute>
                 <CustomerView />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/contact-us"
+            element={
+              <ProtectedRoute>
+                <ContactUs />
               </ProtectedRoute>
             }
           />

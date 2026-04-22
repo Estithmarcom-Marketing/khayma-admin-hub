@@ -684,3 +684,19 @@ export interface CreateStaticPageRequest {
 export interface UpdateStaticPageRequest extends Partial<CreateStaticPageRequest> {
   _method?: "patch";
 }
+
+// ================== Contact Us Types ==================
+export interface ContactMessage {
+  id: string;
+  name: string;
+  phone: string;
+  message: string;
+  contacted: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface MarkContactedRequest {
+  _method?: "patch";
+  contacted: boolean | number;
+}

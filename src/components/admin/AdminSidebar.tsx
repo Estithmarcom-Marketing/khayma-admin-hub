@@ -24,6 +24,7 @@ import {
   Bell,
   Tent,
   FileText,
+  Mail,
   X,
 } from "lucide-react";
 import logo from "@/assets/logo.png";
@@ -69,6 +70,7 @@ const menuGroups: MenuGroup[] = [
     label: "العملاء والتسويق",
     items: [
       { icon: Users, label: "العملاء", path: "/customers" },
+      { icon: Mail, label: "رسائل التواصل", path: "/contact-us" },
       { icon: Ticket, label: "أكواد الخصم", path: "/promo-codes" },
     ],
   },
