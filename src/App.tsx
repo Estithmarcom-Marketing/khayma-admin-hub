@@ -39,6 +39,7 @@ import StaticPageForm from "./pages/StaticPageForm";
 import StaticPageView from "./pages/StaticPageView";
 import ContactUs from "./pages/ContactUs";
 import NotFound from "./pages/NotFound";
+import LowStock from "./pages/LowStock";
 
 const queryClient = new QueryClient();
 
@@ -231,6 +232,14 @@ const App = () => (
             element={
               <ProtectedRoute>
                 <DeliveryMethods />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/low-stock"
+            element={
+              <ProtectedRoute>
+                <LowStock />
               </ProtectedRoute>
             }
           />

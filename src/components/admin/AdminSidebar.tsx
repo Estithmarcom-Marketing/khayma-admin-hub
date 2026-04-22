@@ -53,6 +53,7 @@ const menuGroups: MenuGroup[] = [
       { icon: ShoppingCart, label: "الطلبات", path: "/orders" },
       { icon: BarChart2, label: "تقرير المبيعات", path: "/sales-report" },
       { icon: Bell, label: "طلبات توفير المنتجات", path: "/product-reminders" },
+      { icon: Bell, label: "نفذ من المخوزن", path: "/low-stock" },
       { icon: Tent, label: "الخيام المخصصة", path: "/custom-tents" },
     ],
   },
