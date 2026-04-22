@@ -23,6 +23,7 @@ import {
   BarChart2,
   Bell,
   Tent,
+  FileText,
   X,
 } from "lucide-react";
 import logo from "@/assets/logo.png";
@@ -85,6 +86,7 @@ const menuGroups: MenuGroup[] = [
       { icon: HelpCircle, label: "الأسئلة الشائعة", path: "/common-questions" },
       { icon: Star, label: "التقييمات", path: "/reviews" },
       { icon: Image, label: "البنرات", path: "/banners" },
+      { icon: FileText, label: "الصفحات الثابتة", path: "/static-pages" },
     ],
   },
   {
@@ -140,7 +142,6 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
           <div className="flex h-20 items-center justify-between border-b border-sidebar-border px-4">
             <Link to={`/`}>
               <img src={logo} alt="الخيمة" className="h-14 w-auto" />
-            
             </Link>
             {/* Close button — mobile only */}
             <button

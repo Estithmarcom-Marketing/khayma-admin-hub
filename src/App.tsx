@@ -34,6 +34,9 @@ import ProductReminders from "./pages/ProductReminders";
 import CustomTents from "./pages/CustomTents";
 import CustomTentView from "./pages/CustomTentView";
 import FCMNotifications from "./pages/FCMNotifications";
+import StaticPages from "./pages/StaticPages";
+import StaticPageForm from "./pages/StaticPageForm";
+import StaticPageView from "./pages/StaticPageView";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -299,6 +302,38 @@ const App = () => (
             element={
               <ProtectedRoute>
                 <FCMNotifications />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/static-pages"
+            element={
+              <ProtectedRoute>
+                <StaticPages />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/static-pages/new"
+            element={
+              <ProtectedRoute>
+                <StaticPageForm />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/static-pages/:id"
+            element={
+              <ProtectedRoute>
+                <StaticPageView />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/static-pages/:id/edit"
+            element={
+              <ProtectedRoute>
+                <StaticPageForm />
               </ProtectedRoute>
             }
           />

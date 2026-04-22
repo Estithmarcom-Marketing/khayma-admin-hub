@@ -652,3 +652,35 @@ export interface SendNotificationResult {
   message: string;
   data?: FCMNotificationResponse;
 }
+
+// ================== Static Page Types ==================
+export interface StaticPage {
+  id: number;
+  title_ar: string;
+  title_en: string;
+  slug_ar: string;
+  slug_en: string;
+  content_ar: string;
+  content_en: string;
+  meta_title_ar: string;
+  meta_title_en: string;
+  meta_description_ar: string;
+  meta_description_en: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface CreateStaticPageRequest {
+  title_ar: string;
+  title_en: string;
+  content_ar: string;
+  content_en: string;
+  meta_title_ar: string;
+  meta_title_en: string;
+  meta_description_ar: string;
+  meta_description_en: string;
+}
+
+export interface UpdateStaticPageRequest extends Partial<CreateStaticPageRequest> {
+  _method?: "patch";
+}

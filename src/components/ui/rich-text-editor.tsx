@@ -1,193 +1,190 @@
-import { useEditor, EditorContent } from '@tiptap/react';
-import StarterKit from '@tiptap/starter-kit';
-import { useEffect } from 'react';
-import { cn } from '@/lib/utils';
+// RichTextEditor.tsx
+// npm install react-quill-new
+
+"use client";
+
+import { useMemo } from "react";
+import ReactQuill from "react-quill-new";
+import "react-quill-new/dist/quill.snow.css";
+import { cn } from "@/lib/utils";
+
+const TOOLBAR = [
+  [{ header: [1, 2, 3, false] }],
+  ["bold", "italic"],
+  [{ list: "bullet" }, { list: "ordered" }],
+];
+
+// Quill emits "<p><br></p>" (and variants) when the editor is empty.
+// This makes Zod's .min(1) think there's content, so errors never surface.
+// We normalise those cases back to "" before calling onChange.
+function normalizeQuillEmpty(html: string): string {
+  const stripped = html.replace(/<[^>]+>/g, "").trim();
+  return stripped === "" ? "" : html;
+}
 
 interface RichTextEditorProps {
-  value: string;
-  onChange: (value: string) => void;
+  id?: string;
+  value?: string;
+  onChange?: (value: string) => void;
   placeholder?: string;
-  disabled?: boolean;
-  dir?: 'ltr' | 'rtl';
+  dir?: "rtl" | "ltr";
+  "aria-invalid"?: boolean;
+  className?: string;
 }
 
-function ToolbarButton({
-  onClick,
-  active,
-  disabled,
-  title,
-  children,
-}: {
-  onClick: () => void;
-  active?: boolean;
-  disabled?: boolean;
-  title?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      title={title}
-      disabled={disabled}
-      onClick={onClick}
-      className={cn(
-        'rounded px-2 py-1 text-sm transition-colors',
-        active
-          ? 'bg-primary text-primary-foreground'
-          : 'hover:bg-muted text-muted-foreground hover:text-foreground',
-        disabled && 'opacity-40 cursor-not-allowed pointer-events-none'
-      )}
-    >
-      {children}
-    </button>
+export function RichTextEditor({
+  id,
+  value,
+  onChange,
+  placeholder,
+  dir = "rtl",
+  "aria-invalid": ariaInvalid,
+  className,
+}: RichTextEditorProps) {
+  const uid = useMemo(
+    () => `rte-${id ?? Math.random().toString(36).slice(2)}`,
+    [id],
   );
-}
 
-export function RichTextEditor({ value, onChange, placeholder, disabled, dir = 'ltr' }: RichTextEditorProps) {
-  const editor = useEditor({
-    extensions: [StarterKit],
-    content: value,
-    editable: !disabled,
-    onUpdate: ({ editor }) => {
-      const html = editor.getHTML();
-      // treat empty paragraph as empty string
-      onChange(html === '<p></p>' ? '' : html);
-    },
-  });
-
-  // Sync external value changes (e.g. when editing an existing product)
-  useEffect(() => {
-    if (!editor) return;
-    const current = editor.getHTML();
-    const normalized = current === '<p></p>' ? '' : current;
-    if (normalized !== value && !(normalized === '' && value === '')) {
-      editor.commands.setContent(value || '', false);
+  const styles = `
+    /* ── reset quill borders ── */
+    .${uid} .ql-toolbar,
+    .${uid} .ql-container {
+      border: none !important;
     }
-  }, [value, editor]);
 
-  // Sync disabled state
-  useEffect(() => {
-    if (!editor) return;
-    editor.setEditable(!disabled);
-  }, [disabled, editor]);
+    /* ── toolbar ── */
+    .${uid} .ql-toolbar {
+      border-bottom: 1px solid #e2e8f0 !important;
+      background: #f8fafc;
+      padding: 5px 8px;
+      direction: ltr;
+    }
 
-  if (!editor) return null;
+    /* ── icons default ── */
+    .${uid} .ql-snow .ql-stroke {
+      stroke: #64748b !important;
+    }
+    .${uid} .ql-snow .ql-fill,
+    .${uid} .ql-snow .ql-stroke.ql-fill {
+      fill: #64748b !important;
+    }
+    .${uid} .ql-snow .ql-picker,
+    .${uid} .ql-snow .ql-picker-label,
+    .${uid} .ql-snow button {
+      color: #64748b !important;
+    }
+
+    /* ── icons hover & active ── */
+    .${uid} .ql-snow .ql-toolbar button:hover .ql-stroke,
+    .${uid} .ql-snow .ql-toolbar button.ql-active .ql-stroke,
+    .${uid} .ql-snow .ql-toolbar .ql-picker-label:hover .ql-stroke,
+    .${uid} .ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-stroke {
+      stroke: #0f172a !important;
+    }
+    .${uid} .ql-snow .ql-toolbar button:hover .ql-fill,
+    .${uid} .ql-snow .ql-toolbar button.ql-active .ql-fill {
+      fill: #0f172a !important;
+    }
+    .${uid} .ql-snow .ql-toolbar button:hover,
+    .${uid} .ql-snow .ql-toolbar button.ql-active,
+    .${uid} .ql-snow .ql-toolbar .ql-picker-label:hover,
+    .${uid} .ql-snow .ql-toolbar .ql-picker-label.ql-active {
+      color: #0f172a !important;
+    }
+
+    /* ── picker dropdown ── */
+    .${uid} .ql-snow .ql-picker-options {
+      background: #fff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 6px;
+      box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+    }
+    .${uid} .ql-snow .ql-picker-options .ql-picker-item {
+      color: #64748b !important;
+    }
+    .${uid} .ql-snow .ql-picker-options .ql-picker-item:hover,
+    .${uid} .ql-snow .ql-picker-options .ql-picker-item.ql-selected {
+      color: #0f172a !important;
+    }
+
+    /* ── editor area ── */
+    .${uid} .ql-container {
+      font-size: 0.875rem;
+      font-family: inherit;
+    }
+    .${uid} .ql-editor {
+      min-height: 120px;
+      padding: 8px 12px;
+      color: #0f172a;
+      direction: ${dir};
+      text-align: ${dir === "rtl" ? "right" : "left"};
+    }
+
+    /* ── RTL list fixes ── */
+    .${uid} .ql-editor[dir="rtl"] ul,
+    .${uid} .ql-editor[dir="rtl"] ol {
+      padding-left: 0 !important;
+      padding-right: 1.5em !important;
+    }
+
+    .${uid} .ql-editor[dir="rtl"] li {
+      padding-left: 0 !important;
+      padding-right: 0.5em !important;
+    }
+
+    .${uid} .ql-editor[dir="rtl"] li::before {
+      margin-left: unset !important;
+      margin-right: -1.5em !important;
+      text-align: right !important;
+      float: right !important;
+    }
+
+    /* ── RTL indented levels ── */
+    .${uid} .ql-editor[dir="rtl"] .ql-indent-1 {
+      padding-right: 3em !important;
+      padding-left: 0 !important;
+    }
+    .${uid} .ql-editor[dir="rtl"] .ql-indent-2 {
+      padding-right: 4.5em !important;
+      padding-left: 0 !important;
+    }
+    .${uid} .ql-editor[dir="rtl"] .ql-indent-1::before {
+      margin-right: -3em !important;
+    }
+    .${uid} .ql-editor[dir="rtl"] .ql-indent-2::before {
+      margin-right: -4.5em !important;
+    }
+
+    /* ── placeholder ── */
+    .${uid} .ql-editor.ql-blank::before {
+      color: #94a3b8;
+      font-style: normal;
+      left:  ${dir === "rtl" ? "unset" : "12px"};
+      right: ${dir === "rtl" ? "12px" : "unset"};
+    }
+  `;
 
   return (
     <div
       className={cn(
-        'rounded-md border border-input bg-background text-sm',
-        disabled && 'opacity-60 cursor-not-allowed'
+        uid,
+        "w-full bg-white border border-input shadow-xs overflow-hidden",
+        "transition-[color,box-shadow]",
+        "focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50",
+        ariaInvalid &&
+          "border-destructive focus-within:ring-destructive/20 dark:focus-within:ring-destructive/40",
+        className,
       )}
-      dir={dir}
     >
-      {/* Toolbar */}
-      <div className="flex flex-wrap gap-0.5 border-b border-input p-1.5">
-        <ToolbarButton
-          title="Bold"
-          active={editor.isActive('bold')}
-          disabled={disabled}
-          onClick={() => editor.chain().focus().toggleBold().run()}
-        >
-          <strong>B</strong>
-        </ToolbarButton>
-        <ToolbarButton
-          title="Italic"
-          active={editor.isActive('italic')}
-          disabled={disabled}
-          onClick={() => editor.chain().focus().toggleItalic().run()}
-        >
-          <em>I</em>
-        </ToolbarButton>
-        <ToolbarButton
-          title="Strikethrough"
-          active={editor.isActive('strike')}
-          disabled={disabled}
-          onClick={() => editor.chain().focus().toggleStrike().run()}
-        >
-          <s>S</s>
-        </ToolbarButton>
-
-        <span className="mx-1 my-auto h-4 w-px bg-border" />
-
-        <ToolbarButton
-          title="Heading 2"
-          active={editor.isActive('heading', { level: 2 })}
-          disabled={disabled}
-          onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-        >
-          H2
-        </ToolbarButton>
-        <ToolbarButton
-          title="Heading 3"
-          active={editor.isActive('heading', { level: 3 })}
-          disabled={disabled}
-          onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-        >
-          H3
-        </ToolbarButton>
-
-        <span className="mx-1 my-auto h-4 w-px bg-border" />
-
-        <ToolbarButton
-          title="Bullet list"
-          active={editor.isActive('bulletList')}
-          disabled={disabled}
-          onClick={() => editor.chain().focus().toggleBulletList().run()}
-        >
-          • —
-        </ToolbarButton>
-        <ToolbarButton
-          title="Ordered list"
-          active={editor.isActive('orderedList')}
-          disabled={disabled}
-          onClick={() => editor.chain().focus().toggleOrderedList().run()}
-        >
-          1. —
-        </ToolbarButton>
-
-        <span className="mx-1 my-auto h-4 w-px bg-border" />
-
-        <ToolbarButton
-          title="Blockquote"
-          active={editor.isActive('blockquote')}
-          disabled={disabled}
-          onClick={() => editor.chain().focus().toggleBlockquote().run()}
-        >
-          "
-        </ToolbarButton>
-
-        <span className="mx-1 my-auto h-4 w-px bg-border" />
-
-        <ToolbarButton
-          title="Undo"
-          disabled={disabled || !editor.can().undo()}
-          onClick={() => editor.chain().focus().undo().run()}
-        >
-          ↩
-        </ToolbarButton>
-        <ToolbarButton
-          title="Redo"
-          disabled={disabled || !editor.can().redo()}
-          onClick={() => editor.chain().focus().redo().run()}
-        >
-          ↪
-        </ToolbarButton>
-      </div>
-
-      {/* Editor area */}
-      <EditorContent
-        editor={editor}
-        className={cn(
-          'prose prose-sm max-w-none px-3 py-2 focus-within:outline-none',
-          '[&_.ProseMirror]:min-h-[120px] [&_.ProseMirror]:outline-none',
-          '[&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)]',
-          '[&_.ProseMirror_p.is-editor-empty:first-child::before]:text-muted-foreground',
-          '[&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none',
-          '[&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left',
-          '[&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0',
-        )}
-        {...(placeholder ? { 'data-placeholder': placeholder } : {})}
+      <style>{styles}</style>
+      <ReactQuill
+        id={id}
+        theme="snow"
+        value={value}
+        onChange={(html) => onChange?.(normalizeQuillEmpty(html))}
+        placeholder={placeholder}
+        modules={{ toolbar: TOOLBAR }}
       />
     </div>
   );
