@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react';
-import { Bell, Loader2 } from 'lucide-react';
-import type { Notification } from '@/types/notification';
-import { NotificationItem } from '@/components/admin/notifications/NotificationItem';
+import { useEffect, useRef } from "react";
+import { Bell, Loader2 } from "lucide-react";
+import type { Notification, NotificationType } from "@/types/notification";
+import { NotificationItem } from "@/components/admin/notifications/NotificationItem";
 
 interface NotificationListProps {
   notifications: Notification[];
@@ -9,6 +9,8 @@ interface NotificationListProps {
   isLoadingMore: boolean;
   hasMore: boolean;
   loadMore: () => void;
+  onNotificationClick: (notification: Notification) => void;
+  getIcon: (type: NotificationType) => React.ReactNode;
 }
 
 export function NotificationList({
@@ -17,6 +19,8 @@ export function NotificationList({
   isLoadingMore,
   hasMore,
   loadMore,
+  onNotificationClick,
+  getIcon,
 }: NotificationListProps) {
   const sentinelRef = useRef<HTMLDivElement>(null);
 
@@ -61,10 +65,17 @@ export function NotificationList({
   }
 
   return (
-    <div className="overflow-y-auto" style={{ maxHeight: '24rem' }}>
-      {notifications.map((notification) => (
-        <NotificationItem key={notification.id} notification={notification} />
-      ))}
+    <div className="overflow-y-auto" style={{ maxHeight: "24rem" }}>
+      <div className="flex flex-col divide-y divide-border">
+        {notifications.map((notification) => (
+          <NotificationItem
+            key={notification.id}
+            notification={notification}
+            icon={getIcon(notification.type)}
+            onClick={onNotificationClick}
+          />
+        ))}
+      </div>
 
       {isLoadingMore && (
         <div className="flex justify-center py-3">

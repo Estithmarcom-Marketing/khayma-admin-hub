@@ -1,7 +1,7 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
-import type { Notification } from '@/types/notification';
-import { notificationService } from '@/services/notificationService';
-import { useToast } from '@/hooks/use-toast';
+import { useState, useCallback, useEffect, useRef } from "react";
+import type { Notification } from "@/types/notification";
+import { notificationService } from "@/services/notificationService";
+import { useToast } from "@/hooks/use-toast";
 
 export function useNotifications() {
   const { toast } = useToast();
@@ -19,7 +19,7 @@ export function useNotifications() {
   const fetchUnreadCount = useCallback(async () => {
     try {
       const data = await notificationService.getUnread();
-      setUnreadCount(data.unread_count);
+      setUnreadCount(data.notifications.length);
     } catch {
       // badge is non-critical — fail silently
     }
@@ -38,9 +38,9 @@ export function useNotifications() {
       setHasMore(data.meta.current_page < data.meta.last_page);
       setCurrentPage(1);
     } catch (err: any) {
-      const msg = err?.response?.data?.message || 'فشل في تحميل الإشعارات';
+      const msg = err?.response?.data?.message || "فشل في تحميل الإشعارات";
       setError(msg);
-      toast({ title: 'خطأ', description: msg, variant: 'destructive' });
+      toast({ title: "خطأ", description: msg, variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -58,8 +58,9 @@ export function useNotifications() {
       setHasMore(data.meta.current_page < data.meta.last_page);
       setCurrentPage(nextPage);
     } catch (err: any) {
-      const msg = err?.response?.data?.message || 'فشل في تحميل المزيد من الإشعارات';
-      toast({ title: 'خطأ', description: msg, variant: 'destructive' });
+      const msg =
+        err?.response?.data?.message || "فشل في تحميل المزيد من الإشعارات";
+      toast({ title: "خطأ", description: msg, variant: "destructive" });
     } finally {
       setIsLoadingMore(false);
     }
@@ -69,14 +70,38 @@ export function useNotifications() {
     try {
       await notificationService.markAllAsRead();
       setNotifications((prev) =>
-        prev.map((n) => ({ ...n, is_read: true, read_at: new Date().toISOString() })),
+        prev.map((n) => ({
+          ...n,
+          is_read: true,
+          read_at: new Date().toISOString(),
+        })),
       );
       setUnreadCount(0);
     } catch (err: any) {
-      const msg = err?.response?.data?.message || 'فشل في تحديث الإشعارات';
-      toast({ title: 'خطأ', description: msg, variant: 'destructive' });
+      const msg = err?.response?.data?.message || "فشل في تحديث الإشعارات";
+      toast({ title: "خطأ", description: msg, variant: "destructive" });
     }
   }, [toast]);
+
+  const markAsRead = useCallback(
+    async (id: number | string) => {
+      try {
+        await notificationService.markAsRead(id);
+        setNotifications((prev) =>
+          prev.map((n) =>
+            n.id === id
+              ? { ...n, is_read: true, read_at: new Date().toISOString() }
+              : n,
+          ),
+        );
+        setUnreadCount((prev) => Math.max(0, prev - 1));
+      } catch (err: any) {
+        const msg = err?.response?.data?.message || "فشل في تحديث الإشعار";
+        toast({ title: "خطأ", description: msg, variant: "destructive" });
+      }
+    },
+    [toast],
+  );
 
   useEffect(() => {
     fetchUnreadCount();
@@ -92,5 +117,6 @@ export function useNotifications() {
     fetchNotifications,
     loadMore,
     markAllAsRead,
+    markAsRead,
   };
 }

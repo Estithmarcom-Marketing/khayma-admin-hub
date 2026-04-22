@@ -70,20 +70,6 @@ export function ProductDetailsCard({ product }: ProductDetailsCardProps) {
               </span>
             )}
           </div>
-
-          {product.description_ar && (
-            <div className="sm:col-span-2">
-              <h3 className="text-sm font-medium text-muted-foreground mb-1">الوصف بالعربية</h3>
-              <p className="text-sm">{product.description_ar}</p>
-            </div>
-          )}
-
-          {product.description_en && (
-            <div className="sm:col-span-2">
-              <h3 className="text-sm font-medium text-muted-foreground mb-1">الوصف بالإنجليزية</h3>
-              <p className="text-sm">{product.description_en}</p>
-            </div>
-          )}
         </div>
       </div>
     </div>

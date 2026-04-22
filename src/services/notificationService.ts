@@ -1,5 +1,8 @@
-import api, { ADMIN_V1 } from '@/lib/axios';
-import type { NotificationPaginatedResponse, UnreadNotificationsResponse } from '@/types/notification';
+import api, { ADMIN_V1 } from "@/lib/axios";
+import type {
+  NotificationPaginatedResponse,
+  UnreadNotificationsResponse,
+} from "@/types/notification";
 
 const BASE_PATH = `${ADMIN_V1}/notifications`;
 
@@ -39,5 +42,9 @@ export const notificationService = {
 
   markAllAsRead: async (): Promise<void> => {
     await api.post(BASE_PATH);
+  },
+
+  markAsRead: async (id: number | string): Promise<void> => {
+    await api.post(`${BASE_PATH}/${id}/read`);
   },
 };

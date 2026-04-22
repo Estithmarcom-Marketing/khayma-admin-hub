@@ -1,12 +1,39 @@
-import { useState } from 'react';
-import { Bell, CheckCheck } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { useNotifications } from '@/hooks/notifications/useNotifications';
-import { NotificationList } from '@/components/admin/notifications/NotificationList';
+import { useState } from "react";
+import {
+  Bell,
+  CheckCheck,
+  MessageSquare,
+  Clock,
+  ShoppingCart,
+  CreditCard,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { useNotifications } from "@/hooks/notifications/useNotifications";
+import { NotificationList } from "@/components/admin/notifications/NotificationList";
+import {
+  type Notification,
+  type NotificationType,
+  getNotificationRoute,
+} from "@/types/notification";
+import { useNavigate } from "react-router-dom";
+
+const NOTIFICATION_ICON: Record<NotificationType, React.ReactNode> = {
+  contact_us_message_placed: (
+    <MessageSquare className="h-4 w-4 text-blue-500" />
+  ),
+  product_reminder_placed: <Clock className="h-4 w-4 text-amber-500" />,
+  order_placed: <ShoppingCart className="h-4 w-4 text-green-500" />,
+  order_paid: <CreditCard className="h-4 w-4 text-emerald-500" />,
+};
 
 export function NotificationDropdown() {
   const [open, setOpen] = useState(false);
+  const nav = useNavigate();
 
   const {
     notifications,
@@ -17,6 +44,7 @@ export function NotificationDropdown() {
     fetchNotifications,
     loadMore,
     markAllAsRead,
+    markAsRead,
   } = useNotifications();
 
   const handleOpenChange = (next: boolean) => {
@@ -24,14 +52,25 @@ export function NotificationDropdown() {
     if (next) fetchNotifications();
   };
 
+  const handleNotificationClick = (notification: Notification) => {
+    if (!notification.is_read) markAsRead(notification.id);
+    setOpen(false);
+    nav(getNotificationRoute(notification.type, notification.notifiable_id));
+  };
+
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative" aria-label="الإشعارات">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="relative"
+          aria-label="الإشعارات"
+        >
           <Bell className="h-5 w-5" />
           {unreadCount > 0 && (
             <span className="absolute -left-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
-              {unreadCount > 99 ? '99+' : unreadCount}
+              {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           )}
         </Button>
@@ -39,7 +78,9 @@ export function NotificationDropdown() {
 
       <PopoverContent align="end" className="w-80 p-0">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
-          <span className="text-sm font-semibold text-foreground">الإشعارات</span>
+          <span className="text-sm font-semibold text-foreground">
+            الإشعارات
+          </span>
           {unreadCount > 0 && (
             <Button
               variant="ghost"
@@ -59,6 +100,8 @@ export function NotificationDropdown() {
           isLoadingMore={isLoadingMore}
           hasMore={hasMore}
           loadMore={loadMore}
+          onNotificationClick={handleNotificationClick}
+          getIcon={(type) => NOTIFICATION_ICON[type]}
         />
       </PopoverContent>
     </Popover>
