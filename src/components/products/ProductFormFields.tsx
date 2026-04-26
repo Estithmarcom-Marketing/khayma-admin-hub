@@ -1,10 +1,11 @@
-import { Brand } from "@/types/api";
+import { Brand, CreateProductVariationPayload } from "@/types/api";
 import { Category } from "@/types/category";
 import { FormTextField } from "@/components/ui/form-text-field";
 import { FormTextareaField } from "@/components/ui/form-textarea-field";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { FormSelectField } from "@/components/ui/form-select-field";
 import { FormSwitchField } from "@/components/ui/form-switch-field";
+import { VariationFormRepeater } from "@/components/products/VariationFormRepeater";
 import { ProductFormData, FormErrors } from "@/hooks/products/useProductForm";
 
 interface ProductFormFieldsProps {
@@ -24,6 +25,7 @@ interface ProductFormFieldsProps {
   onNameArChange: (value: string) => void;
   onNameEnChange: (value: string) => void;
   onParentCategoryChange: (value: string) => void;
+  onVariationsChange: (variations: CreateProductVariationPayload[]) => void;
 }
 
 export function ProductFormFields({
@@ -40,6 +42,7 @@ export function ProductFormFields({
   onNameArChange,
   onNameEnChange,
   onParentCategoryChange,
+  onVariationsChange,
 }: ProductFormFieldsProps) {
   return (
     <div className="space-y-8">
@@ -253,6 +256,14 @@ export function ProductFormFields({
             rows={3}
           />
         </div>
+      </section>
+
+      {/* Section: Variations */}
+      <section className="space-y-4">
+        <VariationFormRepeater
+          variations={formData.variations}
+          onVariationChange={onVariationsChange}
+        />
       </section>
     </div>
   );

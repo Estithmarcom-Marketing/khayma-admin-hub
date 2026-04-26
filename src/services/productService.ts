@@ -1,4 +1,4 @@
-import api, { ADMIN_V1 } from '@/lib/axios';
+import api, { ADMIN_V1 } from "@/lib/axios";
 import {
   ApiResponse,
   Product,
@@ -7,8 +7,8 @@ import {
   ProductVariation,
   CreateProductVariationRequest,
   UpdateProductVariationRequest,
-  ProductVariationProperty
-} from '@/types/api';
+  ProductVariationProperty,
+} from "@/types/api";
 
 const BASE_PATH = `${ADMIN_V1}/products`;
 
@@ -58,52 +58,112 @@ export const productService = {
     return data.product || data.data || data;
   },
 
-  create: async (data: CreateProductRequest & { images?: File[] }): Promise<ApiResponse<Product>> => {
+  create: async (
+    data: CreateProductRequest & { images?: File[] },
+  ): Promise<ApiResponse<Product>> => {
     const formData = new FormData();
     Object.entries(data).forEach(([key, value]) => {
-      if (value !== undefined && value !== null && key !== 'images') {
-        if (typeof value === 'boolean') {
-          formData.append(key, value ? '1' : '0');
+      if (
+        value !== undefined &&
+        value !== null &&
+        key !== "images" &&
+        key !== "variations"
+      ) {
+        if (typeof value === "boolean") {
+          formData.append(key, value ? "1" : "0");
         } else {
           formData.append(key, String(value));
         }
       }
     });
 
+    // Handle variations array
+    if (
+      data.variations &&
+      Array.isArray(data.variations) &&
+      data.variations.length > 0
+    ) {
+      data.variations.forEach((variation, index) => {
+        Object.entries(variation).forEach(([key, value]) => {
+          if (value !== undefined && value !== null) {
+            if (typeof value === "boolean") {
+              formData.append(
+                `variations[${index}][${key}]`,
+                value ? "1" : "0",
+              );
+            } else {
+              formData.append(`variations[${index}][${key}]`, String(value));
+            }
+          }
+        });
+      });
+    }
+
     if (data.images) {
       data.images.forEach((image) => {
-        formData.append('images[]', image);
+        formData.append("images[]", image);
       });
     }
 
     const response = await api.post(BASE_PATH, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+      headers: { "Content-Type": "multipart/form-data" },
     });
     return response.data?.data || response.data;
   },
 
-  update: async (id: number, data: UpdateProductRequest): Promise<ApiResponse<Product>> => {
+  update: async (
+    id: number,
+    data: UpdateProductRequest,
+  ): Promise<ApiResponse<Product>> => {
     const formData = new FormData();
-    formData.append('_method', 'patch');
+    formData.append("_method", "patch");
 
     Object.entries(data).forEach(([key, value]) => {
-      if (value !== undefined && value !== null && key !== '_method' && key !== 'images') {
-        if (typeof value === 'boolean') {
-          formData.append(key, value ? '1' : '0');
+      if (
+        value !== undefined &&
+        value !== null &&
+        key !== "_method" &&
+        key !== "images" &&
+        key !== "variations"
+      ) {
+        if (typeof value === "boolean") {
+          formData.append(key, value ? "1" : "0");
         } else {
           formData.append(key, String(value));
         }
       }
     });
 
+    // Handle variations array
+    if (
+      data.variations &&
+      Array.isArray(data.variations) &&
+      data.variations.length > 0
+    ) {
+      data.variations.forEach((variation, index) => {
+        Object.entries(variation).forEach(([key, value]) => {
+          if (value !== undefined && value !== null) {
+            if (typeof value === "boolean") {
+              formData.append(
+                `variations[${index}][${key}]`,
+                value ? "1" : "0",
+              );
+            } else {
+              formData.append(`variations[${index}][${key}]`, String(value));
+            }
+          }
+        });
+      });
+    }
+
     if (data.images) {
       data.images.forEach((image) => {
-        formData.append('images[]', image);
+        formData.append("images[]", image);
       });
     }
 
     const response = await api.post(`${BASE_PATH}/${id}`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+      headers: { "Content-Type": "multipart/form-data" },
     });
     return response.data?.data || response.data;
   },
@@ -114,8 +174,13 @@ export const productService = {
   },
 
   // Product Image Operations
-  deleteImage: async (productId: number, imageId: number): Promise<ApiResponse<null>> => {
-    const response = await api.delete(`${BASE_PATH}/${productId}/images/${imageId}`);
+  deleteImage: async (
+    productId: number,
+    imageId: number,
+  ): Promise<ApiResponse<null>> => {
+    const response = await api.delete(
+      `${BASE_PATH}/${productId}/images/${imageId}`,
+    );
     return response.data;
   },
 
@@ -126,54 +191,96 @@ export const productService = {
     return data.product_variations || [];
   },
 
-  getVariation: async (productId: number, variationId: number): Promise<ProductVariation> => {
-    const response = await api.get(`${BASE_PATH}/${productId}/variations/${variationId}`);
+  getVariation: async (
+    productId: number,
+    variationId: number,
+  ): Promise<ProductVariation> => {
+    const response = await api.get(
+      `${BASE_PATH}/${productId}/variations/${variationId}`,
+    );
     const data = response.data?.data || response.data;
     return data.variation || data.data || data;
   },
 
-  createVariation: async (productId: number, data: CreateProductVariationRequest): Promise<ApiResponse<ProductVariation>> => {
-    const response = await api.post(`${BASE_PATH}/${productId}/variations`, data);
+  createVariation: async (
+    productId: number,
+    data: CreateProductVariationRequest,
+  ): Promise<ApiResponse<ProductVariation>> => {
+    const response = await api.post(
+      `${BASE_PATH}/${productId}/variations`,
+      data,
+    );
     return response.data?.data || response.data;
   },
 
-  updateVariation: async (productId: number, variationId: number, data: UpdateProductVariationRequest): Promise<ApiResponse<ProductVariation>> => {
-    const response = await api.post(`${BASE_PATH}/${productId}/variations/${variationId}`, { ...data, _method: 'patch' });
+  updateVariation: async (
+    productId: number,
+    variationId: number,
+    data: UpdateProductVariationRequest,
+  ): Promise<ApiResponse<ProductVariation>> => {
+    const response = await api.post(
+      `${BASE_PATH}/${productId}/variations/${variationId}`,
+      { ...data, _method: "patch" },
+    );
     return response.data?.data || response.data;
   },
 
-  deleteVariation: async (productId: number, variationId: number): Promise<ApiResponse<null>> => {
-    const response = await api.delete(`${BASE_PATH}/${productId}/variations/${variationId}`);
+  deleteVariation: async (
+    productId: number,
+    variationId: number,
+  ): Promise<ApiResponse<null>> => {
+    const response = await api.delete(
+      `${BASE_PATH}/${productId}/variations/${variationId}`,
+    );
     return response.data?.data || response.data;
   },
 
   // Variation Properties CRUD
-  getVariationProperties: async (productId: number, variationId: number): Promise<ApiResponse<ProductVariationProperty[]>> => {
-    const response = await api.get(`${BASE_PATH}/${productId}/variations/${variationId}/properties`);
+  getVariationProperties: async (
+    productId: number,
+    variationId: number,
+  ): Promise<ApiResponse<ProductVariationProperty[]>> => {
+    const response = await api.get(
+      `${BASE_PATH}/${productId}/variations/${variationId}/properties`,
+    );
     return response.data;
   },
 
   createVariationProperty: async (
-    productId: number, 
-    variationId: number, 
-    data: Omit<ProductVariationProperty, 'id' | 'product_variation_id'>
+    productId: number,
+    variationId: number,
+    data: Omit<ProductVariationProperty, "id" | "product_variation_id">,
   ): Promise<ApiResponse<ProductVariationProperty>> => {
-    const response = await api.post(`${BASE_PATH}/${productId}/variations/${variationId}/properties`, data);
+    const response = await api.post(
+      `${BASE_PATH}/${productId}/variations/${variationId}/properties`,
+      data,
+    );
     return response.data;
   },
 
   updateVariationProperty: async (
-    productId: number, 
-    variationId: number, 
+    productId: number,
+    variationId: number,
     propertyId: number,
-    data: Partial<Omit<ProductVariationProperty, 'id' | 'product_variation_id'>>
+    data: Partial<
+      Omit<ProductVariationProperty, "id" | "product_variation_id">
+    >,
   ): Promise<ApiResponse<ProductVariationProperty>> => {
-    const response = await api.post(`${BASE_PATH}/${productId}/variations/${variationId}/properties/${propertyId}`, { ...data, _method: 'patch' });
+    const response = await api.post(
+      `${BASE_PATH}/${productId}/variations/${variationId}/properties/${propertyId}`,
+      { ...data, _method: "patch" },
+    );
     return response.data;
   },
 
-  deleteVariationProperty: async (productId: number, variationId: number, propertyId: number): Promise<ApiResponse<null>> => {
-    const response = await api.delete(`${BASE_PATH}/${productId}/variations/${variationId}/properties/${propertyId}`);
+  deleteVariationProperty: async (
+    productId: number,
+    variationId: number,
+    propertyId: number,
+  ): Promise<ApiResponse<null>> => {
+    const response = await api.delete(
+      `${BASE_PATH}/${productId}/variations/${variationId}/properties/${propertyId}`,
+    );
     return response.data;
   },
 };

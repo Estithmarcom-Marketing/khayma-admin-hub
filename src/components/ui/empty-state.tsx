@@ -1,5 +1,5 @@
-import { LucideIcon } from 'lucide-react';
-import { Button } from './button';
+import { LucideIcon } from "lucide-react";
+import { Button } from "./button";
 
 interface EmptyStateProps {
   icon?: LucideIcon;
@@ -12,7 +12,12 @@ interface EmptyStateProps {
   };
 }
 
-export function EmptyState({ icon: Icon, title, description, action }: EmptyStateProps) {
+export function EmptyState({
+  icon: Icon,
+  title,
+  description,
+  action,
+}: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-12 text-center">
       {Icon && (
@@ -23,7 +28,7 @@ export function EmptyState({ icon: Icon, title, description, action }: EmptyStat
       <h3 className="mt-4 font-semibold">{title}</h3>
       <p className="mt-2 text-sm text-muted-foreground">{description}</p>
       {action && (
-        <Button className="mt-4 gap-2" onClick={action.onClick}>
+        <Button type="button" className="mt-4 gap-2" onClick={action.onClick}>
           {action.icon && <action.icon className="h-4 w-4" />}
           {action.label}
         </Button>

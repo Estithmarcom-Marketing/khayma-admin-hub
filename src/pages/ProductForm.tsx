@@ -1,10 +1,10 @@
-import { AdminLayout } from '@/layouts/AdminLayout';
-import { Button } from '@/components/ui/button';
-import { LoadingState } from '@/components/ui/loading-state';
-import { ProductFormFields } from '@/components/products/ProductFormFields';
-import { ProductImagesUpload } from '@/components/products/ProductImagesUpload';
-import { useProductForm } from '@/hooks/products/useProductForm';
-import { Loader2, ArrowRight } from 'lucide-react';
+import { AdminLayout } from "@/layouts/AdminLayout";
+import { Button } from "@/components/ui/button";
+import { LoadingState } from "@/components/ui/loading-state";
+import { ProductFormFields } from "@/components/products/ProductFormFields";
+import { ProductImagesUpload } from "@/components/products/ProductImagesUpload";
+import { useProductForm } from "@/hooks/products/useProductForm";
+import { Loader2, ArrowRight } from "lucide-react";
 
 export default function ProductForm() {
   const {
@@ -29,22 +29,25 @@ export default function ProductForm() {
     handleImageChange,
     handleRemoveNewImage,
     handleRemoveExistingImage,
+    handleAddVariation,
+    handleUpdateVariation,
+    handleRemoveVariation,
   } = useProductForm();
 
   if (isLoading) {
     return (
-      <AdminLayout title={isEdit ? 'تعديل المنتج' : 'إضافة منتج جديد'}>
+      <AdminLayout title={isEdit ? "تعديل المنتج" : "إضافة منتج جديد"}>
         <LoadingState />
       </AdminLayout>
     );
   }
 
   return (
-    <AdminLayout title={isEdit ? 'تعديل المنتج' : 'إضافة منتج جديد'}>
+    <AdminLayout title={isEdit ? "تعديل المنتج" : "إضافة منتج جديد"}>
       <div className="animate-fade-in">
         <Button
           variant="ghost"
-          onClick={() => navigate('/products')}
+          onClick={() => navigate("/products")}
           className="mb-6 gap-2"
         >
           <ArrowRight className="h-4 w-4" />
@@ -67,6 +70,9 @@ export default function ProductForm() {
               onNameArChange={handleNameArChange}
               onNameEnChange={handleNameEnChange}
               onParentCategoryChange={handleParentCategoryChange}
+              onVariationsChange={(variations) =>
+                handleInputChange("variations", variations)
+              }
             />
 
             <ProductImagesUpload
@@ -79,14 +85,20 @@ export default function ProductForm() {
             />
 
             <div className="flex flex-wrap items-center gap-4 border-t border-border pt-4">
-              <Button type="submit" disabled={isSubmitting} className="min-w-[120px]">
-                {isSubmitting && <Loader2 className="ml-2 h-4 w-4 animate-spin" />}
-                {isEdit ? 'حفظ التعديلات' : 'إضافة المنتج'}
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="min-w-[120px]"
+              >
+                {isSubmitting && (
+                  <Loader2 className="ml-2 h-4 w-4 animate-spin" />
+                )}
+                {isEdit ? "حفظ التعديلات" : "إضافة المنتج"}
               </Button>
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => navigate('/products')}
+                onClick={() => navigate("/products")}
                 disabled={isSubmitting}
               >
                 إلغاء

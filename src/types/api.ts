@@ -310,6 +310,18 @@ export interface ProductVariationProperty {
   value_en: string;
 }
 
+export interface CreateProductVariationPayload {
+  color_id: number;
+  size_id: number;
+  sku: string;
+  price: number;
+  stock_quantity: number;
+  is_active: boolean;
+  offer?: number | null;
+  offer_started_date?: string | null;
+  offer_expired_date?: string | null;
+}
+
 export interface CreateProductRequest {
   name_ar: string;
   name_en: string;
@@ -324,6 +336,7 @@ export interface CreateProductRequest {
   meta_title_en?: string;
   meta_description_ar?: string;
   meta_description_en?: string;
+  variations?: CreateProductVariationPayload[];
 }
 
 export interface UpdateProductRequest extends Partial<CreateProductRequest> {
