@@ -19,11 +19,10 @@ export const customTentService = {
     }
 
     const response = await api.get(`${BASE_PATH}?${params.toString()}`);
-    const raw = response.data?.data ?? response.data;
+    const raw = response.data?.data?.custom_tents ?? response.data;
     const items = Array.isArray(raw) ? raw : raw.data || [];
-
     return {
-      data: items,
+      custom_tents: items,
       meta: (!Array.isArray(raw) && raw.meta) || {
         current_page: 1,
         from: 0,

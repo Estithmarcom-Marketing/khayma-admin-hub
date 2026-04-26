@@ -31,7 +31,7 @@ export interface CustomTentFilters {
 }
 
 export interface CustomTentPaginatedResponse {
-  data: CustomTent[];
+  custom_tents: CustomTent[];
   meta: PaginationMeta;
   links: PaginationLinks;
   message?: string;

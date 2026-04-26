@@ -56,7 +56,7 @@ export default function CustomTents() {
         }
 
         const response = await customTentService.getAll(filters);
-        setTents(response.data);
+        setTents(response.custom_tents);
         setPaginationMeta(response.meta);
       } catch (err: any) {
         const errorMessage = err?.response?.data?.message || 'فشل في تحميل الخيام المخصصة';
