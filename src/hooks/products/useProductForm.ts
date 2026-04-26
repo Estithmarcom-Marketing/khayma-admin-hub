@@ -10,7 +10,6 @@ import { productService } from "@/services/productService";
 import { categoryService } from "@/services/categoryService";
 import { brandService } from "@/services/brandService";
 import { useToast } from "@/hooks/use-toast";
-import { VariationFormData } from "@/components/products/VariationFormFields";
 
 export interface ProductFormData {
   name_ar: string;
@@ -68,6 +67,7 @@ export function useProductForm() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const isEdit = !!id;
+  const productId = id ? Number(id) : null;
 
   const [isLoading, setIsLoading] = useState(isEdit);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -115,25 +115,10 @@ export function useProductForm() {
   }, []);
 
   const fetchProduct = useCallback(
-    async (productId: number) => {
+    async (pid: number) => {
       setIsLoading(true);
       try {
-        const product = await productService.getById(productId);
-
-        // Map existing variations to form payload format
-        const existingVariations = product.variations
-          ? product.variations.map((v) => ({
-              color_id: v.color?.id || v.color_id,
-              size_id: v.size?.id || v.size_id,
-              sku: v.sku,
-              price: v.price,
-              stock_quantity: v.stock_quantity,
-              is_active: v.is_active,
-              offer: v.offer && v.offer > 0 ? v.offer : null,
-              offer_started_date: v.offer_started_date || null,
-              offer_expired_date: v.offer_expired_date || null,
-            }))
-          : [];
+        const product = await productService.getById(pid);
 
         setFormData({
           name_ar: product.name_ar || "",
@@ -150,7 +135,8 @@ export function useProductForm() {
           meta_description_ar: product.meta_description_ar || "",
           meta_description_en: product.meta_description_en || "",
           images: [],
-          variations: existingVariations,
+          // In edit mode variations are managed via useVariationManagement, not stored here
+          variations: [],
         });
 
         if (product.category?.parent_id) {
@@ -272,6 +258,7 @@ export function useProductForm() {
     setExistingImages((prev) => prev.filter((_, i) => i !== index));
   }, []);
 
+  // Local variation handlers — only used in ADD mode
   const handleAddVariation = useCallback(
     (variation: CreateProductVariationPayload) => {
       setFormData((prev) => ({
@@ -342,8 +329,11 @@ export function useProductForm() {
           meta_title_en: formData.meta_title_en || undefined,
           meta_description_ar: formData.meta_description_ar || undefined,
           meta_description_en: formData.meta_description_en || undefined,
+          // Only send variations in create mode; edit mode manages them separately
           variations:
-            formData.variations.length > 0 ? formData.variations : undefined,
+            !isEdit && formData.variations.length > 0
+              ? formData.variations
+              : undefined,
         };
 
         if (formData.images.length > 0) {
@@ -378,6 +368,7 @@ export function useProductForm() {
 
   return {
     isEdit,
+    productId,
     isLoading,
     isSubmitting,
     formData,

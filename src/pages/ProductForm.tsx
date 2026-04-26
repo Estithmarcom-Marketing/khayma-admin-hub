@@ -9,6 +9,7 @@ import { Loader2, ArrowRight } from "lucide-react";
 export default function ProductForm() {
   const {
     isEdit,
+    productId,
     isLoading,
     isSubmitting,
     formData,
@@ -29,9 +30,6 @@ export default function ProductForm() {
     handleImageChange,
     handleRemoveNewImage,
     handleRemoveExistingImage,
-    handleAddVariation,
-    handleUpdateVariation,
-    handleRemoveVariation,
   } = useProductForm();
 
   if (isLoading) {
@@ -61,6 +59,7 @@ export default function ProductForm() {
               errors={errors}
               isSubmitting={isSubmitting}
               isEdit={isEdit}
+              productId={productId}
               selectedBrand={selectedBrand}
               selectedParentCategory={selectedParentCategory}
               parentCategories={parentCategories}

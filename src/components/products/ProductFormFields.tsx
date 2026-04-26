@@ -13,6 +13,8 @@ interface ProductFormFieldsProps {
   errors: FormErrors;
   isSubmitting: boolean;
   isEdit?: boolean;
+  /** Required in edit mode to wire up live variation API calls */
+  productId?: number | null;
   selectedParentCategory: number | null;
   selectedBrand: number | null;
   parentCategories: Category[];
@@ -33,6 +35,7 @@ export function ProductFormFields({
   errors,
   isSubmitting,
   isEdit = false,
+  productId,
   selectedParentCategory,
   selectedBrand,
   parentCategories,
@@ -258,11 +261,16 @@ export function ProductFormFields({
         </div>
       </section>
 
-      {/* Section: Variations */}
+      {/* Section: Variations
+          - Add mode  → local state, submitted with the product form
+          - Edit mode → live API calls via useVariationManagement inside the repeater
+      */}
       <section className="space-y-4">
         <VariationFormRepeater
           variations={formData.variations}
           onVariationChange={onVariationsChange}
+          isEdit={isEdit}
+          productId={productId ?? undefined}
         />
       </section>
     </div>
