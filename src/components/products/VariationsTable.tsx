@@ -1,6 +1,6 @@
-import { ProductVariation } from '@/types/api';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty-state';
+import { ProductVariation } from "@/types/api";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -8,18 +8,23 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Edit, Trash2, Plus, Layers } from 'lucide-react';
-import { cn } from '@/lib/utils';
+} from "@/components/ui/table";
+import { Edit, Trash2, Plus, Layers } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface VariationsTableProps {
   variations: ProductVariation[];
-  onEdit: (variation: ProductVariation) => void;
-  onDelete: (variation: ProductVariation) => void;
-  onAdd: () => void;
+  onEdit?: (variation: ProductVariation) => void;
+  onDelete?: (variation: ProductVariation) => void;
+  onAdd?: () => void;
 }
 
-export function VariationsTable({ variations, onEdit, onDelete, onAdd }: VariationsTableProps) {
+export function VariationsTable({
+  variations,
+  onEdit,
+  onDelete,
+  onAdd,
+}: VariationsTableProps) {
   if (variations.length === 0) {
     return (
       <EmptyState
@@ -27,7 +32,7 @@ export function VariationsTable({ variations, onEdit, onDelete, onAdd }: Variati
         title="لا توجد تنويعات"
         description="ابدأ بإضافة تنويع جديد للمنتج"
         action={{
-          label: 'إضافة تنويع',
+          label: "إضافة تنويع",
           onClick: onAdd,
           icon: Plus,
         }}
@@ -44,16 +49,25 @@ export function VariationsTable({ variations, onEdit, onDelete, onAdd }: Variati
             <TableHead className="text-right">اللون</TableHead>
             <TableHead className="text-right">المقاس</TableHead>
             <TableHead className="text-right">السعر</TableHead>
-            <TableHead className="text-right hidden sm:table-cell">العرض</TableHead>
+            <TableHead className="text-right hidden sm:table-cell">
+              العرض
+            </TableHead>
             <TableHead className="text-right">الكمية</TableHead>
-            <TableHead className="text-right hidden sm:table-cell">الحالة</TableHead>
-            <TableHead className="text-right">الإجراءات</TableHead>
+            <TableHead className="text-right hidden sm:table-cell">
+              الحالة
+            </TableHead>
+            {(onEdit || onDelete) && <TableHead className="text-right">الإجراءات</TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>
           {variations.map((variation) => (
-            <TableRow key={variation.id} className="transition-colors hover:bg-muted/50">
-              <TableCell className="font-mono text-sm">{variation.sku}</TableCell>
+            <TableRow
+              key={variation.id}
+              className="transition-colors hover:bg-muted/50"
+            >
+              <TableCell className="font-mono text-sm">
+                {variation.sku}
+              </TableCell>
               <TableCell>
                 <div className="flex items-center gap-2">
                   {variation.color?.code && (
@@ -62,29 +76,31 @@ export function VariationsTable({ variations, onEdit, onDelete, onAdd }: Variati
                       style={{ backgroundColor: variation.color.code }}
                     />
                   )}
-                  <span>{variation.color?.name_ar || '-'}</span>
+                  <span>{variation.color?.name_ar || "-"}</span>
                 </div>
               </TableCell>
-              <TableCell>{variation.size?.name_ar || '-'}</TableCell>
-              <TableCell>{variation.price.toLocaleString('ar-SA')} ر.س</TableCell>
+              <TableCell>{variation.size?.name_ar || "-"}</TableCell>
+              <TableCell>
+                {variation.price.toLocaleString("ar-SA")} ر.س
+              </TableCell>
               <TableCell className="hidden sm:table-cell">
                 {variation.offer ? (
                   <span className="text-green-600 font-medium">
-                    {variation.offer.toLocaleString('ar-SA')} ر.س
+                    {variation.offer.toLocaleString("ar-SA")} ر.س
                   </span>
                 ) : (
-                  '-'
+                  "-"
                 )}
               </TableCell>
               <TableCell>
                 <span
                   className={cn(
-                    'font-medium',
+                    "font-medium",
                     variation.stock_quantity === 0
-                      ? 'text-destructive'
+                      ? "text-destructive"
                       : variation.stock_quantity < 10
-                      ? 'text-amber-500'
-                      : 'text-green-600'
+                        ? "text-amber-500"
+                        : "text-green-600",
                   )}
                 >
                   {variation.stock_quantity}
@@ -103,24 +119,28 @@ export function VariationsTable({ variations, onEdit, onDelete, onAdd }: Variati
               </TableCell>
               <TableCell>
                 <div className="flex items-center gap-2">
-                  <Button
-                    size="sm"
-                    className="h-8 gap-1 bg-amber-600 hover:bg-amber-700 text-white"
-                    onClick={() => onEdit(variation)}
-                    title="تعديل"
-                  >
-                    <Edit className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">تعديل</span>
-                  </Button>
-                  <Button
-                    size="sm"
-                    className="h-8 gap-1 bg-red-600 hover:bg-red-700 text-white"
-                    onClick={() => onDelete(variation)}
-                    title="حذف"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">حذف</span>
-                  </Button>
+                  {onEdit && (
+                    <Button
+                      size="sm"
+                      className="h-8 gap-1 bg-amber-600 hover:bg-amber-700 text-white"
+                      onClick={() => onEdit(variation)}
+                      title="تعديل"
+                    >
+                      <Edit className="h-3.5 w-3.5" />
+                      <span className="hidden sm:inline">تعديل</span>
+                    </Button>
+                  )}
+                  {onDelete && (
+                    <Button
+                      size="sm"
+                      className="h-8 gap-1 bg-red-600 hover:bg-red-700 text-white"
+                      onClick={() => onDelete(variation)}
+                      title="حذف"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span className="hidden sm:inline">حذف</span>
+                    </Button>
+                  )}
                 </div>
               </TableCell>
             </TableRow>
