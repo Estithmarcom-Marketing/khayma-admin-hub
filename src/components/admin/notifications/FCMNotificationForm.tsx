@@ -453,7 +453,7 @@ export function FCMNotificationForm() {
                   </div>
 
                   {/* Pagination Buttons */}
-                  <div className="flex gap-2 justify-center">
+                  <div className="flex gap-2 justify-between">
                     <Button
                       type="button"
                       variant="outline"
@@ -464,7 +464,7 @@ export function FCMNotificationForm() {
                       }
                       className="gap-2"
                     >
-                      <ChevronLeft className="h-4 w-4" />
+                      <ChevronRight className="h-4 w-4" />
                       السابق
                     </Button>
                     <Button
@@ -480,7 +480,7 @@ export function FCMNotificationForm() {
                       className="gap-2"
                     >
                       التالي
-                      <ChevronRight className="h-4 w-4" />
+                      <ChevronLeft className="h-4 w-4" />
                     </Button>
                   </div>
                 </>

@@ -76,28 +76,6 @@ export function ProductFormFields({
             error={errors.name_en}
           />
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          <FormTextField
-            id="slug_ar"
-            label="الرابط بالعربية"
-            required
-            value={formData.slug_ar}
-            onChange={(e) => onInputChange("slug_ar", e.target.value)}
-            placeholder="مثال: mens-shirt-ar"
-            disabled={isSubmitting}
-            error={errors.slug_ar}
-          />
-          <FormTextField
-            id="slug_en"
-            label="الرابط بالإنجليزية"
-            required
-            value={formData.slug_en}
-            onChange={(e) => onInputChange("slug_en", e.target.value)}
-            placeholder="Example: mens-shirt"
-            disabled={isSubmitting}
-            error={errors.slug_en}
-          />
-        </div>
       </section>
 
       {/* Section: Descriptions */}

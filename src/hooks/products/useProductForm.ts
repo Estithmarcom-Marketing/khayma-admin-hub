@@ -14,8 +14,6 @@ import { useToast } from "@/hooks/use-toast";
 export interface ProductFormData {
   name_ar: string;
   name_en: string;
-  slug_ar: string;
-  slug_en: string;
   description_ar: string;
   description_en: string;
   category_id: number | null;
@@ -38,8 +36,6 @@ export interface FormErrors extends Partial<
 const INITIAL_FORM_DATA: ProductFormData = {
   name_ar: "",
   name_en: "",
-  slug_ar: "",
-  slug_en: "",
   description_ar: "",
   description_en: "",
   category_id: null,
@@ -52,15 +48,6 @@ const INITIAL_FORM_DATA: ProductFormData = {
   images: [],
   variations: [],
 };
-
-function generateSlug(text: string): string {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/[\s_-]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
 
 export function useProductForm() {
   const { id } = useParams();
@@ -123,8 +110,6 @@ export function useProductForm() {
         setFormData({
           name_ar: product.name_ar || "",
           name_en: product.name_en || "",
-          slug_ar: product.slug_ar || "",
-          slug_en: product.slug_en || "",
           description_ar: product.description_ar || "",
           description_en: product.description_en || "",
           category_id: product.category_id || product.category?.id || null,
@@ -208,10 +193,6 @@ export function useProductForm() {
     setFormData((prev) => ({
       ...prev,
       name_ar: value,
-      slug_ar:
-        !prev.slug_ar || prev.slug_ar === generateSlug(prev.name_ar)
-          ? generateSlug(value)
-          : prev.slug_ar,
     }));
     setErrors((prev) => ({ ...prev, name_ar: undefined }));
   }, []);
@@ -220,10 +201,6 @@ export function useProductForm() {
     setFormData((prev) => ({
       ...prev,
       name_en: value,
-      slug_en:
-        !prev.slug_en || prev.slug_en === generateSlug(prev.name_en)
-          ? generateSlug(value)
-          : prev.slug_en,
     }));
     setErrors((prev) => ({ ...prev, name_en: undefined }));
   }, []);
@@ -293,9 +270,6 @@ export function useProductForm() {
 
     if (!formData.name_ar.trim()) newErrors.name_ar = "الاسم بالعربية مطلوب";
     if (!formData.name_en.trim()) newErrors.name_en = "الاسم بالإنجليزية مطلوب";
-    if (!formData.slug_ar.trim()) newErrors.slug_ar = "الرابط بالعربية مطلوب";
-    if (!formData.slug_en.trim())
-      newErrors.slug_en = "الرابط بالإنجليزية مطلوب";
     if (!isEdit && !selectedParentCategory)
       newErrors.parent_category_id = "التصنيف الرئيسي مطلوب";
     if (!isEdit && !formData.category_id)
@@ -318,8 +292,6 @@ export function useProductForm() {
         const requestData: CreateProductRequest & { images?: File[] } = {
           name_ar: formData.name_ar,
           name_en: formData.name_en,
-          slug_ar: formData.slug_ar,
-          slug_en: formData.slug_en,
           description_ar: formData.description_ar,
           description_en: formData.description_en,
           category_id: formData.category_id!,
