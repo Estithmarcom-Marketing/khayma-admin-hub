@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   LucideIcon,
@@ -30,6 +30,7 @@ import {
 import logo from "@/assets/logo.png";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/authStore";
+import { statsService } from "@/services/statsService";
 
 interface MenuItem {
   icon: LucideIcon;
@@ -111,11 +112,26 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const { logout } = useAuthStore();
+  const [outOfStockCount, setOutOfStockCount] = useState(0);
 
   // Close sidebar on route change (mobile navigation)
   useEffect(() => {
     onClose();
   }, [location.pathname, onClose]);
+
+  // Fetch out-of-stock count
+  useEffect(() => {
+    const fetchOutOfStockCount = async () => {
+      try {
+        const stats = await statsService.getOutOfStockCount();
+        setOutOfStockCount(stats.total);
+      } catch (error) {
+        console.error("Failed to fetch out-of-stock count:", error);
+      }
+    };
+
+    fetchOutOfStockCount();
+  }, []);
 
   const handleLogout = () => {
     logout();
@@ -166,6 +182,8 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
                 <ul className="space-y-1">
                   {group.items.map((item) => {
                     const isActive = location.pathname === item.path;
+                    const showBadge =
+                      item.path === "/low-stock" && outOfStockCount > 0;
                     return (
                       <li key={item.path}>
                         <NavLink
@@ -178,7 +196,14 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
                           )}
                         >
                           <item.icon className="h-5 w-5" />
-                          <span>{item.label}</span>
+                          <span className="flex items-center gap-2">
+                            {item.label}
+                            {showBadge && (
+                              <span className="rounded-full bg-red-500 px-2 py-0.5 text-xs font-semibold text-white">
+                                {outOfStockCount}
+                              </span>
+                            )}
+                          </span>
                         </NavLink>
                       </li>
                     );
