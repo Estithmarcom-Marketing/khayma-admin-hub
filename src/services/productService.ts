@@ -111,6 +111,13 @@ export const productService = {
     return response.data?.data || response.data;
   },
 
+  exportCsv: async (): Promise<Blob> => {
+    const response = await api.get(`${BASE_PATH}/export-csv`, {
+      responseType: "blob",
+    });
+    return response.data;
+  },
+
   update: async (
     id: number,
     data: UpdateProductRequest,

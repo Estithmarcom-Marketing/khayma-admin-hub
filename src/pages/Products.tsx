@@ -28,6 +28,7 @@ import {
 import { DeleteConfirmDialog } from '@/components/admin/DeleteConfirmDialog';
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Search, Edit, Trash2, Eye, EyeOff, Package } from 'lucide-react';
+import { ExportExcelButton } from '@/components/admin/ExportExcelButton';
 
 export default function Products() {
   const navigate = useNavigate();
@@ -85,6 +86,31 @@ export default function Products() {
       console.error('Failed to fetch parent categories:', err);
     }
   }, []);
+
+  const handleExportExcel = async () => {
+    try {
+      const blob = await productService.exportCsv();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `products_${new Date().toISOString().split('T')[0]}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      toast({
+        title: 'نجح',
+        description: 'تم تصدير المنتجات بنجاح',
+      });
+    } catch (err: any) {
+      toast({
+        title: 'خطأ',
+        description: err?.response?.data?.message || 'فشل في تصدير المنتجات',
+        variant: 'destructive',
+      });
+    }
+  };
 
   const fetchSubCategories = useCallback(async (categoryId: number) => {
     try {
@@ -214,6 +240,8 @@ export default function Products() {
             <Plus className="h-4 w-4" />
             إضافة منتج
           </Button>
+
+          <ExportExcelButton onClick={handleExportExcel} />
         </div>
 
         {/* Error State */}
