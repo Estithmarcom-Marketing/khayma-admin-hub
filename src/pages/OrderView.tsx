@@ -63,7 +63,7 @@ export default function OrderView() {
   }
 
   return (
-    <AdminLayout title={`تفاصيل الطلب #${order.id}`}>
+    <AdminLayout title={`تفاصيل الطلب`}>
       <OrderViewContent order={order} refetch={refetch} onBack={() => navigate('/orders')} />
     </AdminLayout>
   );

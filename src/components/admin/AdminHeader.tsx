@@ -43,15 +43,6 @@ export function AdminHeader({ title, onMenuToggle }: AdminHeaderProps) {
       </div>
 
       <div className="flex items-center gap-4">
-        {/* Search */}
-        <div className="relative hidden md:block">
-          <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="search"
-            placeholder="بحث..."
-            className="w-64 pr-10"
-          />
-        </div>
 
         {/* Notifications */}
         <NotificationDropdown />

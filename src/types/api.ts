@@ -603,6 +603,7 @@ export interface Setting {
   email?: string | null;
   whatsapp?: string | null;
   telegram?: string | null;
+  image?: string | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -619,6 +620,7 @@ export interface CreateOrUpdateSettingRequest {
   email?: string | null;
   whatsapp?: string | null;
   telegram?: string | null;
+  image?: File | string | null;
 }
 
 // ================== Dashboard Stats Types ==================

@@ -1,38 +1,49 @@
-import { useState, useEffect, useCallback } from 'react';
-import { AdminLayout } from '@/layouts/AdminLayout';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { LoadingState } from '@/components/ui/loading-state';
-import { ErrorState } from '@/components/ui/error-state';
-import { Store, Share2 } from 'lucide-react';
-import { settingService } from '@/services/settingService';
-import { CreateOrUpdateSettingRequest } from '@/types/api';
-import { useToast } from '@/hooks/use-toast';
+import { useState, useEffect, useCallback } from "react";
+import { AdminLayout } from "@/layouts/AdminLayout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { LoadingState } from "@/components/ui/loading-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { Store, Share2 } from "lucide-react";
+import { settingService } from "@/services/settingService";
+import { CreateOrUpdateSettingRequest } from "@/types/api";
+import { useToast } from "@/hooks/use-toast";
+import { ImageUploader } from "@/components/image-uploader";
 
 export default function Settings() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [image, setImage] = useState<File | string | null>(null);
+
   const [contactForm, setContactForm] = useState<CreateOrUpdateSettingRequest>({
-    address: '',
-    phone: '',
-    email: '',
-    whatsapp: '',
-    telegram: '',
+    address: "",
+    phone: "",
+    email: "",
+    whatsapp: "",
+    telegram: "",
+    image: "",
   });
 
   const [socialForm, setSocialForm] = useState<CreateOrUpdateSettingRequest>({
-    facebook: '',
-    instagram: '',
-    x: '',
-    snapchat: '',
-    tiktok: '',
-    linkedin: '',
+    facebook: "",
+    instagram: "",
+    x: "",
+    snapchat: "",
+    tiktok: "",
+    linkedin: "",
+    image: "",
   });
 
   const { toast } = useToast();
@@ -43,29 +54,33 @@ export default function Settings() {
 
     try {
       const data = await settingService.get();
+      setImage(data?.image || null);
       setContactForm({
-        address: data?.address || '',
-        phone: data?.phone || '',
-        email: data?.email || '',
-        whatsapp: data?.whatsapp || '',
-        telegram: data?.telegram || '',
+        address: data?.address || "",
+        phone: data?.phone || "",
+        email: data?.email || "",
+        whatsapp: data?.whatsapp || "",
+        telegram: data?.telegram || "",
+        image: data?.image || null,
       });
       setSocialForm({
-        facebook: data?.facebook || '',
-        instagram: data?.instagram || '',
-        x: data?.x || '',
-        snapchat: data?.snapchat || '',
-        tiktok: data?.tiktok || '',
-        linkedin: data?.linkedin || '',
+        facebook: data?.facebook || "",
+        instagram: data?.instagram || "",
+        x: data?.x || "",
+        snapchat: data?.snapchat || "",
+        tiktok: data?.tiktok || "",
+        linkedin: data?.linkedin || "",
+        image: data?.image || null,
       });
     } catch (err) {
       const axiosErr = err as { response?: { data?: { message?: string } } };
-      const errorMessage = axiosErr?.response?.data?.message || 'فشل في تحميل الإعدادات';
+      const errorMessage =
+        axiosErr?.response?.data?.message || "فشل في تحميل الإعدادات";
       setError(errorMessage);
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsLoading(false);
@@ -82,19 +97,21 @@ export default function Settings() {
       await settingService.createOrUpdate({
         ...socialForm,
         ...contactForm,
+        image: image instanceof File ? image : undefined,
       });
       toast({
-        title: 'نجح',
-        description: 'تم حفظ معلومات التواصل بنجاح',
+        title: "نجح",
+        description: "تم حفظ معلومات التواصل بنجاح",
       });
       await fetchSettings();
     } catch (err) {
       const axiosErr = err as { response?: { data?: { message?: string } } };
-      const errorMessage = axiosErr?.response?.data?.message || 'فشل في حفظ الإعدادات';
+      const errorMessage =
+        axiosErr?.response?.data?.message || "فشل في حفظ الإعدادات";
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -107,19 +124,21 @@ export default function Settings() {
       await settingService.createOrUpdate({
         ...contactForm,
         ...socialForm,
+        image: image instanceof File ? image : undefined,
       });
       toast({
-        title: 'نجح',
-        description: 'تم حفظ روابط التواصل الاجتماعي بنجاح',
+        title: "نجح",
+        description: "تم حفظ روابط التواصل الاجتماعي بنجاح",
       });
       await fetchSettings();
     } catch (err) {
       const axiosErr = err as { response?: { data?: { message?: string } } };
-      const errorMessage = axiosErr?.response?.data?.message || 'فشل في حفظ الإعدادات';
+      const errorMessage =
+        axiosErr?.response?.data?.message || "فشل في حفظ الإعدادات";
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -152,9 +171,19 @@ export default function Settings() {
               <Card>
                 <CardHeader>
                   <CardTitle>معلومات التواصل</CardTitle>
-                  <CardDescription>قم بتحديث معلومات التواصل مع المتجر</CardDescription>
+                  <CardDescription>
+                    قم بتحديث معلومات التواصل مع المتجر
+                  </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
+                  <div className="space-y-2">
+                    <Label>اللوجو</Label>
+                    <ImageUploader
+                      value={image}
+                      onChange={(file) => setImage(file)}
+                    />
+                  </div>
+
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
                       <Label htmlFor="store-email">البريد الإلكتروني</Label>
@@ -162,8 +191,13 @@ export default function Settings() {
                         id="store-email"
                         type="email"
                         placeholder="info@alkhayma.com"
-                        value={contactForm.email || ''}
-                        onChange={(e) => setContactForm((prev) => ({ ...prev, email: e.target.value }))}
+                        value={contactForm.email || ""}
+                        onChange={(e) =>
+                          setContactForm((prev) => ({
+                            ...prev,
+                            email: e.target.value,
+                          }))
+                        }
                       />
                     </div>
                     <div className="space-y-2">
@@ -173,8 +207,13 @@ export default function Settings() {
                         type="tel"
                         placeholder="+966501234567"
                         dir="ltr"
-                        value={contactForm.phone || ''}
-                        onChange={(e) => setContactForm((prev) => ({ ...prev, phone: e.target.value }))}
+                        value={contactForm.phone || ""}
+                        onChange={(e) =>
+                          setContactForm((prev) => ({
+                            ...prev,
+                            phone: e.target.value,
+                          }))
+                        }
                       />
                     </div>
                   </div>
@@ -186,8 +225,13 @@ export default function Settings() {
                         type="tel"
                         placeholder="+966501234567"
                         dir="ltr"
-                        value={contactForm.whatsapp || ''}
-                        onChange={(e) => setContactForm((prev) => ({ ...prev, whatsapp: e.target.value }))}
+                        value={contactForm.whatsapp || ""}
+                        onChange={(e) =>
+                          setContactForm((prev) => ({
+                            ...prev,
+                            whatsapp: e.target.value,
+                          }))
+                        }
                       />
                     </div>
                     <div className="space-y-2">
@@ -196,8 +240,13 @@ export default function Settings() {
                         id="store-telegram"
                         placeholder="@username"
                         dir="ltr"
-                        value={contactForm.telegram || ''}
-                        onChange={(e) => setContactForm((prev) => ({ ...prev, telegram: e.target.value }))}
+                        value={contactForm.telegram || ""}
+                        onChange={(e) =>
+                          setContactForm((prev) => ({
+                            ...prev,
+                            telegram: e.target.value,
+                          }))
+                        }
                       />
                     </div>
                   </div>
@@ -207,12 +256,17 @@ export default function Settings() {
                       id="store-address"
                       placeholder="أدخل عنوان المتجر..."
                       rows={3}
-                      value={contactForm.address || ''}
-                      onChange={(e) => setContactForm((prev) => ({ ...prev, address: e.target.value }))}
+                      value={contactForm.address || ""}
+                      onChange={(e) =>
+                        setContactForm((prev) => ({
+                          ...prev,
+                          address: e.target.value,
+                        }))
+                      }
                     />
                   </div>
                   <Button onClick={handleSaveContact} disabled={isSubmitting}>
-                    {isSubmitting ? 'جارٍ الحفظ...' : 'حفظ التغييرات'}
+                    {isSubmitting ? "جارٍ الحفظ..." : "حفظ التغييرات"}
                   </Button>
                 </CardContent>
               </Card>
@@ -222,7 +276,9 @@ export default function Settings() {
               <Card>
                 <CardHeader>
                   <CardTitle>روابط التواصل الاجتماعي</CardTitle>
-                  <CardDescription>قم بتحديث روابط حسابات التواصل الاجتماعي</CardDescription>
+                  <CardDescription>
+                    قم بتحديث روابط حسابات التواصل الاجتماعي
+                  </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -233,8 +289,13 @@ export default function Settings() {
                         type="url"
                         placeholder="https://facebook.com/..."
                         dir="ltr"
-                        value={socialForm.facebook || ''}
-                        onChange={(e) => setSocialForm((prev) => ({ ...prev, facebook: e.target.value }))}
+                        value={socialForm.facebook || ""}
+                        onChange={(e) =>
+                          setSocialForm((prev) => ({
+                            ...prev,
+                            facebook: e.target.value,
+                          }))
+                        }
                       />
                     </div>
                     <div className="space-y-2">
@@ -244,8 +305,13 @@ export default function Settings() {
                         type="url"
                         placeholder="https://instagram.com/..."
                         dir="ltr"
-                        value={socialForm.instagram || ''}
-                        onChange={(e) => setSocialForm((prev) => ({ ...prev, instagram: e.target.value }))}
+                        value={socialForm.instagram || ""}
+                        onChange={(e) =>
+                          setSocialForm((prev) => ({
+                            ...prev,
+                            instagram: e.target.value,
+                          }))
+                        }
                       />
                     </div>
                   </div>
@@ -257,8 +323,13 @@ export default function Settings() {
                         type="url"
                         placeholder="https://x.com/..."
                         dir="ltr"
-                        value={socialForm.x || ''}
-                        onChange={(e) => setSocialForm((prev) => ({ ...prev, x: e.target.value }))}
+                        value={socialForm.x || ""}
+                        onChange={(e) =>
+                          setSocialForm((prev) => ({
+                            ...prev,
+                            x: e.target.value,
+                          }))
+                        }
                       />
                     </div>
                     <div className="space-y-2">
@@ -268,8 +339,13 @@ export default function Settings() {
                         type="url"
                         placeholder="https://snapchat.com/..."
                         dir="ltr"
-                        value={socialForm.snapchat || ''}
-                        onChange={(e) => setSocialForm((prev) => ({ ...prev, snapchat: e.target.value }))}
+                        value={socialForm.snapchat || ""}
+                        onChange={(e) =>
+                          setSocialForm((prev) => ({
+                            ...prev,
+                            snapchat: e.target.value,
+                          }))
+                        }
                       />
                     </div>
                   </div>
@@ -281,8 +357,13 @@ export default function Settings() {
                         type="url"
                         placeholder="https://tiktok.com/..."
                         dir="ltr"
-                        value={socialForm.tiktok || ''}
-                        onChange={(e) => setSocialForm((prev) => ({ ...prev, tiktok: e.target.value }))}
+                        value={socialForm.tiktok || ""}
+                        onChange={(e) =>
+                          setSocialForm((prev) => ({
+                            ...prev,
+                            tiktok: e.target.value,
+                          }))
+                        }
                       />
                     </div>
                     <div className="space-y-2">
@@ -292,19 +373,22 @@ export default function Settings() {
                         type="url"
                         placeholder="https://linkedin.com/..."
                         dir="ltr"
-                        value={socialForm.linkedin || ''}
-                        onChange={(e) => setSocialForm((prev) => ({ ...prev, linkedin: e.target.value }))}
+                        value={socialForm.linkedin || ""}
+                        onChange={(e) =>
+                          setSocialForm((prev) => ({
+                            ...prev,
+                            linkedin: e.target.value,
+                          }))
+                        }
                       />
                     </div>
                   </div>
                   <Button onClick={handleSaveSocial} disabled={isSubmitting}>
-                    {isSubmitting ? 'جارٍ الحفظ...' : 'حفظ التغييرات'}
+                    {isSubmitting ? "جارٍ الحفظ..." : "حفظ التغييرات"}
                   </Button>
                 </CardContent>
               </Card>
             </TabsContent>
-
-
           </Tabs>
         )}
       </div>
