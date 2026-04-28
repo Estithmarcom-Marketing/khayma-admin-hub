@@ -70,7 +70,7 @@ export function ImageUploader({
   };
 
   return (
-    <div className={cn(`${previewUrl ? "w-50!" : "w-full"}`, className)}>
+    <div dir="rtl" className={cn(`${previewUrl ? "w-52" : "w-full"}`, className)}>
       <input
         ref={inputRef}
         type="file"
@@ -83,6 +83,7 @@ export function ImageUploader({
       <div
         onClick={handleClick}
         onDrop={handleDrop}
+        dir="rtl"
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         role="button"
@@ -104,7 +105,7 @@ export function ImageUploader({
             <img
               src={previewUrl}
               alt="معاينة الصورة"
-              className="absolute inset-0 w-full h-full object-cover"
+              className="absolute inset-0 w-full h-full object-contain"
             />
             <div className="absolute inset-0 bg-black/0 hover:bg-black/40 transition-colors duration-200 flex items-center justify-center group">
               <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center gap-1 text-white">

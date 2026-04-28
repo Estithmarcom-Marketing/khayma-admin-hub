@@ -180,7 +180,7 @@ export default function Settings() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  <div className="space-y-2">
+                  <div dir="rtl" className="space-y-2">
                     <Label>اللوجو</Label>
                     <ImageUploader
                       value={image}
