@@ -1,6 +1,6 @@
 import api, { ADMIN_V1 } from '@/lib/axios';
 import { ApiResponse } from '@/types/api';
-import { AdminOrder, OrderFilters, OrderPaginatedResponse } from '@/types/order';
+import { AdminOrder, OrderFilters, OrderInvoice, OrderPaginatedResponse } from '@/types/order';
 
 const BASE_PATH = `${ADMIN_V1}/orders`;
 
@@ -58,6 +58,13 @@ export const orderService = {
     data: { order_status?: string; payment_status?: string; is_delivered?: boolean },
   ): Promise<ApiResponse<AdminOrder>> => {
     const response = await api.patch(`${BASE_PATH}/${id}`, data);
+    return response.data?.data || response.data;
+  },
+
+  invoice: async (
+    id: string,
+  ): Promise<OrderInvoice> => {
+    const response = await api.get(`${BASE_PATH}/${id}/receipt`);
     return response.data?.data || response.data;
   },
 

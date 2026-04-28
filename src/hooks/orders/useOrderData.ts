@@ -3,7 +3,7 @@ import { AdminOrder } from '@/types/order';
 import { orderService } from '@/services/orderService';
 import { useToast } from '@/hooks/use-toast';
 
-export function useOrderData(orderId: string | number | undefined) {
+export function useOrderData(orderId: string) {
   const { toast } = useToast();
 
   const [order, setOrder] = useState<AdminOrder | null>(null);

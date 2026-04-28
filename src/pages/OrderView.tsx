@@ -1,32 +1,40 @@
-﻿import { useParams, useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { LoadingState } from '@/components/ui/loading-state';
-import { EmptyState } from '@/components/ui/empty-state';
-import { ErrorState } from '@/components/ui/error-state';
-import { OrderSummaryCard } from '@/components/admin/orders/OrderSummaryCard';
-import { OrderCustomerCard } from '@/components/admin/orders/OrderCustomerCard';
-import { OrderShippingCard } from '@/components/admin/orders/OrderShippingCard';
-import { OrderItemsTable } from '@/components/admin/orders/OrderItemsTable';
-import { useOrderData } from '@/hooks/orders/useOrderData';
-import { useOrderActions } from '@/hooks/orders/useOrderActions';
+﻿import { useParams, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { LoadingState } from "@/components/ui/loading-state";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { OrderSummaryCard } from "@/components/admin/orders/OrderSummaryCard";
+import { OrderCustomerCard } from "@/components/admin/orders/OrderCustomerCard";
+import { OrderShippingCard } from "@/components/admin/orders/OrderShippingCard";
+import { OrderItemsTable } from "@/components/admin/orders/OrderItemsTable";
+import { useOrderData } from "@/hooks/orders/useOrderData";
+import { useOrderActions } from "@/hooks/orders/useOrderActions";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { ArrowRight, ShoppingBag, CheckCircle, Loader2 } from 'lucide-react';
-import { OrderStatus } from '@/types/order';
-import { useLayout } from '@/contexts/LayoutContext';
-import { useEffect } from 'react';
+} from "@/components/ui/select";
+import {
+  ArrowRight,
+  ShoppingBag,
+  CheckCircle,
+  Loader2,
+  FileText,
+} from "lucide-react";
+import { OrderStatus } from "@/types/order";
+import { useLayout } from "@/contexts/LayoutContext";
+import { useEffect, useState } from "react";
+import { orderService } from "@/services/orderService";
+import { toast } from "@/components/ui/use-toast";
 
 const ORDER_STATUSES: { value: OrderStatus; label: string }[] = [
-  { value: 'pending', label: 'قيد الانتظار' },
-  { value: 'processing', label: 'قيد المعالجة' },
-  { value: 'shipped', label: 'تم الشحن' },
-  { value: 'delivered', label: 'تم التسليم' },
-  { value: 'canceled', label: 'ملغي' },
+  { value: "pending", label: "قيد الانتظار" },
+  { value: "processing", label: "قيد المعالجة" },
+  { value: "shipped", label: "تم الشحن" },
+  { value: "delivered", label: "تم التسليم" },
+  { value: "canceled", label: "ملغي" },
 ];
 
 export default function OrderView() {
@@ -40,30 +48,34 @@ export default function OrderView() {
   }, [setPageTitle]);
 
   if (isLoading) {
-    return (
-        <LoadingState />
-    );
+    return <LoadingState />;
   }
 
   if (error) {
-    return (
-        <ErrorState message={error} onRetry={refetch} />
-    );
+    return <ErrorState message={error} onRetry={refetch} />;
   }
 
   if (!order) {
     return (
-        <EmptyState
-          icon={ShoppingBag}
-          title="الطلب غير موجود"
-          description="لم يتم العثور على الطلب المطلوب"
-          action={{ label: 'العودة للطلبات', onClick: () => navigate('/orders'), icon: ArrowRight }}
-        />
+      <EmptyState
+        icon={ShoppingBag}
+        title="الطلب غير موجود"
+        description="لم يتم العثور على الطلب المطلوب"
+        action={{
+          label: "العودة للطلبات",
+          onClick: () => navigate("/orders"),
+          icon: ArrowRight,
+        }}
+      />
     );
   }
 
   return (
-      <OrderViewContent order={order} refetch={refetch} onBack={() => navigate('/orders')} />
+    <OrderViewContent
+      order={order}
+      refetch={refetch}
+      onBack={() => navigate("/orders")}
+    />
   );
 }
 
@@ -72,12 +84,45 @@ function OrderViewContent({
   refetch,
   onBack,
 }: {
-  order: NonNullable<ReturnType<typeof useOrderData>['order']>;
+  order: NonNullable<ReturnType<typeof useOrderData>["order"]>;
   refetch: () => void;
   onBack: () => void;
 }) {
-  const { updateStatus, markAsPaid, isUpdatingStatus, isMarkingPaid, canMarkAsPaid } =
-    useOrderActions(order, refetch);
+  const {
+    updateStatus,
+    markAsPaid,
+    isUpdatingStatus,
+    isMarkingPaid,
+    canMarkAsPaid,
+  } = useOrderActions(order, refetch);
+
+  const [isDownloadingInvoice, setIsDownloadingInvoice] = useState(false);
+
+  const handleDownloadInvoice = async () => {
+    if (!order.id) return;
+    setIsDownloadingInvoice(true);
+    try {
+      const response = await orderService.invoice(order.id);
+      const receiptUrl = response?.receipt;
+      if (receiptUrl) {
+        window.open(receiptUrl, "_blank");
+      } else {
+        toast({
+          title: "خطأ",
+          description: "تعذر الحصول على رابط الفاتورة",
+          variant: "destructive",
+        });
+      }
+    } catch {
+      toast({
+        title: "خطأ",
+        description: "فشل تحميل الفاتورة، يرجى المحاولة مجدداً",
+        variant: "destructive",
+      });
+    } finally {
+      setIsDownloadingInvoice(false);
+    }
+  };
 
   return (
     <div className="animate-fade-in space-y-6">
@@ -89,6 +134,22 @@ function OrderViewContent({
         </Button>
 
         <div className="flex flex-wrap items-center gap-2">
+          {/* Download Invoice */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleDownloadInvoice}
+            disabled={isDownloadingInvoice}
+            className="gap-2"
+          >
+            {isDownloadingInvoice ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <FileText className="h-4 w-4" />
+            )}
+            تحميل الفاتورة
+          </Button>
+
           {/* Mark as Paid — cash orders with pending payment only */}
           {canMarkAsPaid && (
             <Button

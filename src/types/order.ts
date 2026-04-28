@@ -1,7 +1,12 @@
-import { PaginatedResponse } from './pagination';
+import { PaginatedResponse } from "./pagination";
 
-export type OrderStatus = 'pending' | 'processing' | 'shipped' | 'delivered' | 'canceled';
-export type PaymentStatus = 'pending' | 'completed' | 'failed';
+export type OrderStatus =
+  | "pending"
+  | "processing"
+  | "shipped"
+  | "delivered"
+  | "canceled";
+export type PaymentStatus = "pending" | "completed" | "failed";
 
 export interface OrderCustomer {
   id: number;
@@ -64,7 +69,7 @@ export interface OrderItem {
 }
 
 export interface AdminOrder {
-  id: number;
+  id: string;
   status: OrderStatus;
   payment_status: PaymentStatus | null;
   subtotal: number;
@@ -83,7 +88,11 @@ export interface AdminOrder {
   customer: OrderCustomer;
   created_at: string;
   delivered_at: string | null;
-  updated_at: string;
+  dated_at: string;
+}
+
+export interface OrderInvoice {
+  receipt: string;
 }
 
 export interface OrderFilters {
@@ -95,6 +104,9 @@ export interface OrderFilters {
   per_page?: number;
 }
 
-export interface OrderPaginatedResponse extends Omit<PaginatedResponse<AdminOrder>, 'data'> {
+export interface OrderPaginatedResponse extends Omit<
+  PaginatedResponse<AdminOrder>,
+  "data"
+> {
   orders: AdminOrder[];
 }
