@@ -1,13 +1,12 @@
-import { useState, useEffect, useCallback } from 'react';
-import { AdminLayout } from '@/layouts/AdminLayout';
-import { Customer } from '@/types/customer';
-import { customerService } from '@/services/customerService';
-import { PaginationMeta } from '@/types/pagination';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { LoadingState } from '@/components/ui/loading-state';
-import { ErrorState } from '@/components/ui/error-state';
-import { EmptyState } from '@/components/ui/empty-state';
+import { useState, useEffect, useCallback } from "react";
+import { Customer } from "@/types/customer";
+import { customerService } from "@/services/customerService";
+import { PaginationMeta } from "@/types/pagination";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { LoadingState } from "@/components/ui/loading-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -15,12 +14,21 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Pagination } from '@/components/admin/Pagination';
-import { DeleteConfirmDialog } from '@/components/admin/DeleteConfirmDialog';
-import { useToast } from '@/hooks/use-toast';
-import { useNavigate } from 'react-router-dom';
-import { Search, Trash2, Mail, Phone, User, ShoppingCart, Eye } from 'lucide-react';
+} from "@/components/ui/table";
+import { Pagination } from "@/components/admin/Pagination";
+import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
+import { useToast } from "@/hooks/use-toast";
+import { useNavigate } from "react-router-dom";
+import {
+  Search,
+  Trash2,
+  Mail,
+  Phone,
+  User,
+  ShoppingCart,
+  Eye,
+} from "lucide-react";
+import { useLayout } from "@/contexts/LayoutContext";
 
 export default function Customers() {
   const navigate = useNavigate();
@@ -28,15 +36,20 @@ export default function Customers() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [appliedSearch, setAppliedSearch] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("العملاء");
+  }, [setPageTitle]);
 
   const handleSearch = () => {
     setAppliedSearch(searchQuery);
   };
 
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
+    if (e.key === "Enter") {
       handleSearch();
     }
   };
@@ -60,32 +73,36 @@ export default function Customers() {
 
   const { toast } = useToast();
 
-  const fetchCustomers = useCallback(async (page: number = 1, search?: string) => {
-    setIsLoading(true);
-    setError(null);
+  const fetchCustomers = useCallback(
+    async (page: number = 1, search?: string) => {
+      setIsLoading(true);
+      setError(null);
 
-    try {
-      const response = await customerService.getAll(page, search);
+      try {
+        const response = await customerService.getAll(page, search);
 
-      if (response?.customers && Array.isArray(response.customers)) {
-        setCustomers(response.customers);
-        setPaginationMeta(response.meta);
-      } else {
+        if (response?.customers && Array.isArray(response.customers)) {
+          setCustomers(response.customers);
+          setPaginationMeta(response.meta);
+        } else {
+          setCustomers([]);
+        }
+      } catch (err: any) {
+        const errorMessage =
+          err?.response?.data?.message || "فشل في تحميل العملاء";
+        setError(errorMessage);
         setCustomers([]);
+        toast({
+          title: "خطأ",
+          description: errorMessage,
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
       }
-    } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في تحميل العملاء';
-      setError(errorMessage);
-      setCustomers([]);
-      toast({
-        title: 'خطأ',
-        description: errorMessage,
-        variant: 'destructive',
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [toast]);
+    },
+    [toast],
+  );
 
   useEffect(() => {
     fetchCustomers(1, appliedSearch || undefined);
@@ -111,25 +128,26 @@ export default function Customers() {
     try {
       await customerService.delete(deleteDialog.customer.id);
       toast({
-        title: 'نجح',
-        description: 'تم حذف العميل بنجاح',
+        title: "نجح",
+        description: "تم حذف العميل بنجاح",
       });
 
       handleCloseDeleteDialog();
 
       const newTotal = paginationMeta.total - 1;
       const newLastPage = Math.ceil(newTotal / paginationMeta.per_page);
-      const targetPage = paginationMeta.current_page > newLastPage
-        ? Math.max(1, newLastPage)
-        : paginationMeta.current_page;
+      const targetPage =
+        paginationMeta.current_page > newLastPage
+          ? Math.max(1, newLastPage)
+          : paginationMeta.current_page;
 
       await fetchCustomers(targetPage);
     } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في حذف العميل';
+      const errorMessage = err?.response?.data?.message || "فشل في حذف العميل";
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -137,7 +155,7 @@ export default function Customers() {
   };
 
   return (
-    <AdminLayout title="العملاء">
+    <>
       <div className="animate-fade-in space-y-6">
         {/* Header Actions */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -180,8 +198,8 @@ export default function Customers() {
                 title="لا يوجد عملاء"
                 description={
                   searchQuery
-                    ? 'لم يتم العثور على نتائج مطابقة لبحثك'
-                    : 'لا يوجد عملاء مسجلين حالياً'
+                    ? "لم يتم العثور على نتائج مطابقة لبحثك"
+                    : "لا يوجد عملاء مسجلين حالياً"
                 }
               />
             ) : (
@@ -190,16 +208,23 @@ export default function Customers() {
                   <TableHeader>
                     <TableRow>
                       <TableHead className="text-right">العميل</TableHead>
-                      <TableHead className="text-right">البريد الإلكتروني</TableHead>
+                      <TableHead className="text-right">
+                        البريد الإلكتروني
+                      </TableHead>
                       <TableHead className="text-right">رقم الهاتف</TableHead>
                       <TableHead className="text-right">الطلبات</TableHead>
-                      <TableHead className="text-right">تاريخ التسجيل</TableHead>
+                      <TableHead className="text-right">
+                        تاريخ التسجيل
+                      </TableHead>
                       <TableHead className="text-right">الإجراءات</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {customers.map((customer) => (
-                      <TableRow key={customer.id} className="cursor-pointer transition-colors hover:bg-muted/50">
+                      <TableRow
+                        key={customer.id}
+                        className="cursor-pointer transition-colors hover:bg-muted/50"
+                      >
                         <TableCell>
                           <div className="flex items-center gap-3">
                             {customer.image ? (
@@ -223,9 +248,12 @@ export default function Customers() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <div className="flex items-center gap-2 text-muted-foreground" dir="ltr">
+                          <div
+                            className="flex items-center gap-2 text-muted-foreground"
+                            dir="ltr"
+                          >
                             <Phone className="h-4 w-4" />
-                            {customer.phone || '-'}
+                            {customer.phone || "-"}
                           </div>
                         </TableCell>
                         <TableCell>
@@ -235,7 +263,9 @@ export default function Customers() {
                           </div>
                         </TableCell>
                         <TableCell className="text-muted-foreground">
-                          {new Date(customer.created_at).toLocaleDateString('ar-SA')}
+                          {new Date(customer.created_at).toLocaleDateString(
+                            "ar-SA",
+                          )}
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
@@ -243,7 +273,9 @@ export default function Customers() {
                               size="sm"
                               variant="outline"
                               className="h-8 gap-1"
-                              onClick={() => navigate(`/customers/${customer.id}`)}
+                              onClick={() =>
+                                navigate(`/customers/${customer.id}`)
+                              }
                               title="عرض"
                             >
                               <Eye className="h-3.5 w-3.5" />
@@ -287,6 +319,6 @@ export default function Customers() {
         description={`هل أنت متأكد من حذف العميل "${deleteDialog.customer?.name}"؟ لا يمكن التراجع عن هذا الإجراء.`}
         isLoading={isSubmitting}
       />
-    </AdminLayout>
+    </>
   );
 }

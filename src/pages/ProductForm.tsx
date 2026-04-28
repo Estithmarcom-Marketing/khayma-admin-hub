@@ -1,10 +1,11 @@
-import { AdminLayout } from "@/layouts/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/loading-state";
 import { ProductFormFields } from "@/components/products/ProductFormFields";
 import { ProductImagesUpload } from "@/components/products/ProductImagesUpload";
 import { useProductForm } from "@/hooks/products/useProductForm";
 import { Loader2, ArrowRight } from "lucide-react";
+import { useLayout } from "@/contexts/LayoutContext";
+import { useEffect } from "react";
 
 export default function ProductForm() {
   const {
@@ -31,17 +32,20 @@ export default function ProductForm() {
     handleRemoveNewImage,
     handleRemoveExistingImage,
   } = useProductForm();
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle(isEdit ? "تعديل المنتج" : "إضافة منتج جديد");
+  }, [setPageTitle, isEdit]);
 
   if (isLoading) {
     return (
-      <AdminLayout title={isEdit ? "تعديل المنتج" : "إضافة منتج جديد"}>
         <LoadingState />
-      </AdminLayout>
     );
   }
 
   return (
-    <AdminLayout title={isEdit ? "تعديل المنتج" : "إضافة منتج جديد"}>
+    <>
       <div className="animate-fade-in">
         <Button
           variant="ghost"
@@ -106,6 +110,6 @@ export default function ProductForm() {
           </form>
         </div>
       </div>
-    </AdminLayout>
+    </>
   );
 }

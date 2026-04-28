@@ -1,36 +1,45 @@
-import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { AdminLayout } from '@/layouts/AdminLayout';
-import { CustomTent, CustomTentFilters, CustomTentStatus } from '@/types/customTent';
-import { customTentService } from '@/services/customTentService';
-import { PaginationMeta } from '@/types/pagination';
+import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  CustomTent,
+  CustomTentFilters,
+  CustomTentStatus,
+} from "@/types/customTent";
+import { customTentService } from "@/services/customTentService";
+import { PaginationMeta } from "@/types/pagination";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { LoadingState } from '@/components/ui/loading-state';
-import { ErrorState } from '@/components/ui/error-state';
-import { EmptyState } from '@/components/ui/empty-state';
-import { CustomTentsTable } from '@/components/admin/custom-tents/CustomTentsTable';
-import { Pagination } from '@/components/admin/Pagination';
-import { useToast } from '@/hooks/use-toast';
-import { Tent } from 'lucide-react';
+} from "@/components/ui/select";
+import { LoadingState } from "@/components/ui/loading-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { EmptyState } from "@/components/ui/empty-state";
+import { CustomTentsTable } from "@/components/admin/custom-tents/CustomTentsTable";
+import { Pagination } from "@/components/admin/Pagination";
+import { useToast } from "@/hooks/use-toast";
+import { Tent } from "lucide-react";
+import { useLayout } from "@/contexts/LayoutContext";
 
 const statusFilterOptions: { value: string; label: string }[] = [
-  { value: 'all', label: 'جميع الحالات' },
-  { value: 'pending', label: 'قيد الانتظار' },
-  { value: 'inprogress', label: 'جاري التنفيذ' },
-  { value: 'completed', label: 'مكتمل' },
+  { value: "all", label: "جميع الحالات" },
+  { value: "pending", label: "قيد الانتظار" },
+  { value: "inprogress", label: "جاري التنفيذ" },
+  { value: "completed", label: "مكتمل" },
 ];
 
 export default function CustomTents() {
   const [tents, setTents] = useState<CustomTent[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedStatus, setSelectedStatus] = useState<string>('all');
+  const [selectedStatus, setSelectedStatus] = useState<string>("all");
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("الخيام المخصصة");
+  }, [setPageTitle]);
   const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
     current_page: 1,
     from: 0,
@@ -51,7 +60,7 @@ export default function CustomTents() {
       try {
         const filters: CustomTentFilters = { page };
 
-        if (selectedStatus !== 'all') {
+        if (selectedStatus !== "all") {
           filters.status = selectedStatus as CustomTentStatus;
         }
 
@@ -59,13 +68,14 @@ export default function CustomTents() {
         setTents(response.custom_tents);
         setPaginationMeta(response.meta);
       } catch (err: any) {
-        const errorMessage = err?.response?.data?.message || 'فشل في تحميل الخيام المخصصة';
+        const errorMessage =
+          err?.response?.data?.message || "فشل في تحميل الخيام المخصصة";
         setError(errorMessage);
         setTents([]);
         toast({
-          title: 'خطأ',
+          title: "خطأ",
           description: errorMessage,
-          variant: 'destructive',
+          variant: "destructive",
         });
       } finally {
         setIsLoading(false);
@@ -83,66 +93,64 @@ export default function CustomTents() {
   };
 
   return (
-    <AdminLayout title="الخيام المخصصة">
-      <div className="animate-fade-in space-y-6">
-        {/* Filter */}
-        <div className="flex flex-wrap gap-3">
-          <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-            <SelectTrigger className="w-48">
-              <SelectValue placeholder="جميع الحالات" />
-            </SelectTrigger>
-            <SelectContent>
-              {statusFilterOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Error State */}
-        {error && !isLoading && (
-          <ErrorState
-            message={error}
-            onRetry={() => fetchTents(paginationMeta.current_page)}
-          />
-        )}
-
-        {/* Loading State */}
-        {isLoading && <LoadingState />}
-
-        {/* Table */}
-        {!isLoading && !error && (
-          <div className="rounded-xl border border-border bg-card">
-            {tents.length === 0 ? (
-              <EmptyState
-                icon={Tent}
-                title="لا توجد خيام مخصصة"
-                description={
-                  selectedStatus !== 'all'
-                    ? 'لم يتم العثور على نتائج مطابقة للفلتر المحدد'
-                    : 'لا توجد طلبات خيام مخصصة حالياً'
-                }
-              />
-            ) : (
-              <>
-                <CustomTentsTable
-                  tents={tents}
-                  onView={(tent) => navigate(`/custom-tents/${tent.id}`)}
-                />
-                <Pagination
-                  currentPage={paginationMeta.current_page}
-                  totalPages={paginationMeta.last_page}
-                  onPageChange={handlePageChange}
-                  totalItems={paginationMeta.total}
-                  itemsPerPage={paginationMeta.per_page}
-                />
-              </>
-            )}
-          </div>
-        )}
+    <div className="animate-fade-in space-y-6">
+      {/* Filter */}
+      <div className="flex flex-wrap gap-3">
+        <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+          <SelectTrigger className="w-48">
+            <SelectValue placeholder="جميع الحالات" />
+          </SelectTrigger>
+          <SelectContent>
+            {statusFilterOptions.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
-    </AdminLayout>
+
+      {/* Error State */}
+      {error && !isLoading && (
+        <ErrorState
+          message={error}
+          onRetry={() => fetchTents(paginationMeta.current_page)}
+        />
+      )}
+
+      {/* Loading State */}
+      {isLoading && <LoadingState />}
+
+      {/* Table */}
+      {!isLoading && !error && (
+        <div className="rounded-xl border border-border bg-card">
+          {tents.length === 0 ? (
+            <EmptyState
+              icon={Tent}
+              title="لا توجد خيام مخصصة"
+              description={
+                selectedStatus !== "all"
+                  ? "لم يتم العثور على نتائج مطابقة للفلتر المحدد"
+                  : "لا توجد طلبات خيام مخصصة حالياً"
+              }
+            />
+          ) : (
+            <>
+              <CustomTentsTable
+                tents={tents}
+                onView={(tent) => navigate(`/custom-tents/${tent.id}`)}
+              />
+              <Pagination
+                currentPage={paginationMeta.current_page}
+                totalPages={paginationMeta.last_page}
+                onPageChange={handlePageChange}
+                totalItems={paginationMeta.total}
+                itemsPerPage={paginationMeta.per_page}
+              />
+            </>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { AdminLayout } from "@/layouts/AdminLayout";
 import { ContactMessage } from "@/types/api";
 import { contactUsService } from "@/services/contactUsService";
 import { Button } from "@/components/ui/button";
@@ -27,6 +26,7 @@ import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
 import { MarkContactedDialog } from "@/components/contactUs/MarkContactedDialog";
 import { useToast } from "@/hooks/use-toast";
 import { Search, Trash2, CheckCircle, XCircle } from "lucide-react";
+import { useLayout } from "@/contexts/LayoutContext";
 
 export default function ContactUs() {
   const navigate = useNavigate();
@@ -36,6 +36,11 @@ export default function ContactUs() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("رسائل التواصل");
+  }, [setPageTitle]);
 
   // searchQuery drives the input value immediately (responsive UI)
   const [searchQuery, setSearchQuery] = useState("");
@@ -176,7 +181,7 @@ export default function ContactUs() {
   };
 
   return (
-    <AdminLayout title="رسائل التواصل">
+    <>
       <div className="animate-fade-in space-y-6">
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -351,6 +356,6 @@ export default function ContactUs() {
           setDeleteDialog({ open, message: deleteDialog.message })
         }
       />
-    </AdminLayout>
+    </>
   );
 }

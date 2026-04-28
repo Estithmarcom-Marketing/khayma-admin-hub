@@ -1,14 +1,13 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { AdminLayout } from '@/layouts/AdminLayout';
-import { Category } from '@/types/category';
-import { categoryService } from '@/services/categoryService';
-import { PaginationMeta } from '@/types/pagination';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { LoadingState } from '@/components/ui/loading-state';
-import { ErrorState } from '@/components/ui/error-state';
-import { EmptyState } from '@/components/ui/empty-state';
+import { useState, useEffect, useCallback, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import { Category } from "@/types/category";
+import { categoryService } from "@/services/categoryService";
+import { PaginationMeta } from "@/types/pagination";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { LoadingState } from "@/components/ui/loading-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -16,12 +15,23 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Pagination } from '@/components/admin/Pagination';
-import { DeleteConfirmDialog } from '@/components/admin/DeleteConfirmDialog';
-import { useToast } from '@/hooks/use-toast';
-import { Plus, Search, Edit, Trash2, FolderTree, Download, Upload, Eye, FolderPlus } from 'lucide-react';
-import { ExportExcelButton } from '@/components/admin/ExportExcelButton';
+} from "@/components/ui/table";
+import { Pagination } from "@/components/admin/Pagination";
+import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Plus,
+  Search,
+  Edit,
+  Trash2,
+  FolderTree,
+  Download,
+  Upload,
+  Eye,
+  FolderPlus,
+} from "lucide-react";
+import { ExportExcelButton } from "@/components/admin/ExportExcelButton";
+import { useLayout } from "@/contexts/LayoutContext";
 
 export default function Categories() {
   const navigate = useNavigate();
@@ -29,7 +39,12 @@ export default function Categories() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("التصنيفات");
+  }, [setPageTitle]);
 
   const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
     current_page: 1,
@@ -51,42 +66,47 @@ export default function Categories() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
-  const fetchCategories = useCallback(async (page: number = 1) => {
-    setIsLoading(true);
-    setError(null);
+  const fetchCategories = useCallback(
+    async (page: number = 1) => {
+      setIsLoading(true);
+      setError(null);
 
-    try {
-      const response = await categoryService.getAll(page);
-      console.log('Categories API Response:', response);
+      try {
+        const response = await categoryService.getAll(page);
+        console.log("Categories API Response:", response);
 
-      if (response?.categories && Array.isArray(response.categories)) {
-        setCategories(response.categories);
-        setPaginationMeta(response.meta);
-      } else {
-        console.error('Invalid response structure:', response);
+        if (response?.categories && Array.isArray(response.categories)) {
+          setCategories(response.categories);
+          setPaginationMeta(response.meta);
+        } else {
+          console.error("Invalid response structure:", response);
+          setCategories([]);
+        }
+      } catch (err: any) {
+        const errorMessage =
+          err?.response?.data?.message || "فشل في تحميل التصنيفات";
+        setError(errorMessage);
         setCategories([]);
+        toast({
+          title: "خطأ",
+          description: errorMessage,
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
       }
-    } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في تحميل التصنيفات';
-      setError(errorMessage);
-      setCategories([]);
-      toast({
-        title: 'خطأ',
-        description: errorMessage,
-        variant: 'destructive',
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [toast]);
+    },
+    [toast],
+  );
 
   useEffect(() => {
     fetchCategories();
   }, [fetchCategories]);
 
-  const filteredCategories = (categories ?? []).filter((category) =>
-    category.name_ar.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    category.name_en.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredCategories = (categories ?? []).filter(
+    (category) =>
+      category.name_ar.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      category.name_en.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const handlePageChange = (page: number) => {
@@ -109,25 +129,26 @@ export default function Categories() {
     try {
       await categoryService.delete(deleteDialog.category.id);
       toast({
-        title: 'نجح',
-        description: 'تم حذف التصنيف بنجاح',
+        title: "نجح",
+        description: "تم حذف التصنيف بنجاح",
       });
 
       handleCloseDeleteDialog();
 
       const newTotal = paginationMeta.total - 1;
       const newLastPage = Math.ceil(newTotal / paginationMeta.per_page);
-      const targetPage = paginationMeta.current_page > newLastPage
-        ? Math.max(1, newLastPage)
-        : paginationMeta.current_page;
+      const targetPage =
+        paginationMeta.current_page > newLastPage
+          ? Math.max(1, newLastPage)
+          : paginationMeta.current_page;
 
       await fetchCategories(targetPage);
     } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في حذف التصنيف';
+      const errorMessage = err?.response?.data?.message || "فشل في حذف التصنيف";
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -138,23 +159,23 @@ export default function Categories() {
     try {
       const blob = await categoryService.exportCsv();
       const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = url;
-      link.download = `categories_${new Date().toISOString().split('T')[0]}.csv`;
+      link.download = `categories_${new Date().toISOString().split("T")[0]}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
 
       toast({
-        title: 'نجح',
-        description: 'تم تصدير التصنيفات بنجاح',
+        title: "نجح",
+        description: "تم تصدير التصنيفات بنجاح",
       });
     } catch (err: any) {
       toast({
-        title: 'خطأ',
-        description: err?.response?.data?.message || 'فشل في تصدير التصنيفات',
-        variant: 'destructive',
+        title: "خطأ",
+        description: err?.response?.data?.message || "فشل في تصدير التصنيفات",
+        variant: "destructive",
       });
     }
   };
@@ -163,23 +184,23 @@ export default function Categories() {
     try {
       const blob = await categoryService.exportExcel();
       const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = url;
-      link.download = `categories_${new Date().toISOString().split('T')[0]}.xlsx`;
+      link.download = `categories_${new Date().toISOString().split("T")[0]}.xlsx`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
 
       toast({
-        title: 'نجح',
-        description: 'تم تصدير التصنيفات بنجاح',
+        title: "نجح",
+        description: "تم تصدير التصنيفات بنجاح",
       });
     } catch (err: any) {
       toast({
-        title: 'خطأ',
-        description: err?.response?.data?.message || 'فشل في تصدير التصنيفات',
-        variant: 'destructive',
+        title: "خطأ",
+        description: err?.response?.data?.message || "فشل في تصدير التصنيفات",
+        variant: "destructive",
       });
     }
   };
@@ -192,26 +213,26 @@ export default function Categories() {
     try {
       await categoryService.import(file);
       toast({
-        title: 'نجح',
-        description: 'تم استيراد التصنيفات بنجاح',
+        title: "نجح",
+        description: "تم استيراد التصنيفات بنجاح",
       });
       await fetchCategories(1);
     } catch (err: any) {
       toast({
-        title: 'خطأ',
-        description: err?.response?.data?.message || 'فشل في استيراد التصنيفات',
-        variant: 'destructive',
+        title: "خطأ",
+        description: err?.response?.data?.message || "فشل في استيراد التصنيفات",
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
       if (fileInputRef.current) {
-        fileInputRef.current.value = '';
+        fileInputRef.current.value = "";
       }
     }
   };
 
   return (
-    <AdminLayout title="التصنيفات">
+    <>
       <div className="animate-fade-in space-y-6">
         {/* Header Actions */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -252,7 +273,10 @@ export default function Categories() {
               className="hidden"
             />
 
-            <Button className="gap-2" onClick={() => navigate('/categories/new')}>
+            <Button
+              className="gap-2"
+              onClick={() => navigate("/categories/new")}
+            >
               <Plus className="h-4 w-4" />
               إضافة تصنيف
             </Button>
@@ -279,14 +303,14 @@ export default function Categories() {
                 title="لا توجد تصنيفات"
                 description={
                   searchQuery
-                    ? 'لم يتم العثور على نتائج مطابقة لبحثك'
-                    : 'ابدأ بإضافة تصنيف جديد'
+                    ? "لم يتم العثور على نتائج مطابقة لبحثك"
+                    : "ابدأ بإضافة تصنيف جديد"
                 }
                 action={
                   !searchQuery
                     ? {
-                        label: 'إضافة تصنيف',
-                        onClick: () => navigate('/categories/new'),
+                        label: "إضافة تصنيف",
+                        onClick: () => navigate("/categories/new"),
                         icon: Plus,
                       }
                     : undefined
@@ -298,14 +322,19 @@ export default function Categories() {
                   <TableHeader>
                     <TableRow>
                       <TableHead className="text-right">التصنيف</TableHead>
-                      <TableHead className="text-right">الاسم بالإنجليزية</TableHead>
+                      <TableHead className="text-right">
+                        الاسم بالإنجليزية
+                      </TableHead>
                       <TableHead className="text-right">الرابط</TableHead>
                       <TableHead className="text-right">الإجراءات</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {filteredCategories.map((category) => (
-                      <TableRow key={category.id} className="cursor-pointer transition-colors hover:bg-muted/50">
+                      <TableRow
+                        key={category.id}
+                        className="cursor-pointer transition-colors hover:bg-muted/50"
+                      >
                         <TableCell>
                           <div className="flex items-center gap-3">
                             {category.image ? (
@@ -320,7 +349,9 @@ export default function Categories() {
                               </div>
                             )}
                             <div>
-                              <span className="font-medium">{category.name_ar}</span>
+                              <span className="font-medium">
+                                {category.name_ar}
+                              </span>
                               {category.description_ar && (
                                 <p className="text-sm text-muted-foreground line-clamp-1">
                                   {category.description_ar}
@@ -350,7 +381,9 @@ export default function Categories() {
                             <Button
                               size="sm"
                               className="h-8 gap-1 bg-blue-600 hover:bg-blue-700 text-white"
-                              onClick={() => navigate(`/categories/${category.id}`)}
+                              onClick={() =>
+                                navigate(`/categories/${category.id}`)
+                              }
                               title="عرض التفاصيل والتصنيفات الفرعية"
                             >
                               <Eye className="h-3.5 w-3.5" />
@@ -359,7 +392,9 @@ export default function Categories() {
                             <Button
                               size="sm"
                               className="h-8 gap-1 bg-amber-600 hover:bg-amber-700 text-white"
-                              onClick={() => navigate(`/categories/${category.id}/edit`)}
+                              onClick={() =>
+                                navigate(`/categories/${category.id}/edit`)
+                              }
                               title="تعديل"
                             >
                               <Edit className="h-3.5 w-3.5" />
@@ -368,7 +403,11 @@ export default function Categories() {
                             <Button
                               size="sm"
                               className="h-8 gap-1 bg-green-600 hover:bg-green-700 text-white"
-                              onClick={() => navigate(`/categories/${category.id}/subcategories/new`)}
+                              onClick={() =>
+                                navigate(
+                                  `/categories/${category.id}/subcategories/new`,
+                                )
+                              }
                               title="إضافة تصنيف فرعي"
                             >
                               <FolderPlus className="h-3.5 w-3.5" />
@@ -414,6 +453,6 @@ export default function Categories() {
         description={`هل أنت متأكد من حذف التصنيف "${deleteDialog.category?.name_ar}"؟ لا يمكن التراجع عن هذا الإجراء.`}
         isLoading={isSubmitting}
       />
-    </AdminLayout>
+    </>
   );
 }

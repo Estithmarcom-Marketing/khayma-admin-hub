@@ -1,9 +1,10 @@
-import { AdminLayout } from "@/layouts/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/loading-state";
 import { StaticPageFormFields } from "@/components/staticPages/StaticPageFormFields";
 import { useStaticPageForm } from "@/hooks/staticPages/useStaticPageForm";
 import { Loader2, ArrowRight } from "lucide-react";
+import { useEffect } from "react";
+import { useLayout } from "@/contexts/LayoutContext";
 
 export default function StaticPageForm() {
   const {
@@ -16,17 +17,19 @@ export default function StaticPageForm() {
     handleSubmit,
     handleInputChange,
   } = useStaticPageForm();
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle(isEdit ? "تعديل الصفحة" : "إضافة صفحة جديدة");
+  }, [setPageTitle, isEdit]);
 
   if (isLoading) {
     return (
-      <AdminLayout title={isEdit ? "تعديل الصفحة" : "إضافة صفحة جديدة"}>
         <LoadingState />
-      </AdminLayout>
     );
   }
 
   return (
-    <AdminLayout title={isEdit ? "تعديل الصفحة" : "إضافة صفحة جديدة"}>
       <div className="animate-fade-in">
         <Button
           variant="ghost"
@@ -62,6 +65,5 @@ export default function StaticPageForm() {
           </div>
         </form>
       </div>
-    </AdminLayout>
   );
 }

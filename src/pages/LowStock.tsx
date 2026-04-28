@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { AdminLayout } from "@/layouts/AdminLayout";
 import { Pagination } from "@/components/admin/Pagination";
 import { lowStockService } from "@/services/lowStockService";
 import { PaginationMeta } from "@/types/pagination";
@@ -17,11 +16,17 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Eye } from "lucide-react";
 import { LowStockItem } from "@/types/LowStock";
+import { useLayout } from "@/contexts/LayoutContext";
 
 export default function LowStock() {
   const [items, setItems] = useState<LowStockItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("المنتجات منخفضة المخزون");
+  }, [setPageTitle]);
   const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
     current_page: 1,
     from: 0,
@@ -61,7 +66,6 @@ export default function LowStock() {
   }, [fetchLowStock]);
 
   return (
-    <AdminLayout title="المنتجات منخفضة المخزون">
       <div className="animate-fade-in space-y-6">
         <div className="rounded-xl border border-border bg-card">
           <Table>
@@ -142,6 +146,5 @@ export default function LowStock() {
           )}
         </div>
       </div>
-    </AdminLayout>
   );
 }

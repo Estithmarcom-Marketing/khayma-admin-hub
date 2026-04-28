@@ -1,20 +1,25 @@
-import { useState, useEffect, useCallback } from 'react';
-import { AdminLayout } from '@/layouts/AdminLayout';
-import { Banner, UpdateBannerRequest } from '@/types/api';
-import { bannerService } from '@/services/bannerService';
-import { LoadingState } from '@/components/ui/loading-state';
-import { ErrorState } from '@/components/ui/error-state';
-import { EmptyState } from '@/components/ui/empty-state';
-import { BannerCard } from '@/components/admin/banners/BannerCard';
-import { BannerEditDialog } from '@/components/admin/banners/BannerEditDialog';
-import { useToast } from '@/hooks/use-toast';
-import { Image } from 'lucide-react';
+import { useState, useEffect, useCallback } from "react";
+import { Banner, UpdateBannerRequest } from "@/types/api";
+import { bannerService } from "@/services/bannerService";
+import { LoadingState } from "@/components/ui/loading-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { EmptyState } from "@/components/ui/empty-state";
+import { BannerCard } from "@/components/admin/banners/BannerCard";
+import { BannerEditDialog } from "@/components/admin/banners/BannerEditDialog";
+import { useToast } from "@/hooks/use-toast";
+import { Image } from "lucide-react";
+import { useLayout } from "@/contexts/LayoutContext";
 
 export default function Banners() {
   const [banners, setBanners] = useState<Banner[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("البنرات");
+  }, [setPageTitle]);
 
   const [editDialog, setEditDialog] = useState<{
     open: boolean;
@@ -32,11 +37,15 @@ export default function Banners() {
       setBanners(data);
     } catch (err) {
       const errorMessage =
-        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        'فشل في تحميل البنرات';
+        (err as { response?: { data?: { message?: string } } })?.response?.data
+          ?.message || "فشل في تحميل البنرات";
       setError(errorMessage);
       setBanners([]);
-      toast({ title: 'خطأ', description: errorMessage, variant: 'destructive' });
+      toast({
+        title: "خطأ",
+        description: errorMessage,
+        variant: "destructive",
+      });
     } finally {
       setIsLoading(false);
     }
@@ -61,21 +70,25 @@ export default function Banners() {
 
     try {
       await bannerService.update(editDialog.banner.id, data);
-      toast({ title: 'نجح', description: 'تم تحديث البنر بنجاح' });
+      toast({ title: "نجح", description: "تم تحديث البنر بنجاح" });
       handleCloseEdit();
       await fetchBanners();
     } catch (err) {
       const errorMessage =
-        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        'فشل في تحديث البنر';
-      toast({ title: 'خطأ', description: errorMessage, variant: 'destructive' });
+        (err as { response?: { data?: { message?: string } } })?.response?.data
+          ?.message || "فشل في تحديث البنر";
+      toast({
+        title: "خطأ",
+        description: errorMessage,
+        variant: "destructive",
+      });
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <AdminLayout title="البنرات">
+    <>
       <div className="animate-fade-in space-y-6">
         {/* Error State */}
         {error && !isLoading && (
@@ -97,7 +110,11 @@ export default function Banners() {
             ) : (
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {banners.map((banner) => (
-                  <BannerCard key={banner.id} banner={banner} onEdit={handleOpenEdit} />
+                  <BannerCard
+                    key={banner.id}
+                    banner={banner}
+                    onEdit={handleOpenEdit}
+                  />
                 ))}
               </div>
             )}
@@ -113,6 +130,6 @@ export default function Banners() {
         onSubmit={handleUpdateBanner}
         isLoading={isSubmitting}
       />
-    </AdminLayout>
+    </>
   );
 }

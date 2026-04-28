@@ -1,15 +1,14 @@
-import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { AdminLayout } from '@/layouts/AdminLayout';
-import { Product } from '@/types/api';
-import { Category } from '@/types/category';
-import { productService } from '@/services/productService';
-import { categoryService } from '@/services/categoryService';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { LoadingState } from '@/components/ui/loading-state';
-import { ErrorState } from '@/components/ui/error-state';
-import { EmptyState } from '@/components/ui/empty-state';
+import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import { Product } from "@/types/api";
+import { Category } from "@/types/category";
+import { productService } from "@/services/productService";
+import { categoryService } from "@/services/categoryService";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { LoadingState } from "@/components/ui/loading-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -17,18 +16,19 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
+} from "@/components/ui/table";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { DeleteConfirmDialog } from '@/components/admin/DeleteConfirmDialog';
-import { useToast } from '@/hooks/use-toast';
-import { Plus, Search, Edit, Trash2, Eye, EyeOff, Package } from 'lucide-react';
-import { ExportExcelButton } from '@/components/admin/ExportExcelButton';
+} from "@/components/ui/select";
+import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
+import { useToast } from "@/hooks/use-toast";
+import { Plus, Search, Edit, Trash2, Eye, EyeOff, Package } from "lucide-react";
+import { ExportExcelButton } from "@/components/admin/ExportExcelButton";
+import { useLayout } from "@/contexts/LayoutContext";
 
 export default function Products() {
   const navigate = useNavigate();
@@ -40,9 +40,15 @@ export default function Products() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedParentCategory, setSelectedParentCategory] = useState<string>('all');
-  const [selectedSubCategory, setSelectedSubCategory] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState("");
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("المنتجات");
+  }, [setPageTitle]);
+  const [selectedParentCategory, setSelectedParentCategory] =
+    useState<string>("all");
+  const [selectedSubCategory, setSelectedSubCategory] = useState<string>("all");
 
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean;
@@ -65,13 +71,14 @@ export default function Products() {
         setProducts([]);
       }
     } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في تحميل المنتجات';
+      const errorMessage =
+        err?.response?.data?.message || "فشل في تحميل المنتجات";
       setError(errorMessage);
       setProducts([]);
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsLoading(false);
@@ -83,7 +90,7 @@ export default function Products() {
       const categories = await categoryService.getCategoriesNoPagination();
       setParentCategories(Array.isArray(categories) ? categories : []);
     } catch (err) {
-      console.error('Failed to fetch parent categories:', err);
+      console.error("Failed to fetch parent categories:", err);
     }
   }, []);
 
@@ -91,33 +98,34 @@ export default function Products() {
     try {
       const blob = await productService.exportCsv();
       const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = url;
-      link.download = `products_${new Date().toISOString().split('T')[0]}.xlsx`;
+      link.download = `products_${new Date().toISOString().split("T")[0]}.xlsx`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
 
       toast({
-        title: 'نجح',
-        description: 'تم تصدير المنتجات بنجاح',
+        title: "نجح",
+        description: "تم تصدير المنتجات بنجاح",
       });
     } catch (err: any) {
       toast({
-        title: 'خطأ',
-        description: err?.response?.data?.message || 'فشل في تصدير المنتجات',
-        variant: 'destructive',
+        title: "خطأ",
+        description: err?.response?.data?.message || "فشل في تصدير المنتجات",
+        variant: "destructive",
       });
     }
   };
 
   const fetchSubCategories = useCallback(async (categoryId: number) => {
     try {
-      const subs = await categoryService.getSubCategoriesNoPagination(categoryId);
+      const subs =
+        await categoryService.getSubCategoriesNoPagination(categoryId);
       setSubCategories(Array.isArray(subs) ? subs : []);
     } catch (err) {
-      console.error('Failed to fetch subcategories:', err);
+      console.error("Failed to fetch subcategories:", err);
       setSubCategories([]);
     }
   }, []);
@@ -128,12 +136,12 @@ export default function Products() {
   }, [fetchProducts, fetchParentCategories]);
 
   useEffect(() => {
-    if (selectedParentCategory !== 'all') {
+    if (selectedParentCategory !== "all") {
       fetchSubCategories(Number(selectedParentCategory));
     } else {
       setSubCategories([]);
     }
-    setSelectedSubCategory('all');
+    setSelectedSubCategory("all");
   }, [selectedParentCategory, fetchSubCategories]);
 
   const filteredProducts = (products ?? []).filter((product) => {
@@ -143,15 +151,20 @@ export default function Products() {
 
     // Filter by subcategory (category_id in product is actually the subcategory)
     const matchesSubCategory =
-      selectedSubCategory === 'all' || product.category_id?.toString() === selectedSubCategory;
+      selectedSubCategory === "all" ||
+      product.category_id?.toString() === selectedSubCategory;
 
     // If parent category is selected but no subcategory, check if product's category belongs to parent
     const matchesParentCategory =
-      selectedParentCategory === 'all' ||
-      selectedSubCategory !== 'all' ||
+      selectedParentCategory === "all" ||
+      selectedSubCategory !== "all" ||
       subCategories.some((sub) => sub.id === product.category_id);
 
-    return matchesSearch && matchesSubCategory && (selectedParentCategory === 'all' || matchesParentCategory);
+    return (
+      matchesSearch &&
+      matchesSubCategory &&
+      (selectedParentCategory === "all" || matchesParentCategory)
+    );
   });
 
   const handleOpenDeleteDialog = (product: Product) => {
@@ -170,18 +183,18 @@ export default function Products() {
     try {
       await productService.delete(deleteDialog.product.id);
       toast({
-        title: 'نجح',
-        description: 'تم حذف المنتج بنجاح',
+        title: "نجح",
+        description: "تم حذف المنتج بنجاح",
       });
 
       handleCloseDeleteDialog();
       await fetchProducts();
     } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في حذف المنتج';
+      const errorMessage = err?.response?.data?.message || "فشل في حذف المنتج";
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -189,7 +202,7 @@ export default function Products() {
   };
 
   return (
-    <AdminLayout title="المنتجات">
+    <>
       <div className="animate-fade-in space-y-6">
         {/* Header Actions */}
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -205,7 +218,10 @@ export default function Products() {
                 disabled={isLoading}
               />
             </div>
-            <Select value={selectedParentCategory} onValueChange={setSelectedParentCategory}>
+            <Select
+              value={selectedParentCategory}
+              onValueChange={setSelectedParentCategory}
+            >
               <SelectTrigger className="w-full sm:w-44">
                 <SelectValue placeholder="التصنيف الرئيسي" />
               </SelectTrigger>
@@ -221,7 +237,7 @@ export default function Products() {
             <Select
               value={selectedSubCategory}
               onValueChange={setSelectedSubCategory}
-              disabled={selectedParentCategory === 'all'}
+              disabled={selectedParentCategory === "all"}
             >
               <SelectTrigger className="w-full sm:w-44">
                 <SelectValue placeholder="التصنيف الفرعي" />
@@ -229,14 +245,17 @@ export default function Products() {
               <SelectContent>
                 <SelectItem value="all">جميع الفرعية</SelectItem>
                 {subCategories.map((subCategory) => (
-                  <SelectItem key={subCategory.id} value={subCategory.id.toString()}>
+                  <SelectItem
+                    key={subCategory.id}
+                    value={subCategory.id.toString()}
+                  >
                     {subCategory.name_ar}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
-          <Button className="gap-2" onClick={() => navigate('/products/new')}>
+          <Button className="gap-2" onClick={() => navigate("/products/new")}>
             <Plus className="h-4 w-4" />
             إضافة منتج
           </Button>
@@ -246,10 +265,7 @@ export default function Products() {
 
         {/* Error State */}
         {error && !isLoading && (
-          <ErrorState
-            message={error}
-            onRetry={fetchProducts}
-          />
+          <ErrorState message={error} onRetry={fetchProducts} />
         )}
 
         {/* Loading State */}
@@ -263,15 +279,17 @@ export default function Products() {
                 icon={Search}
                 title="لا توجد منتجات"
                 description={
-                  searchQuery || selectedParentCategory !== 'all' || selectedSubCategory !== 'all'
-                    ? 'لم يتم العثور على نتائج مطابقة لبحثك'
-                    : 'ابدأ بإضافة منتج جديد'
+                  searchQuery ||
+                  selectedParentCategory !== "all" ||
+                  selectedSubCategory !== "all"
+                    ? "لم يتم العثور على نتائج مطابقة لبحثك"
+                    : "ابدأ بإضافة منتج جديد"
                 }
                 action={
-                  !searchQuery && selectedParentCategory === 'all'
+                  !searchQuery && selectedParentCategory === "all"
                     ? {
-                        label: 'إضافة منتج',
-                        onClick: () => navigate('/products/new'),
+                        label: "إضافة منتج",
+                        onClick: () => navigate("/products/new"),
                         icon: Plus,
                       }
                     : undefined
@@ -283,11 +301,17 @@ export default function Products() {
                   <TableHeader>
                     <TableRow>
                       <TableHead className="text-right">المنتج</TableHead>
-                      <TableHead className="text-right hidden md:table-cell">التصنيف</TableHead>
-                      <TableHead className="text-right hidden lg:table-cell">العلامة التجارية</TableHead>
+                      <TableHead className="text-right hidden md:table-cell">
+                        التصنيف
+                      </TableHead>
+                      <TableHead className="text-right hidden lg:table-cell">
+                        العلامة التجارية
+                      </TableHead>
                       {/* <TableHead className="text-right">السعر</TableHead> */}
                       {/* <TableHead className="text-right hidden sm:table-cell">العرض</TableHead> */}
-                      <TableHead className="text-right hidden sm:table-cell">الحالة</TableHead>
+                      <TableHead className="text-right hidden sm:table-cell">
+                        الحالة
+                      </TableHead>
                       <TableHead className="text-right">الإجراءات</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -301,7 +325,10 @@ export default function Products() {
                           <div className="flex items-center gap-3">
                             {product.images && product.images.length > 0 ? (
                               <img
-                                src={product.images[0].url || product.images[0].image}
+                                src={
+                                  product.images[0].url ||
+                                  product.images[0].image
+                                }
                                 alt={product.name_ar}
                                 className="h-12 w-12 rounded-lg object-cover"
                               />
@@ -312,15 +339,17 @@ export default function Products() {
                             )}
                             <div>
                               <p className="font-medium">{product.name_ar}</p>
-                              <p className="text-sm text-muted-foreground">{product.name_en}</p>
+                              <p className="text-sm text-muted-foreground">
+                                {product.name_en}
+                              </p>
                             </div>
                           </div>
                         </TableCell>
                         <TableCell className="hidden md:table-cell">
-                          {product.category?.name_ar || '-'}
+                          {product.category?.name_ar || "-"}
                         </TableCell>
                         <TableCell className="hidden lg:table-cell">
-                          {product.brand?.name_ar || '-'}
+                          {product.brand?.name_ar || "-"}
                         </TableCell>
                         {/* <TableCell>
                           {product.price?.toLocaleString('ar-SA') || '0'} ر.س
@@ -352,7 +381,9 @@ export default function Products() {
                             <Button
                               size="sm"
                               className="h-8 gap-1 bg-blue-600 hover:bg-blue-700 text-white"
-                              onClick={() => navigate(`/products/${product.id}`)}
+                              onClick={() =>
+                                navigate(`/products/${product.id}`)
+                              }
                               title="عرض التفاصيل"
                             >
                               <Eye className="h-3.5 w-3.5" />
@@ -361,7 +392,9 @@ export default function Products() {
                             <Button
                               size="sm"
                               className="h-8 gap-1 bg-amber-600 hover:bg-amber-700 text-white"
-                              onClick={() => navigate(`/products/${product.id}/edit`)}
+                              onClick={() =>
+                                navigate(`/products/${product.id}/edit`)
+                              }
                               title="تعديل"
                             >
                               <Edit className="h-3.5 w-3.5" />
@@ -397,6 +430,6 @@ export default function Products() {
         description={`هل أنت متأكد من حذف المنتج "${deleteDialog.product?.name_ar}"؟ لا يمكن التراجع عن هذا الإجراء.`}
         isLoading={isSubmitting}
       />
-    </AdminLayout>
+    </>
   );
 }

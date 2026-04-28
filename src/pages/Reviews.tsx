@@ -1,13 +1,12 @@
-import { useState, useEffect, useCallback } from 'react';
-import { AdminLayout } from '@/layouts/AdminLayout';
-import { Review } from '@/types/api';
-import { reviewService } from '@/services/reviewService';
-import { PaginationMeta } from '@/types/pagination';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { LoadingState } from '@/components/ui/loading-state';
-import { ErrorState } from '@/components/ui/error-state';
-import { EmptyState } from '@/components/ui/empty-state';
+import { useState, useEffect, useCallback } from "react";
+import { Review } from "@/types/api";
+import { reviewService } from "@/services/reviewService";
+import { PaginationMeta } from "@/types/pagination";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { LoadingState } from "@/components/ui/loading-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -15,19 +14,25 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Pagination } from '@/components/admin/Pagination';
-import { DeleteConfirmDialog } from '@/components/admin/DeleteConfirmDialog';
-import { useToast } from '@/hooks/use-toast';
-import { Search, Trash2, Star } from 'lucide-react';
+} from "@/components/ui/table";
+import { Pagination } from "@/components/admin/Pagination";
+import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
+import { useToast } from "@/hooks/use-toast";
+import { Search, Trash2, Star } from "lucide-react";
+import { useLayout } from "@/contexts/LayoutContext";
 
 export default function Reviews() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [appliedSearch, setAppliedSearch] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("التقييمات");
+  }, [setPageTitle]);
 
   const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
     current_page: 1,
@@ -48,27 +53,32 @@ export default function Reviews() {
 
   const { toast } = useToast();
 
-  const fetchReviews = useCallback(async (page: number = 1, search?: string) => {
-    setIsLoading(true);
-    setError(null);
+  const fetchReviews = useCallback(
+    async (page: number = 1, search?: string) => {
+      setIsLoading(true);
+      setError(null);
 
-    try {
-      const response = await reviewService.getAll(page, search);
-      setReviews(response.reviews);
-      setPaginationMeta(response.meta);
-    } catch (err) {
-      const errorMessage = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'فشل في تحميل التقييمات';
-      setError(errorMessage);
-      setReviews([]);
-      toast({
-        title: 'خطأ',
-        description: errorMessage,
-        variant: 'destructive',
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [toast]);
+      try {
+        const response = await reviewService.getAll(page, search);
+        setReviews(response.reviews);
+        setPaginationMeta(response.meta);
+      } catch (err) {
+        const errorMessage =
+          (err as { response?: { data?: { message?: string } } })?.response
+            ?.data?.message || "فشل في تحميل التقييمات";
+        setError(errorMessage);
+        setReviews([]);
+        toast({
+          title: "خطأ",
+          description: errorMessage,
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [toast],
+  );
 
   useEffect(() => {
     fetchReviews(1, appliedSearch || undefined);
@@ -79,7 +89,7 @@ export default function Reviews() {
   };
 
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
+    if (e.key === "Enter") {
       handleSearch();
     }
   };
@@ -104,25 +114,28 @@ export default function Reviews() {
     try {
       await reviewService.delete(deleteDialog.review.id);
       toast({
-        title: 'نجح',
-        description: 'تم حذف التقييم بنجاح',
+        title: "نجح",
+        description: "تم حذف التقييم بنجاح",
       });
 
       handleCloseDeleteDialog();
 
       const newTotal = paginationMeta.total - 1;
       const newLastPage = Math.ceil(newTotal / paginationMeta.per_page);
-      const targetPage = paginationMeta.current_page > newLastPage
-        ? Math.max(1, newLastPage)
-        : paginationMeta.current_page;
+      const targetPage =
+        paginationMeta.current_page > newLastPage
+          ? Math.max(1, newLastPage)
+          : paginationMeta.current_page;
 
       await fetchReviews(targetPage, appliedSearch || undefined);
     } catch (err) {
-      const errorMessage = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'فشل في حذف التقييم';
+      const errorMessage =
+        (err as { response?: { data?: { message?: string } } })?.response?.data
+          ?.message || "فشل في حذف التقييم";
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -135,7 +148,7 @@ export default function Reviews() {
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
-            className={`h-4 w-4 ${star <= rating ? 'fill-warning text-warning' : 'text-muted-foreground/30'}`}
+            className={`h-4 w-4 ${star <= rating ? "fill-warning text-warning" : "text-muted-foreground/30"}`}
           />
         ))}
       </div>
@@ -143,7 +156,7 @@ export default function Reviews() {
   };
 
   return (
-    <AdminLayout title="التقييمات">
+    <>
       <div className="animate-fade-in space-y-6">
         {/* Header Actions */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -170,7 +183,12 @@ export default function Reviews() {
         {error && !isLoading && (
           <ErrorState
             message={error}
-            onRetry={() => fetchReviews(paginationMeta.current_page, appliedSearch || undefined)}
+            onRetry={() =>
+              fetchReviews(
+                paginationMeta.current_page,
+                appliedSearch || undefined,
+              )
+            }
           />
         )}
 
@@ -186,8 +204,8 @@ export default function Reviews() {
                 title="لا يوجد تقييمات"
                 description={
                   appliedSearch
-                    ? 'لم يتم العثور على نتائج مطابقة لبحثك'
-                    : 'لا يوجد تقييمات مسجلة حالياً'
+                    ? "لم يتم العثور على نتائج مطابقة لبحثك"
+                    : "لا يوجد تقييمات مسجلة حالياً"
                 }
               />
             ) : (
@@ -205,22 +223,37 @@ export default function Reviews() {
                   </TableHeader>
                   <TableBody>
                     {reviews.map((review, index) => (
-                      <TableRow key={review.id ?? index} className="transition-colors hover:bg-muted/50">
+                      <TableRow
+                        key={review.id ?? index}
+                        className="transition-colors hover:bg-muted/50"
+                      >
                         <TableCell>
-                          <span className="font-medium">{review.product_name || review.product?.name_ar || '-'}</span>
+                          <span className="font-medium">
+                            {review.product_name ||
+                              review.product?.name_ar ||
+                              "-"}
+                          </span>
                         </TableCell>
                         <TableCell>
                           <div>
-                            <p className="font-medium">{review.user?.name || 'مستخدم' }</p>
-                            <p className="text-sm text-muted-foreground">{review.user?.email || review.user?.phone || '-'}</p>
+                            <p className="font-medium">
+                              {review.user?.name || "مستخدم"}
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              {review.user?.email || review.user?.phone || "-"}
+                            </p>
                           </div>
                         </TableCell>
                         <TableCell>{renderStars(review.rating)}</TableCell>
                         <TableCell>
-                          <p className="max-w-xs truncate text-muted-foreground">{review.comment}</p>
+                          <p className="max-w-xs truncate text-muted-foreground">
+                            {review.comment}
+                          </p>
                         </TableCell>
                         <TableCell className="text-muted-foreground">
-                          {new Date(review.created_at).toLocaleDateString('ar-SA')}
+                          {new Date(review.created_at).toLocaleDateString(
+                            "ar-SA",
+                          )}
                         </TableCell>
                         <TableCell>
                           <Button
@@ -260,6 +293,6 @@ export default function Reviews() {
         description={`هل أنت متأكد من حذف تقييم "${deleteDialog.review?.user?.name || deleteDialog.review?.user?.phone}"؟ لا يمكن التراجع عن هذا الإجراء.`}
         isLoading={isSubmitting}
       />
-    </AdminLayout>
+    </>
   );
 }

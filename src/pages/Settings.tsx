@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from "react";
-import { AdminLayout } from "@/layouts/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,11 +18,17 @@ import { settingService } from "@/services/settingService";
 import { CreateOrUpdateSettingRequest } from "@/types/api";
 import { useToast } from "@/hooks/use-toast";
 import { ImageUploader } from "@/components/image-uploader";
+import { useLayout } from "@/contexts/LayoutContext";
 
 export default function Settings() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { setPageTitle } = useLayout();
+  
+    useEffect(() => {
+      setPageTitle("الإعدادات");
+    }, [setPageTitle]);
 
   const [image, setImage] = useState<File | string | null>(null);
 
@@ -146,7 +151,6 @@ export default function Settings() {
   };
 
   return (
-    <AdminLayout title="الإعدادات">
       <div className="animate-fade-in">
         {isLoading && <LoadingState />}
 
@@ -392,6 +396,5 @@ export default function Settings() {
           </Tabs>
         )}
       </div>
-    </AdminLayout>
   );
 }

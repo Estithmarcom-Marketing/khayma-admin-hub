@@ -1,13 +1,12 @@
-import { useState, useEffect, useCallback } from 'react';
-import { AdminLayout } from '@/layouts/AdminLayout';
-import { City, CreateCityRequest } from '@/types/api';
-import { cityService } from '@/services/cityService';
-import { PaginationMeta } from '@/types/pagination';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { LoadingState } from '@/components/ui/loading-state';
-import { ErrorState } from '@/components/ui/error-state';
-import { EmptyState } from '@/components/ui/empty-state';
+import { useState, useEffect, useCallback } from "react";
+import { City, CreateCityRequest } from "@/types/api";
+import { cityService } from "@/services/cityService";
+import { PaginationMeta } from "@/types/pagination";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { LoadingState } from "@/components/ui/loading-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -15,19 +14,33 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Pagination } from '@/components/admin/Pagination';
-import { DeleteConfirmDialog } from '@/components/admin/DeleteConfirmDialog';
-import { CityFormDialog } from '@/components/admin/CityFormDialog';
-import { useToast } from '@/hooks/use-toast';
-import { Plus, Search, Edit, Trash2, MapPin, CheckCircle, XCircle } from 'lucide-react';
+} from "@/components/ui/table";
+import { Pagination } from "@/components/admin/Pagination";
+import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
+import { CityFormDialog } from "@/components/admin/CityFormDialog";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Plus,
+  Search,
+  Edit,
+  Trash2,
+  MapPin,
+  CheckCircle,
+  XCircle,
+} from "lucide-react";
+import { useLayout } from "@/contexts/LayoutContext";
 
 export default function Cities() {
   const [cities, setCities] = useState<City[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("المدن");
+  }, [setPageTitle]);
 
   const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
     current_page: 1,
@@ -56,40 +69,45 @@ export default function Cities() {
 
   const { toast } = useToast();
 
-  const fetchCities = useCallback(async (page: number = 1) => {
-    setIsLoading(true);
-    setError(null);
+  const fetchCities = useCallback(
+    async (page: number = 1) => {
+      setIsLoading(true);
+      setError(null);
 
-    try {
-      const response = await cityService.getAll(page);
+      try {
+        const response = await cityService.getAll(page);
 
-      if (response?.cities && Array.isArray(response.cities)) {
-        setCities(response.cities);
-        setPaginationMeta(response.meta);
-      } else {
+        if (response?.cities && Array.isArray(response.cities)) {
+          setCities(response.cities);
+          setPaginationMeta(response.meta);
+        } else {
+          setCities([]);
+        }
+      } catch (err: any) {
+        const errorMessage =
+          err?.response?.data?.message || "فشل في تحميل المدن";
+        setError(errorMessage);
         setCities([]);
+        toast({
+          title: "خطأ",
+          description: errorMessage,
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
       }
-    } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في تحميل المدن';
-      setError(errorMessage);
-      setCities([]);
-      toast({
-        title: 'خطأ',
-        description: errorMessage,
-        variant: 'destructive',
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [toast]);
+    },
+    [toast],
+  );
 
   useEffect(() => {
     fetchCities();
   }, [fetchCities]);
 
-  const filteredCities = (cities ?? []).filter((city) =>
-    city.name_ar.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    city.name_en.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredCities = (cities ?? []).filter(
+    (city) =>
+      city.name_ar.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      city.name_en.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const handlePageChange = (page: number) => {
@@ -111,25 +129,25 @@ export default function Cities() {
       if (formDialog.city) {
         await cityService.update(formDialog.city.id, data);
         toast({
-          title: 'نجح',
-          description: 'تم تحديث المدينة بنجاح',
+          title: "نجح",
+          description: "تم تحديث المدينة بنجاح",
         });
       } else {
         await cityService.create(data);
         toast({
-          title: 'نجح',
-          description: 'تم إضافة المدينة بنجاح',
+          title: "نجح",
+          description: "تم إضافة المدينة بنجاح",
         });
       }
 
       handleCloseFormDialog();
       await fetchCities(paginationMeta.current_page);
     } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في حفظ المدينة';
+      const errorMessage = err?.response?.data?.message || "فشل في حفظ المدينة";
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -152,25 +170,26 @@ export default function Cities() {
     try {
       await cityService.delete(deleteDialog.city.id);
       toast({
-        title: 'نجح',
-        description: 'تم حذف المدينة بنجاح',
+        title: "نجح",
+        description: "تم حذف المدينة بنجاح",
       });
 
       handleCloseDeleteDialog();
 
       const newTotal = paginationMeta.total - 1;
       const newLastPage = Math.ceil(newTotal / paginationMeta.per_page);
-      const targetPage = paginationMeta.current_page > newLastPage
-        ? Math.max(1, newLastPage)
-        : paginationMeta.current_page;
+      const targetPage =
+        paginationMeta.current_page > newLastPage
+          ? Math.max(1, newLastPage)
+          : paginationMeta.current_page;
 
       await fetchCities(targetPage);
     } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في حذف المدينة';
+      const errorMessage = err?.response?.data?.message || "فشل في حذف المدينة";
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -178,7 +197,7 @@ export default function Cities() {
   };
 
   return (
-    <AdminLayout title="المدن">
+    <>
       <div className="animate-fade-in space-y-6">
         {/* Header Actions */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -219,13 +238,13 @@ export default function Cities() {
                 title="لا توجد مدن"
                 description={
                   searchQuery
-                    ? 'لم يتم العثور على نتائج مطابقة لبحثك'
-                    : 'ابدأ بإضافة مدينة جديدة'
+                    ? "لم يتم العثور على نتائج مطابقة لبحثك"
+                    : "ابدأ بإضافة مدينة جديدة"
                 }
                 action={
                   !searchQuery
                     ? {
-                        label: 'إضافة مدينة',
+                        label: "إضافة مدينة",
                         onClick: () => handleOpenFormDialog(),
                         icon: Plus,
                       }
@@ -238,7 +257,9 @@ export default function Cities() {
                   <TableHeader>
                     <TableRow>
                       <TableHead className="text-right">المدينة</TableHead>
-                      <TableHead className="text-right">الاسم بالإنجليزية</TableHead>
+                      <TableHead className="text-right">
+                        الاسم بالإنجليزية
+                      </TableHead>
                       <TableHead className="text-right">تكلفة الشحن</TableHead>
                       <TableHead className="text-right">أيام التوصيل</TableHead>
                       <TableHead className="text-right">الحالة</TableHead>
@@ -248,7 +269,10 @@ export default function Cities() {
                   </TableHeader>
                   <TableBody>
                     {filteredCities.map((city) => (
-                      <TableRow key={city.id} className="cursor-pointer transition-colors hover:bg-muted/50">
+                      <TableRow
+                        key={city.id}
+                        className="cursor-pointer transition-colors hover:bg-muted/50"
+                      >
                         <TableCell>
                           <div className="flex items-center gap-3">
                             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -263,12 +287,12 @@ export default function Cities() {
                         <TableCell className="text-muted-foreground">
                           {city.shipments?.[0]?.cost != null
                             ? `${city.shipments[0].cost} ر.س`
-                            : '—'}
+                            : "—"}
                         </TableCell>
                         <TableCell className="text-muted-foreground">
                           {city.shipments?.[0]?.estimated_delivery_days != null
                             ? `${city.shipments[0].estimated_delivery_days} يوم`
-                            : '—'}
+                            : "—"}
                         </TableCell>
                         <TableCell>
                           {city.is_active ? (
@@ -354,6 +378,6 @@ export default function Cities() {
         description={`هل أنت متأكد من حذف المدينة "${deleteDialog.city?.name_ar}"؟ لا يمكن التراجع عن هذا الإجراء.`}
         isLoading={isSubmitting}
       />
-    </AdminLayout>
+    </>
   );
 }

@@ -1,11 +1,12 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { AdminLayout } from '@/layouts/AdminLayout';
 import { Button } from '@/components/ui/button';
 import { LoadingState } from '@/components/ui/loading-state';
 import { CustomerDetailsCard } from '@/components/admin/customers/CustomerDetailsCard';
 import { CustomerOrdersTable } from '@/components/admin/customers/CustomerOrdersTable';
 import { useCustomerData } from '@/hooks/customers/useCustomerData';
 import { ArrowRight } from 'lucide-react';
+import { useLayout } from '@/contexts/LayoutContext';
+import { useEffect } from 'react';
 
 export default function CustomerView() {
   const { id } = useParams();
@@ -13,12 +14,15 @@ export default function CustomerView() {
   const customerId = id ? Number(id) : undefined;
 
   const { customer, isLoading } = useCustomerData(customerId);
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("تفاصيل العميل");
+  }, [setPageTitle]);
 
   if (isLoading) {
     return (
-      <AdminLayout title="تفاصيل العميل">
         <LoadingState />
-      </AdminLayout>
     );
   }
 
@@ -27,7 +31,6 @@ export default function CustomerView() {
   }
 
   return (
-    <AdminLayout title={`تفاصيل العميل: ${customer.name}`}>
       <div className="animate-fade-in space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -54,6 +57,5 @@ export default function CustomerView() {
           </div>
         </div>
       </div>
-    </AdminLayout>
   );
 }

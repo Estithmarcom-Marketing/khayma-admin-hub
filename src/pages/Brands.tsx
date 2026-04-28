@@ -1,18 +1,18 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { AdminLayout } from '@/layouts/AdminLayout';
-import { Brand, CreateBrandRequest } from '@/types/api';
-import { brandService } from '@/services/brandService';
-import { PaginationMeta } from '@/types/pagination';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
-import { LoadingState } from '@/components/ui/loading-state';
-import { ErrorState } from '@/components/ui/error-state';
-import { EmptyState } from '@/components/ui/empty-state';
-import { BrandFormDialog } from '@/components/admin/BrandFormDialog';
-import { DeleteConfirmDialog } from '@/components/admin/DeleteConfirmDialog';
-import { useToast } from '@/hooks/use-toast';
-import { Plus, Search, Edit, Trash2, Tag, Loader2 } from 'lucide-react';
+import { useState, useEffect, useCallback, useRef } from "react";
+import { Brand, CreateBrandRequest } from "@/types/api";
+import { brandService } from "@/services/brandService";
+import { PaginationMeta } from "@/types/pagination";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
+import { LoadingState } from "@/components/ui/loading-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { EmptyState } from "@/components/ui/empty-state";
+import { BrandFormDialog } from "@/components/admin/BrandFormDialog";
+import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
+import { useToast } from "@/hooks/use-toast";
+import { Plus, Search, Edit, Trash2, Tag, Loader2 } from "lucide-react";
+import { useLayout } from "@/contexts/LayoutContext";
 
 export default function Brands() {
   const [brands, setBrands] = useState<Brand[]>([]);
@@ -20,7 +20,12 @@ export default function Brands() {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("العلامات التجارية");
+  }, [setPageTitle]);
 
   const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
     current_page: 1,
@@ -51,45 +56,49 @@ export default function Brands() {
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const { toast } = useToast();
 
-  const fetchBrands = useCallback(async (page: number = 1, append: boolean = false) => {
-    if (append) {
-      setIsLoadingMore(true);
-    } else {
-      setIsLoading(true);
-    }
-    setError(null);
-
-    try {
-      const response = await brandService.getAll(page);
-      console.log('Brands API Response:', response);
-
-      if (response?.brands && Array.isArray(response.brands)) {
-        if (append) {
-          setBrands((prev) => [...prev, ...response.brands]);
-        } else {
-          setBrands(response.brands);
-        }
-        setPaginationMeta(response.meta);
+  const fetchBrands = useCallback(
+    async (page: number = 1, append: boolean = false) => {
+      if (append) {
+        setIsLoadingMore(true);
       } else {
-        console.error('Invalid response structure:', response);
-        setBrands([]);
+        setIsLoading(true);
       }
-    } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في تحميل العلامات التجارية';
-      setError(errorMessage);
-      if (!append) {
-        setBrands([]);
+      setError(null);
+
+      try {
+        const response = await brandService.getAll(page);
+        console.log("Brands API Response:", response);
+
+        if (response?.brands && Array.isArray(response.brands)) {
+          if (append) {
+            setBrands((prev) => [...prev, ...response.brands]);
+          } else {
+            setBrands(response.brands);
+          }
+          setPaginationMeta(response.meta);
+        } else {
+          console.error("Invalid response structure:", response);
+          setBrands([]);
+        }
+      } catch (err: any) {
+        const errorMessage =
+          err?.response?.data?.message || "فشل في تحميل العلامات التجارية";
+        setError(errorMessage);
+        if (!append) {
+          setBrands([]);
+        }
+        toast({
+          title: "خطأ",
+          description: errorMessage,
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
+        setIsLoadingMore(false);
       }
-      toast({
-        title: 'خطأ',
-        description: errorMessage,
-        variant: 'destructive',
-      });
-    } finally {
-      setIsLoading(false);
-      setIsLoadingMore(false);
-    }
-  }, [toast]);
+    },
+    [toast],
+  );
 
   useEffect(() => {
     fetchBrands();
@@ -105,11 +114,14 @@ export default function Brands() {
 
     observerRef.current = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && paginationMeta.current_page < paginationMeta.last_page) {
+        if (
+          entries[0].isIntersecting &&
+          paginationMeta.current_page < paginationMeta.last_page
+        ) {
           fetchBrands(paginationMeta.current_page + 1, true);
         }
       },
-      { threshold: 0.5 }
+      { threshold: 0.5 },
     );
 
     if (loadMoreRef.current) {
@@ -121,11 +133,18 @@ export default function Brands() {
         observerRef.current.disconnect();
       }
     };
-  }, [isLoading, isLoadingMore, paginationMeta.current_page, paginationMeta.last_page, fetchBrands]);
+  }, [
+    isLoading,
+    isLoadingMore,
+    paginationMeta.current_page,
+    paginationMeta.last_page,
+    fetchBrands,
+  ]);
 
-  const filteredBrands = (brands ?? []).filter((brand) =>
-    brand.name_ar.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    brand.name_en.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredBrands = (brands ?? []).filter(
+    (brand) =>
+      brand.name_ar.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      brand.name_en.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const handleOpenCreateDialog = () => {
@@ -156,17 +175,17 @@ export default function Brands() {
 
       if (isUpdate) {
         const response = await brandService.update(formDialog.brand.id, data);
-        console.log('Update response:', response);
+        console.log("Update response:", response);
         toast({
-          title: 'نجح',
-          description: 'تم تحديث العلامة التجارية بنجاح',
+          title: "نجح",
+          description: "تم تحديث العلامة التجارية بنجاح",
         });
       } else {
         const response = await brandService.create(data);
-        console.log('Create response:', response);
+        console.log("Create response:", response);
         toast({
-          title: 'نجح',
-          description: 'تم إضافة العلامة التجارية بنجاح',
+          title: "نجح",
+          description: "تم إضافة العلامة التجارية بنجاح",
         });
       }
 
@@ -177,13 +196,15 @@ export default function Brands() {
     } catch (err: any) {
       const errorMessage =
         err?.response?.data?.message ||
-        (formDialog.brand ? 'فشل في تحديث العلامة التجارية' : 'فشل في إضافة العلامة التجارية');
+        (formDialog.brand
+          ? "فشل في تحديث العلامة التجارية"
+          : "فشل في إضافة العلامة التجارية");
 
-      console.error('Submit error:', err);
+      console.error("Submit error:", err);
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -198,25 +219,27 @@ export default function Brands() {
     try {
       await brandService.delete(deleteDialog.brand.id);
       toast({
-        title: 'نجح',
-        description: 'تم حذف العلامة التجارية بنجاح',
+        title: "نجح",
+        description: "تم حذف العلامة التجارية بنجاح",
       });
 
       handleCloseDeleteDialog();
 
       const newTotal = paginationMeta.total - 1;
       const newLastPage = Math.ceil(newTotal / paginationMeta.per_page);
-      const targetPage = paginationMeta.current_page > newLastPage
-        ? Math.max(1, newLastPage)
-        : paginationMeta.current_page;
+      const targetPage =
+        paginationMeta.current_page > newLastPage
+          ? Math.max(1, newLastPage)
+          : paginationMeta.current_page;
 
       await fetchBrands(targetPage);
     } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في حذف العلامة التجارية';
+      const errorMessage =
+        err?.response?.data?.message || "فشل في حذف العلامة التجارية";
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -224,7 +247,7 @@ export default function Brands() {
   };
 
   return (
-    <AdminLayout title="العلامات التجارية">
+    <>
       <div className="animate-fade-in space-y-6">
         {/* Header Actions */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -265,13 +288,13 @@ export default function Brands() {
                 title="لا توجد علامات تجارية"
                 description={
                   searchQuery
-                    ? 'لم يتم العثور على نتائج مطابقة لبحثك'
-                    : 'ابدأ بإضافة علامة تجارية جديدة'
+                    ? "لم يتم العثور على نتائج مطابقة لبحثك"
+                    : "ابدأ بإضافة علامة تجارية جديدة"
                 }
                 action={
                   !searchQuery
                     ? {
-                        label: 'إضافة علامة تجارية',
+                        label: "إضافة علامة تجارية",
                         onClick: handleOpenCreateDialog,
                         icon: Plus,
                       }
@@ -282,7 +305,10 @@ export default function Brands() {
               <>
                 <div className="grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {filteredBrands.map((brand: Brand) => (
-                    <Card key={brand.id} className="group transition-all duration-200 hover:shadow-card-hover">
+                    <Card
+                      key={brand.id}
+                      className="group transition-all duration-200 hover:shadow-card-hover"
+                    >
                       <CardContent className="p-6">
                         <div className="flex flex-col gap-4">
                           {/* Brand Image/Icon */}
@@ -320,8 +346,12 @@ export default function Brands() {
 
                           {/* Brand Details */}
                           <div>
-                            <h3 className="font-semibold text-foreground">{brand.name_ar}</h3>
-                            <p className="text-sm text-muted-foreground">{brand.name_en}</p>
+                            <h3 className="font-semibold text-foreground">
+                              {brand.name_ar}
+                            </h3>
+                            <p className="text-sm text-muted-foreground">
+                              {brand.name_en}
+                            </p>
                             {brand.description_ar && (
                               <p className="mt-2 text-xs text-muted-foreground line-clamp-2">
                                 {brand.description_ar}
@@ -335,22 +365,27 @@ export default function Brands() {
                 </div>
 
                 {/* Infinite Scroll Trigger */}
-                {!searchQuery && paginationMeta.current_page < paginationMeta.last_page && (
-                  <div ref={loadMoreRef} className="flex items-center justify-center py-8">
-                    {isLoadingMore && (
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                        <span>جاري تحميل المزيد...</span>
-                      </div>
-                    )}
-                  </div>
-                )}
+                {!searchQuery &&
+                  paginationMeta.current_page < paginationMeta.last_page && (
+                    <div
+                      ref={loadMoreRef}
+                      className="flex items-center justify-center py-8"
+                    >
+                      {isLoadingMore && (
+                        <div className="flex items-center gap-2 text-muted-foreground">
+                          <Loader2 className="h-5 w-5 animate-spin" />
+                          <span>جاري تحميل المزيد...</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                 {/* Pagination Info */}
                 {!searchQuery && (
                   <div className="border-t border-border p-4">
                     <p className="text-center text-sm text-muted-foreground">
-                      عرض {paginationMeta.from} - {paginationMeta.to} من أصل {paginationMeta.total} علامة تجارية
+                      عرض {paginationMeta.from} - {paginationMeta.to} من أصل{" "}
+                      {paginationMeta.total} علامة تجارية
                     </p>
                   </div>
                 )}
@@ -378,6 +413,6 @@ export default function Brands() {
         description={`هل أنت متأكد من حذف العلامة التجارية "${deleteDialog.brand?.name_ar}"؟ لا يمكن التراجع عن هذا الإجراء.`}
         isLoading={isSubmitting}
       />
-    </AdminLayout>
+    </>
   );
 }

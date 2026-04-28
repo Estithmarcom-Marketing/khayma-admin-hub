@@ -1,6 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { AdminLayout } from '@/layouts/AdminLayout';
 import { Button } from '@/components/ui/button';
 import { LoadingState } from '@/components/ui/loading-state';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -17,6 +16,7 @@ import {
 } from '@/components/ui/select';
 import { ArrowRight, Tent, Loader2, Trash2, ImageIcon } from 'lucide-react';
 import { CustomTent, CustomTentStatus } from '@/types/customTent';
+import { useLayout } from '@/contexts/LayoutContext';
 
 const TENT_STATUSES: { value: CustomTentStatus; label: string }[] = [
   { value: 'pending', label: 'قيد الانتظار' },
@@ -34,45 +34,42 @@ export default function CustomTentView() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { tent, isLoading, error, refetch } = useCustomTentData(id);
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("تفاصيل الخيمة المخصصة");
+  }, [setPageTitle]);
 
   if (isLoading) {
     return (
-      <AdminLayout title="تفاصيل الخيمة المخصصة">
         <LoadingState />
-      </AdminLayout>
     );
   }
 
   if (error) {
     return (
-      <AdminLayout title="تفاصيل الخيمة المخصصة">
         <ErrorState message={error} onRetry={refetch} />
-      </AdminLayout>
     );
   }
 
   if (!tent) {
     return (
-      <AdminLayout title="تفاصيل الخيمة المخصصة">
         <EmptyState
           icon={Tent}
           title="الخيمة غير موجودة"
           description="لم يتم العثور على الخيمة المطلوبة"
           action={{ label: 'العودة للخيام', onClick: () => navigate('/custom-tents'), icon: ArrowRight }}
         />
-      </AdminLayout>
     );
   }
 
   return (
-    <AdminLayout title={`تفاصيل الخيمة #${tent.id}`}>
       <CustomTentViewContent
         tent={tent}
         refetch={refetch}
         onBack={() => navigate('/custom-tents')}
         onDeleted={() => navigate('/custom-tents')}
       />
-    </AdminLayout>
   );
 }
 

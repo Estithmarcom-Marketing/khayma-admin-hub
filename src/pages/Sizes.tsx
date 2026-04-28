@@ -1,13 +1,12 @@
-import { useState, useEffect, useCallback } from 'react';
-import { AdminLayout } from '@/layouts/AdminLayout';
-import { Size, CreateSizeRequest } from '@/types/size';
-import { sizeService } from '@/services/sizeService';
-import { PaginationMeta } from '@/types/pagination';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { LoadingState } from '@/components/ui/loading-state';
-import { ErrorState } from '@/components/ui/error-state';
-import { EmptyState } from '@/components/ui/empty-state';
+import { useState, useEffect, useCallback } from "react";
+import { Size, CreateSizeRequest } from "@/types/size";
+import { sizeService } from "@/services/sizeService";
+import { PaginationMeta } from "@/types/pagination";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { LoadingState } from "@/components/ui/loading-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -15,19 +14,25 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Pagination } from '@/components/admin/Pagination';
-import { SizeFormDialog } from '@/components/admin/sizes';
-import { DeleteConfirmDialog } from '@/components/admin/DeleteConfirmDialog';
-import { useToast } from '@/hooks/use-toast';
-import { Plus, Search, Edit, Trash2, Ruler } from 'lucide-react';
+} from "@/components/ui/table";
+import { Pagination } from "@/components/admin/Pagination";
+import { SizeFormDialog } from "@/components/admin/sizes";
+import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
+import { useToast } from "@/hooks/use-toast";
+import { Plus, Search, Edit, Trash2, Ruler } from "lucide-react";
+import { useLayout } from "@/contexts/LayoutContext";
 
 export default function Sizes() {
   const [sizes, setSizes] = useState<Size[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("المقاسات");
+  }, [setPageTitle]);
 
   const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
     current_page: 1,
@@ -56,42 +61,47 @@ export default function Sizes() {
 
   const { toast } = useToast();
 
-  const fetchSizes = useCallback(async (page: number = 1) => {
-    setIsLoading(true);
-    setError(null);
+  const fetchSizes = useCallback(
+    async (page: number = 1) => {
+      setIsLoading(true);
+      setError(null);
 
-    try {
-      const response = await sizeService.getAll(page);
-      console.log('Sizes API Response:', response);
+      try {
+        const response = await sizeService.getAll(page);
+        console.log("Sizes API Response:", response);
 
-      if (response?.sizes && Array.isArray(response.sizes)) {
-        setSizes(response.sizes);
-        setPaginationMeta(response.meta);
-      } else {
-        console.error('Invalid response structure:', response);
+        if (response?.sizes && Array.isArray(response.sizes)) {
+          setSizes(response.sizes);
+          setPaginationMeta(response.meta);
+        } else {
+          console.error("Invalid response structure:", response);
+          setSizes([]);
+        }
+      } catch (err: any) {
+        const errorMessage =
+          err?.response?.data?.message || "فشل في تحميل المقاسات";
+        setError(errorMessage);
         setSizes([]);
+        toast({
+          title: "خطأ",
+          description: errorMessage,
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
       }
-    } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في تحميل المقاسات';
-      setError(errorMessage);
-      setSizes([]);
-      toast({
-        title: 'خطأ',
-        description: errorMessage,
-        variant: 'destructive',
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [toast]);
+    },
+    [toast],
+  );
 
   useEffect(() => {
     fetchSizes();
   }, [fetchSizes]);
 
-  const filteredSizes = (sizes ?? []).filter((size) =>
-    size.name_ar.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    size.name_en.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredSizes = (sizes ?? []).filter(
+    (size) =>
+      size.name_ar.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      size.name_en.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const handlePageChange = (page: number) => {
@@ -126,17 +136,17 @@ export default function Sizes() {
 
       if (isUpdate) {
         const response = await sizeService.update(formDialog.size.id, data);
-        console.log('Update response:', response);
+        console.log("Update response:", response);
         toast({
-          title: 'نجح',
-          description: 'تم تحديث المقاس بنجاح',
+          title: "نجح",
+          description: "تم تحديث المقاس بنجاح",
         });
       } else {
         const response = await sizeService.create(data);
-        console.log('Create response:', response);
+        console.log("Create response:", response);
         toast({
-          title: 'نجح',
-          description: 'تم إضافة المقاس بنجاح',
+          title: "نجح",
+          description: "تم إضافة المقاس بنجاح",
         });
       }
 
@@ -147,13 +157,13 @@ export default function Sizes() {
     } catch (err: any) {
       const errorMessage =
         err?.response?.data?.message ||
-        (formDialog.size ? 'فشل في تحديث المقاس' : 'فشل في إضافة المقاس');
+        (formDialog.size ? "فشل في تحديث المقاس" : "فشل في إضافة المقاس");
 
-      console.error('Submit error:', err);
+      console.error("Submit error:", err);
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -168,25 +178,26 @@ export default function Sizes() {
     try {
       await sizeService.delete(deleteDialog.size.id);
       toast({
-        title: 'نجح',
-        description: 'تم حذف المقاس بنجاح',
+        title: "نجح",
+        description: "تم حذف المقاس بنجاح",
       });
 
       handleCloseDeleteDialog();
 
       const newTotal = paginationMeta.total - 1;
       const newLastPage = Math.ceil(newTotal / paginationMeta.per_page);
-      const targetPage = paginationMeta.current_page > newLastPage
-        ? Math.max(1, newLastPage)
-        : paginationMeta.current_page;
+      const targetPage =
+        paginationMeta.current_page > newLastPage
+          ? Math.max(1, newLastPage)
+          : paginationMeta.current_page;
 
       await fetchSizes(targetPage);
     } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في حذف المقاس';
+      const errorMessage = err?.response?.data?.message || "فشل في حذف المقاس";
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -194,7 +205,7 @@ export default function Sizes() {
   };
 
   return (
-    <AdminLayout title="المقاسات">
+    <>
       <div className="animate-fade-in space-y-6">
         {/* Header Actions */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -235,13 +246,13 @@ export default function Sizes() {
                 title="لا توجد مقاسات"
                 description={
                   searchQuery
-                    ? 'لم يتم العثور على نتائج مطابقة لبحثك'
-                    : 'ابدأ بإضافة مقاس جديد'
+                    ? "لم يتم العثور على نتائج مطابقة لبحثك"
+                    : "ابدأ بإضافة مقاس جديد"
                 }
                 action={
                   !searchQuery
                     ? {
-                        label: 'إضافة مقاس',
+                        label: "إضافة مقاس",
                         onClick: handleOpenCreateDialog,
                         icon: Plus,
                       }
@@ -254,13 +265,18 @@ export default function Sizes() {
                   <TableHeader>
                     <TableRow>
                       <TableHead className="text-right">المقاس</TableHead>
-                      <TableHead className="text-right">الاسم بالإنجليزية</TableHead>
+                      <TableHead className="text-right">
+                        الاسم بالإنجليزية
+                      </TableHead>
                       <TableHead className="text-right">الإجراءات</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {filteredSizes.map((size) => (
-                      <TableRow key={size.id} className="cursor-pointer transition-colors hover:bg-muted/50">
+                      <TableRow
+                        key={size.id}
+                        className="cursor-pointer transition-colors hover:bg-muted/50"
+                      >
                         <TableCell>
                           <div className="flex items-center gap-3">
                             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -269,7 +285,9 @@ export default function Sizes() {
                             <span className="font-medium">{size.name_ar}</span>
                           </div>
                         </TableCell>
-                        <TableCell className="text-muted-foreground">{size.name_en}</TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {size.name_en}
+                        </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
                             <Button
@@ -328,6 +346,6 @@ export default function Sizes() {
         description={`هل أنت متأكد من حذف المقاس "${deleteDialog.size?.name_ar}"؟ لا يمكن التراجع عن هذا الإجراء.`}
         isLoading={isSubmitting}
       />
-    </AdminLayout>
+    </>
   );
 }

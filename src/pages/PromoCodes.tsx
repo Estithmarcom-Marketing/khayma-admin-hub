@@ -1,13 +1,12 @@
-import { useState, useEffect, useCallback } from 'react';
-import { AdminLayout } from '@/layouts/AdminLayout';
-import { PromoCode, CreatePromoCodeRequest } from '@/types/api';
-import { promoCodeService } from '@/services/promoCodeService';
-import { PaginationMeta } from '@/types/pagination';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { LoadingState } from '@/components/ui/loading-state';
-import { ErrorState } from '@/components/ui/error-state';
-import { EmptyState } from '@/components/ui/empty-state';
+import { useState, useEffect, useCallback } from "react";
+import { PromoCode, CreatePromoCodeRequest } from "@/types/api";
+import { promoCodeService } from "@/services/promoCodeService";
+import { PaginationMeta } from "@/types/pagination";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { LoadingState } from "@/components/ui/loading-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -15,20 +14,34 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Pagination } from '@/components/admin/Pagination';
-import { DeleteConfirmDialog } from '@/components/admin/DeleteConfirmDialog';
-import { PromoCodeFormDialog } from '@/components/admin/PromoCodeFormDialog';
-import { useToast } from '@/hooks/use-toast';
-import { Plus, Search, Edit, Trash2, Ticket, CheckCircle, XCircle } from 'lucide-react';
-import { cn } from '@/lib/utils';
+} from "@/components/ui/table";
+import { Pagination } from "@/components/admin/Pagination";
+import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
+import { PromoCodeFormDialog } from "@/components/admin/PromoCodeFormDialog";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Plus,
+  Search,
+  Edit,
+  Trash2,
+  Ticket,
+  CheckCircle,
+  XCircle,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useLayout } from "@/contexts/LayoutContext";
 
 export default function PromoCodes() {
   const [promoCodes, setPromoCodes] = useState<PromoCode[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("أكواد الخصم");
+  }, [setPageTitle]);
 
   const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
     current_page: 1,
@@ -57,39 +70,43 @@ export default function PromoCodes() {
 
   const { toast } = useToast();
 
-  const fetchPromoCodes = useCallback(async (page: number = 1) => {
-    setIsLoading(true);
-    setError(null);
+  const fetchPromoCodes = useCallback(
+    async (page: number = 1) => {
+      setIsLoading(true);
+      setError(null);
 
-    try {
-      const response = await promoCodeService.getAll(page);
+      try {
+        const response = await promoCodeService.getAll(page);
 
-      if (response?.promoCodes && Array.isArray(response.promoCodes)) {
-        setPromoCodes(response.promoCodes);
-        setPaginationMeta(response.meta);
-      } else {
+        if (response?.promoCodes && Array.isArray(response.promoCodes)) {
+          setPromoCodes(response.promoCodes);
+          setPaginationMeta(response.meta);
+        } else {
+          setPromoCodes([]);
+        }
+      } catch (err: any) {
+        const errorMessage =
+          err?.response?.data?.message || "فشل في تحميل أكواد الخصم";
+        setError(errorMessage);
         setPromoCodes([]);
+        toast({
+          title: "خطأ",
+          description: errorMessage,
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
       }
-    } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في تحميل أكواد الخصم';
-      setError(errorMessage);
-      setPromoCodes([]);
-      toast({
-        title: 'خطأ',
-        description: errorMessage,
-        variant: 'destructive',
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [toast]);
+    },
+    [toast],
+  );
 
   useEffect(() => {
     fetchPromoCodes();
   }, [fetchPromoCodes]);
 
   const filteredPromoCodes = (promoCodes ?? []).filter((code) =>
-    code.code.toLowerCase().includes(searchQuery.toLowerCase())
+    code.code.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const handlePageChange = (page: number) => {
@@ -111,25 +128,26 @@ export default function PromoCodes() {
       if (formDialog.promoCode) {
         await promoCodeService.update(formDialog.promoCode.id, data);
         toast({
-          title: 'نجح',
-          description: 'تم تحديث كود الخصم بنجاح',
+          title: "نجح",
+          description: "تم تحديث كود الخصم بنجاح",
         });
       } else {
         await promoCodeService.create(data);
         toast({
-          title: 'نجح',
-          description: 'تم إضافة كود الخصم بنجاح',
+          title: "نجح",
+          description: "تم إضافة كود الخصم بنجاح",
         });
       }
 
       handleCloseFormDialog();
       await fetchPromoCodes(paginationMeta.current_page);
     } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في حفظ كود الخصم';
+      const errorMessage =
+        err?.response?.data?.message || "فشل في حفظ كود الخصم";
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -152,25 +170,27 @@ export default function PromoCodes() {
     try {
       await promoCodeService.delete(deleteDialog.promoCode.id);
       toast({
-        title: 'نجح',
-        description: 'تم حذف كود الخصم بنجاح',
+        title: "نجح",
+        description: "تم حذف كود الخصم بنجاح",
       });
 
       handleCloseDeleteDialog();
 
       const newTotal = paginationMeta.total - 1;
       const newLastPage = Math.ceil(newTotal / paginationMeta.per_page);
-      const targetPage = paginationMeta.current_page > newLastPage
-        ? Math.max(1, newLastPage)
-        : paginationMeta.current_page;
+      const targetPage =
+        paginationMeta.current_page > newLastPage
+          ? Math.max(1, newLastPage)
+          : paginationMeta.current_page;
 
       await fetchPromoCodes(targetPage);
     } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في حذف كود الخصم';
+      const errorMessage =
+        err?.response?.data?.message || "فشل في حذف كود الخصم";
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -180,7 +200,7 @@ export default function PromoCodes() {
   const isExpired = (date: string) => new Date(date) < new Date();
 
   return (
-    <AdminLayout title="أكواد الخصم">
+    <>
       <div className="animate-fade-in space-y-6">
         {/* Header Actions */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -221,13 +241,13 @@ export default function PromoCodes() {
                 title="لا توجد أكواد خصم"
                 description={
                   searchQuery
-                    ? 'لم يتم العثور على نتائج مطابقة لبحثك'
-                    : 'ابدأ بإضافة كود خصم جديد'
+                    ? "لم يتم العثور على نتائج مطابقة لبحثك"
+                    : "ابدأ بإضافة كود خصم جديد"
                 }
                 action={
                   !searchQuery
                     ? {
-                        label: 'إضافة كود خصم',
+                        label: "إضافة كود خصم",
                         onClick: () => handleOpenFormDialog(),
                         icon: Plus,
                       }
@@ -241,7 +261,9 @@ export default function PromoCodes() {
                     <TableRow>
                       <TableHead className="text-right">الكود</TableHead>
                       <TableHead className="text-right">القيمة</TableHead>
-                      <TableHead className="text-right">تاريخ الانتهاء</TableHead>
+                      <TableHead className="text-right">
+                        تاريخ الانتهاء
+                      </TableHead>
                       <TableHead className="text-right">الاستخدام</TableHead>
                       <TableHead className="text-right">الحالة</TableHead>
                       <TableHead className="text-right">الإجراءات</TableHead>
@@ -249,25 +271,38 @@ export default function PromoCodes() {
                   </TableHeader>
                   <TableBody>
                     {filteredPromoCodes.map((code) => (
-                      <TableRow key={code.id} className="cursor-pointer transition-colors hover:bg-muted/50">
+                      <TableRow
+                        key={code.id}
+                        className="cursor-pointer transition-colors hover:bg-muted/50"
+                      >
                         <TableCell>
                           <div className="flex items-center gap-3">
                             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                               <Ticket className="h-5 w-5" />
                             </div>
-                            <span className="font-mono font-semibold">{code.code}</span>
+                            <span className="font-mono font-semibold">
+                              {code.code}
+                            </span>
                           </div>
                         </TableCell>
                         <TableCell>
                           <span className="font-medium text-primary">
-                            {code.is_percentage ? `${code.value}%` : `${code.value} ر.س`}
+                            {code.is_percentage
+                              ? `${code.value}%`
+                              : `${code.value} ر.س`}
                           </span>
                         </TableCell>
                         <TableCell>
-                          <span className={cn(
-                            isExpired(code.expires_at) ? 'text-destructive' : 'text-muted-foreground'
-                          )}>
-                            {new Date(code.expires_at).toLocaleDateString('ar-SA')}
+                          <span
+                            className={cn(
+                              isExpired(code.expires_at)
+                                ? "text-destructive"
+                                : "text-muted-foreground",
+                            )}
+                          >
+                            {new Date(code.expires_at).toLocaleDateString(
+                              "ar-SA",
+                            )}
                           </span>
                         </TableCell>
                         <TableCell>
@@ -284,7 +319,7 @@ export default function PromoCodes() {
                           ) : (
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-destructive/20 px-3 py-1 text-xs font-medium text-destructive">
                               <XCircle className="h-3 w-3" />
-                              {isExpired(code.expires_at) ? 'منتهي' : 'معطل'}
+                              {isExpired(code.expires_at) ? "منتهي" : "معطل"}
                             </span>
                           )}
                         </TableCell>
@@ -346,6 +381,6 @@ export default function PromoCodes() {
         description={`هل أنت متأكد من حذف كود الخصم "${deleteDialog.promoCode?.code}"؟ لا يمكن التراجع عن هذا الإجراء.`}
         isLoading={isSubmitting}
       />
-    </AdminLayout>
+    </>
   );
 }

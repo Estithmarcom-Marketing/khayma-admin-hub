@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AdminLayout } from '@/layouts/AdminLayout';
 import { Pagination } from '@/components/admin/Pagination';
 import { ProductReminder } from '@/types/productReminder';
 import { productReminderService } from '@/services/productReminderService';
@@ -10,11 +9,17 @@ import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Eye } from 'lucide-react';
+import { useLayout } from '@/contexts/LayoutContext';
 
 export default function ProductReminders() {
   const [items, setItems] = useState<ProductReminder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("طلبات توفير المنتجات");
+  }, [setPageTitle]);
   const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
     current_page: 1,
     from: 0,
@@ -54,7 +59,6 @@ export default function ProductReminders() {
   }, [fetchReminders]);
 
   return (
-    <AdminLayout title="طلبات توفير المنتجات">
       <div className="animate-fade-in space-y-6">
         <div className="rounded-xl border border-border bg-card">
           <Table>
@@ -127,6 +131,5 @@ export default function ProductReminders() {
           )}
         </div>
       </div>
-    </AdminLayout>
   );
 }

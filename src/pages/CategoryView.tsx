@@ -1,11 +1,10 @@
-import { useState, useEffect, useCallback } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { AdminLayout } from '@/layouts/AdminLayout';
-import { Category, CreateCategoryRequest } from '@/types/category';
-import { categoryService } from '@/services/categoryService';
-import { Button } from '@/components/ui/button';
-import { LoadingState } from '@/components/ui/loading-state';
-import { EmptyState } from '@/components/ui/empty-state';
+import { useState, useEffect, useCallback } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { Category, CreateCategoryRequest } from "@/types/category";
+import { categoryService } from "@/services/categoryService";
+import { Button } from "@/components/ui/button";
+import { LoadingState } from "@/components/ui/loading-state";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -13,10 +12,18 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { DeleteConfirmDialog } from '@/components/admin/DeleteConfirmDialog';
-import { useToast } from '@/hooks/use-toast';
-import { ArrowRight, Edit, Trash2, FolderTree, Plus, FolderPlus } from 'lucide-react';
+} from "@/components/ui/table";
+import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
+import { useToast } from "@/hooks/use-toast";
+import {
+  ArrowRight,
+  Edit,
+  Trash2,
+  FolderTree,
+  Plus,
+  FolderPlus,
+} from "lucide-react";
+import { useLayout } from "@/contexts/LayoutContext";
 
 export default function CategoryView() {
   const { id } = useParams();
@@ -27,6 +34,11 @@ export default function CategoryView() {
   const [subCategories, setSubCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("تفاصيل التصنيف");
+  }, [setPageTitle]);
 
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean;
@@ -46,20 +58,23 @@ export default function CategoryView() {
         categoryService.getSubCategories(Number(id)),
       ]);
 
-      console.log('Category:', categoryData);
-      console.log('SubCategories:', subCategoriesData);
+      console.log("Category:", categoryData);
+      console.log("SubCategories:", subCategoriesData);
 
       setCategory(categoryData);
       // Ensure subCategories is always an array
-      setSubCategories(Array.isArray(subCategoriesData) ? subCategoriesData : []);
+      setSubCategories(
+        Array.isArray(subCategoriesData) ? subCategoriesData : [],
+      );
     } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في تحميل بيانات التصنيف';
+      const errorMessage =
+        err?.response?.data?.message || "فشل في تحميل بيانات التصنيف";
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
-      navigate('/categories');
+      navigate("/categories");
     } finally {
       setIsLoading(false);
     }
@@ -83,20 +98,24 @@ export default function CategoryView() {
     setIsSubmitting(true);
 
     try {
-      await categoryService.deleteSubCategory(Number(id), deleteDialog.subCategory.id);
+      await categoryService.deleteSubCategory(
+        Number(id),
+        deleteDialog.subCategory.id,
+      );
       toast({
-        title: 'نجح',
-        description: 'تم حذف التصنيف الفرعي بنجاح',
+        title: "نجح",
+        description: "تم حذف التصنيف الفرعي بنجاح",
       });
 
       handleCloseDeleteDialog();
       await fetchCategoryAndSubs();
     } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في حذف التصنيف الفرعي';
+      const errorMessage =
+        err?.response?.data?.message || "فشل في حذف التصنيف الفرعي";
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -104,11 +123,7 @@ export default function CategoryView() {
   };
 
   if (isLoading) {
-    return (
-      <AdminLayout title="تفاصيل التصنيف">
-        <LoadingState />
-      </AdminLayout>
-    );
+    return <LoadingState />;
   }
 
   if (!category) {
@@ -116,12 +131,12 @@ export default function CategoryView() {
   }
 
   return (
-    <AdminLayout title={`تفاصيل التصنيف: ${category.name_ar}`}>
+    <>
       <div className="animate-fade-in space-y-6">
         <div className="flex items-center justify-between">
           <Button
             variant="ghost"
-            onClick={() => navigate('/categories')}
+            onClick={() => navigate("/categories")}
             className="gap-2"
           >
             <ArrowRight className="h-4 w-4" />
@@ -142,27 +157,41 @@ export default function CategoryView() {
           <div className="grid gap-6 md:grid-cols-2">
             <div className="space-y-4">
               <div>
-                <h3 className="text-sm font-medium text-muted-foreground mb-1">الاسم بالعربية</h3>
+                <h3 className="text-sm font-medium text-muted-foreground mb-1">
+                  الاسم بالعربية
+                </h3>
                 <p className="text-lg font-semibold">{category.name_ar}</p>
               </div>
               <div>
-                <h3 className="text-sm font-medium text-muted-foreground mb-1">الاسم بالإنجليزية</h3>
+                <h3 className="text-sm font-medium text-muted-foreground mb-1">
+                  الاسم بالإنجليزية
+                </h3>
                 <p className="text-lg">{category.name_en}</p>
               </div>
               <div>
-                <h3 className="text-sm font-medium text-muted-foreground mb-1">الرابط بالعربية</h3>
-                <p className="text-sm font-mono text-muted-foreground">{category.slug_ar}</p>
+                <h3 className="text-sm font-medium text-muted-foreground mb-1">
+                  الرابط بالعربية
+                </h3>
+                <p className="text-sm font-mono text-muted-foreground">
+                  {category.slug_ar}
+                </p>
               </div>
               <div>
-                <h3 className="text-sm font-medium text-muted-foreground mb-1">الرابط بالإنجليزية</h3>
-                <p className="text-sm font-mono text-muted-foreground">{category.slug_en}</p>
+                <h3 className="text-sm font-medium text-muted-foreground mb-1">
+                  الرابط بالإنجليزية
+                </h3>
+                <p className="text-sm font-mono text-muted-foreground">
+                  {category.slug_en}
+                </p>
               </div>
             </div>
 
             <div className="space-y-4">
               {category.image && (
                 <div>
-                  <h3 className="text-sm font-medium text-muted-foreground mb-2">الصورة</h3>
+                  <h3 className="text-sm font-medium text-muted-foreground mb-2">
+                    الصورة
+                  </h3>
                   <img
                     src={category.image}
                     alt={category.name_ar}
@@ -172,13 +201,17 @@ export default function CategoryView() {
               )}
               {category.description_ar && (
                 <div>
-                  <h3 className="text-sm font-medium text-muted-foreground mb-1">الوصف بالعربية</h3>
+                  <h3 className="text-sm font-medium text-muted-foreground mb-1">
+                    الوصف بالعربية
+                  </h3>
                   <p className="text-sm">{category.description_ar}</p>
                 </div>
               )}
               {category.description_en && (
                 <div>
-                  <h3 className="text-sm font-medium text-muted-foreground mb-1">الوصف بالإنجليزية</h3>
+                  <h3 className="text-sm font-medium text-muted-foreground mb-1">
+                    الوصف بالإنجليزية
+                  </h3>
                   <p className="text-sm">{category.description_en}</p>
                 </div>
               )}
@@ -189,8 +222,13 @@ export default function CategoryView() {
         {/* Subcategories Section */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold">التصنيفات الفرعية ({subCategories?.length || 0})</h2>
-            <Button onClick={() => navigate(`/categories/${id}/subcategories/new`)} className="gap-2">
+            <h2 className="text-xl font-semibold">
+              التصنيفات الفرعية ({subCategories?.length || 0})
+            </h2>
+            <Button
+              onClick={() => navigate(`/categories/${id}/subcategories/new`)}
+              className="gap-2"
+            >
               <Plus className="h-4 w-4" />
               إضافة تصنيف فرعي
             </Button>
@@ -203,8 +241,9 @@ export default function CategoryView() {
                 title="لا توجد تصنيفات فرعية"
                 description="ابدأ بإضافة تصنيف فرعي جديد"
                 action={{
-                  label: 'إضافة تصنيف فرعي',
-                  onClick: () => navigate(`/categories/${id}/subcategories/new`),
+                  label: "إضافة تصنيف فرعي",
+                  onClick: () =>
+                    navigate(`/categories/${id}/subcategories/new`),
                   icon: FolderPlus,
                 }}
               />
@@ -213,14 +252,19 @@ export default function CategoryView() {
                 <TableHeader>
                   <TableRow>
                     <TableHead className="text-right">التصنيف الفرعي</TableHead>
-                    <TableHead className="text-right">الاسم بالإنجليزية</TableHead>
+                    <TableHead className="text-right">
+                      الاسم بالإنجليزية
+                    </TableHead>
                     <TableHead className="text-right">الرابط</TableHead>
                     <TableHead className="text-right">الإجراءات</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {(subCategories || []).map((subCategory) => (
-                    <TableRow key={subCategory.id} className="cursor-pointer transition-colors hover:bg-muted/50">
+                    <TableRow
+                      key={subCategory.id}
+                      className="cursor-pointer transition-colors hover:bg-muted/50"
+                    >
                       <TableCell>
                         <div className="flex items-center gap-3">
                           {subCategory.image ? (
@@ -235,7 +279,9 @@ export default function CategoryView() {
                             </div>
                           )}
                           <div>
-                            <span className="font-medium">{subCategory.name_ar}</span>
+                            <span className="font-medium">
+                              {subCategory.name_ar}
+                            </span>
                             {subCategory.description_ar && (
                               <p className="text-sm text-muted-foreground line-clamp-1">
                                 {subCategory.description_ar}
@@ -266,7 +312,11 @@ export default function CategoryView() {
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8"
-                            onClick={() => navigate(`/categories/${id}/subcategories/${subCategory.id}/edit`)}
+                            onClick={() =>
+                              navigate(
+                                `/categories/${id}/subcategories/${subCategory.id}/edit`,
+                              )
+                            }
                             title="تعديل"
                           >
                             <Edit className="h-4 w-4" />
@@ -300,6 +350,6 @@ export default function CategoryView() {
         description={`هل أنت متأكد من حذف التصنيف الفرعي "${deleteDialog.subCategory?.name_ar}"؟ لا يمكن التراجع عن هذا الإجراء.`}
         isLoading={isSubmitting}
       />
-    </AdminLayout>
+    </>
   );
 }

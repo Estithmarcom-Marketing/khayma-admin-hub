@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AdminLayout } from '@/layouts/AdminLayout';
 import { CreateCategoryRequest } from '@/types/category';
 import { categoryService } from '@/services/categoryService';
 import { Button } from '@/components/ui/button';
@@ -10,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { LoadingState } from '@/components/ui/loading-state';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Upload, X, ArrowRight } from 'lucide-react';
+import { useLayout } from '@/contexts/LayoutContext';
 
 export default function CategoryForm() {
   const { id } = useParams();
@@ -19,6 +19,11 @@ export default function CategoryForm() {
 
   const [isLoading, setIsLoading] = useState(isEdit);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle(isEdit ? 'تعديل التصنيف' : 'إضافة تصنيف جديد');
+  }, [setPageTitle, isEdit]);
 
   const [formData, setFormData] = useState<CreateCategoryRequest>({
     name_ar: '',
@@ -182,14 +187,11 @@ export default function CategoryForm() {
 
   if (isLoading) {
     return (
-      <AdminLayout title={isEdit ? 'تعديل التصنيف' : 'إضافة تصنيف جديد'}>
         <LoadingState />
-      </AdminLayout>
     );
   }
 
   return (
-    <AdminLayout title={isEdit ? 'تعديل التصنيف' : 'إضافة تصنيف جديد'}>
       <div className="animate-fade-in">
         <div className="mb-6">
           <Button
@@ -365,6 +367,5 @@ export default function CategoryForm() {
           </form>
         </div>
       </div>
-    </AdminLayout>
   );
 }

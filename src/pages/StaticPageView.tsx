@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { AdminLayout } from "@/layouts/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/loading-state";
 import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
@@ -8,6 +7,7 @@ import { StaticPage } from "@/types/api";
 import { staticPageService } from "@/services/staticPageService";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowRight, Edit, Trash2 } from "lucide-react";
+import { useLayout } from "@/contexts/LayoutContext";
 
 export default function StaticPageView() {
   const { id } = useParams();
@@ -21,6 +21,11 @@ export default function StaticPageView() {
   });
 
   const pageId = id ? Number(id) : undefined;
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("تفاصيل الصفحة");
+  }, [setPageTitle]);
 
   // Fetch page data
   useEffect(() => {
@@ -81,24 +86,19 @@ export default function StaticPageView() {
 
   if (isLoading) {
     return (
-      <AdminLayout title="تفاصيل الصفحة">
         <LoadingState />
-      </AdminLayout>
     );
   }
 
   if (!page) {
     return (
-      <AdminLayout title="تفاصيل الصفحة">
         <div className="text-center text-muted-foreground">
           لم يتم العثور على الصفحة
         </div>
-      </AdminLayout>
     );
   }
 
   return (
-    <AdminLayout title="تفاصيل الصفحة">
       <div className="animate-fade-in">
         <Button
           variant="ghost"
@@ -257,6 +257,5 @@ export default function StaticPageView() {
           onOpenChange={(open) => setDeleteDialog({ open })}
         />
       </div>
-    </AdminLayout>
   );
 }

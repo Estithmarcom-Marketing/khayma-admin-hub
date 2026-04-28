@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   LucideIcon,
@@ -108,7 +108,7 @@ interface AdminSidebarProps {
   onClose: () => void;
 }
 
-export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
+export const AdminSidebar = memo(function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const { logout } = useAuthStore();
@@ -227,4 +227,4 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
       </aside>
     </>
   );
-}
+})

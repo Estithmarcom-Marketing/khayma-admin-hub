@@ -1,12 +1,11 @@
-import { useState, useEffect, useCallback } from 'react';
-import { AdminLayout } from '@/layouts/AdminLayout';
-import { PaymentMethod, UpdatePaymentMethodRequest } from '@/types/api';
-import { paymentMethodService } from '@/services/paymentMethodService';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { LoadingState } from '@/components/ui/loading-state';
-import { ErrorState } from '@/components/ui/error-state';
-import { EmptyState } from '@/components/ui/empty-state';
+import { useState, useEffect, useCallback } from "react";
+import { PaymentMethod, UpdatePaymentMethodRequest } from "@/types/api";
+import { paymentMethodService } from "@/services/paymentMethodService";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { LoadingState } from "@/components/ui/loading-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -14,17 +13,23 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { PaymentMethodFormDialog } from '@/components/admin/PaymentMethodFormDialog';
-import { useToast } from '@/hooks/use-toast';
-import { Search, Edit, CreditCard, CheckCircle, XCircle } from 'lucide-react';
+} from "@/components/ui/table";
+import { PaymentMethodFormDialog } from "@/components/admin/PaymentMethodFormDialog";
+import { useToast } from "@/hooks/use-toast";
+import { Search, Edit, CreditCard, CheckCircle, XCircle } from "lucide-react";
+import { useLayout } from "@/contexts/LayoutContext";
 
 export default function PaymentMethods() {
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("وسائل الدفع");
+  }, [setPageTitle]);
 
   const [formDialog, setFormDialog] = useState<{
     open: boolean;
@@ -42,16 +47,18 @@ export default function PaymentMethods() {
 
     try {
       const response = await paymentMethodService.getAll();
-      const methods = (response.data as any)?.payment_methods ?? response.data ?? [];
+      const methods =
+        (response.data as any)?.payment_methods ?? response.data ?? [];
       setPaymentMethods(Array.isArray(methods) ? methods : []);
     } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في تحميل وسائل الدفع';
+      const errorMessage =
+        err?.response?.data?.message || "فشل في تحميل وسائل الدفع";
       setError(errorMessage);
       setPaymentMethods([]);
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsLoading(false);
@@ -62,9 +69,10 @@ export default function PaymentMethods() {
     fetchPaymentMethods();
   }, [fetchPaymentMethods]);
 
-  const filteredPaymentMethods = (paymentMethods ?? []).filter((method) =>
-    method.name_ar.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    method.name_en.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredPaymentMethods = (paymentMethods ?? []).filter(
+    (method) =>
+      method.name_ar.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      method.name_en.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const handleOpenFormDialog = (paymentMethod: PaymentMethod) => {
@@ -83,18 +91,19 @@ export default function PaymentMethods() {
     try {
       await paymentMethodService.update(formDialog.paymentMethod.id, data);
       toast({
-        title: 'نجح',
-        description: 'تم تحديث وسيلة الدفع بنجاح',
+        title: "نجح",
+        description: "تم تحديث وسيلة الدفع بنجاح",
       });
 
       handleCloseFormDialog();
       await fetchPaymentMethods();
     } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في حفظ وسيلة الدفع';
+      const errorMessage =
+        err?.response?.data?.message || "فشل في حفظ وسيلة الدفع";
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -102,7 +111,7 @@ export default function PaymentMethods() {
   };
 
   return (
-    <AdminLayout title="وسائل الدفع">
+    <>
       <div className="animate-fade-in space-y-6">
         {/* Header Actions */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -121,10 +130,7 @@ export default function PaymentMethods() {
 
         {/* Error State */}
         {error && !isLoading && (
-          <ErrorState
-            message={error}
-            onRetry={fetchPaymentMethods}
-          />
+          <ErrorState message={error} onRetry={fetchPaymentMethods} />
         )}
 
         {/* Loading State */}
@@ -139,8 +145,8 @@ export default function PaymentMethods() {
                 title="لا توجد وسائل دفع"
                 description={
                   searchQuery
-                    ? 'لم يتم العثور على نتائج مطابقة لبحثك'
-                    : 'لا توجد وسائل دفع متاحة'
+                    ? "لم يتم العثور على نتائج مطابقة لبحثك"
+                    : "لا توجد وسائل دفع متاحة"
                 }
               />
             ) : (
@@ -148,14 +154,19 @@ export default function PaymentMethods() {
                 <TableHeader>
                   <TableRow>
                     <TableHead className="text-right">وسيلة الدفع</TableHead>
-                    <TableHead className="text-right">الاسم بالإنجليزية</TableHead>
+                    <TableHead className="text-right">
+                      الاسم بالإنجليزية
+                    </TableHead>
                     <TableHead className="text-right">الحالة</TableHead>
                     <TableHead className="text-right">الإجراءات</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredPaymentMethods.map((method) => (
-                    <TableRow key={method.id} className="cursor-pointer transition-colors hover:bg-muted/50">
+                    <TableRow
+                      key={method.id}
+                      className="cursor-pointer transition-colors hover:bg-muted/50"
+                    >
                       <TableCell>
                         <div className="flex items-center gap-3">
                           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -207,6 +218,6 @@ export default function PaymentMethods() {
         paymentMethod={formDialog.paymentMethod}
         isLoading={isSubmitting}
       />
-    </AdminLayout>
+    </>
   );
 }

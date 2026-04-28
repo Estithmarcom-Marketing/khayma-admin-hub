@@ -1,26 +1,31 @@
-import { useState, useEffect, useCallback } from 'react';
-import { AdminLayout } from '@/layouts/AdminLayout';
-import { Color, CreateColorRequest } from '@/types/api';
-import { colorService } from '@/services/colorService';
-import { PaginationMeta } from '@/types/pagination';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { LoadingState } from '@/components/ui/loading-state';
-import { ErrorState } from '@/components/ui/error-state';
-import { EmptyState } from '@/components/ui/empty-state';
-import { Pagination } from '@/components/admin/Pagination';
-import { ColorFormDialog } from '@/components/admin/ColorFormDialog';
-import { DeleteConfirmDialog } from '@/components/admin/DeleteConfirmDialog';
-import { ColorCard } from '@/components/colors';
-import { useToast } from '@/hooks/use-toast';
-import { Plus, Search } from 'lucide-react';
+import { useState, useEffect, useCallback } from "react";
+import { Color, CreateColorRequest } from "@/types/api";
+import { colorService } from "@/services/colorService";
+import { PaginationMeta } from "@/types/pagination";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { LoadingState } from "@/components/ui/loading-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Pagination } from "@/components/admin/Pagination";
+import { ColorFormDialog } from "@/components/admin/ColorFormDialog";
+import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
+import { ColorCard } from "@/components/colors";
+import { useToast } from "@/hooks/use-toast";
+import { Plus, Search } from "lucide-react";
+import { useLayout } from "@/contexts/LayoutContext";
 
 export default function Colors() {
   const [colors, setColors] = useState<Color[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("الألوان");
+  }, [setPageTitle]);
 
   const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
     current_page: 1,
@@ -49,43 +54,48 @@ export default function Colors() {
 
   const { toast } = useToast();
 
-  const fetchColors = useCallback(async (page: number = 1) => {
-    setIsLoading(true);
-    setError(null);
+  const fetchColors = useCallback(
+    async (page: number = 1) => {
+      setIsLoading(true);
+      setError(null);
 
-    try {
-      const response = await colorService.getAll(page);
-      console.log('Colors API Response:', response);
+      try {
+        const response = await colorService.getAll(page);
+        console.log("Colors API Response:", response);
 
-      if (response?.colors && Array.isArray(response.colors)) {
-        setColors(response.colors);
-        setPaginationMeta(response.meta);
-      } else {
-        console.error('Invalid response structure:', response);
+        if (response?.colors && Array.isArray(response.colors)) {
+          setColors(response.colors);
+          setPaginationMeta(response.meta);
+        } else {
+          console.error("Invalid response structure:", response);
+          setColors([]);
+        }
+      } catch (err: any) {
+        const errorMessage =
+          err?.response?.data?.message || "فشل في تحميل الألوان";
+        setError(errorMessage);
         setColors([]);
+        toast({
+          title: "خطأ",
+          description: errorMessage,
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
       }
-    } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في تحميل الألوان';
-      setError(errorMessage);
-      setColors([]);
-      toast({
-        title: 'خطأ',
-        description: errorMessage,
-        variant: 'destructive',
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [toast]);
+    },
+    [toast],
+  );
 
   useEffect(() => {
     fetchColors();
   }, [fetchColors]);
 
-  const filteredColors = (colors ?? []).filter((color) =>
-    color.name_ar.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    color.name_en.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    color.code.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredColors = (colors ?? []).filter(
+    (color) =>
+      color.name_ar.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      color.name_en.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      color.code.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const handlePageChange = (page: number) => {
@@ -120,17 +130,17 @@ export default function Colors() {
 
       if (isUpdate) {
         const response = await colorService.update(formDialog.color.id, data);
-        console.log('Update response:', response);
+        console.log("Update response:", response);
         toast({
-          title: 'نجح',
-          description: 'تم تحديث اللون بنجاح',
+          title: "نجح",
+          description: "تم تحديث اللون بنجاح",
         });
       } else {
         const response = await colorService.create(data);
-        console.log('Create response:', response);
+        console.log("Create response:", response);
         toast({
-          title: 'نجح',
-          description: 'تم إضافة اللون بنجاح',
+          title: "نجح",
+          description: "تم إضافة اللون بنجاح",
         });
       }
 
@@ -143,13 +153,13 @@ export default function Colors() {
     } catch (err: any) {
       const errorMessage =
         err?.response?.data?.message ||
-        (formDialog.color ? 'فشل في تحديث اللون' : 'فشل في إضافة اللون');
+        (formDialog.color ? "فشل في تحديث اللون" : "فشل في إضافة اللون");
 
-      console.error('Submit error:', err);
+      console.error("Submit error:", err);
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -164,25 +174,26 @@ export default function Colors() {
     try {
       await colorService.delete(deleteDialog.color.id);
       toast({
-        title: 'نجح',
-        description: 'تم حذف اللون بنجاح',
+        title: "نجح",
+        description: "تم حذف اللون بنجاح",
       });
 
       handleCloseDeleteDialog();
 
       const newTotal = paginationMeta.total - 1;
       const newLastPage = Math.ceil(newTotal / paginationMeta.per_page);
-      const targetPage = paginationMeta.current_page > newLastPage
-        ? Math.max(1, newLastPage)
-        : paginationMeta.current_page;
+      const targetPage =
+        paginationMeta.current_page > newLastPage
+          ? Math.max(1, newLastPage)
+          : paginationMeta.current_page;
 
       await fetchColors(targetPage);
     } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في حذف اللون';
+      const errorMessage = err?.response?.data?.message || "فشل في حذف اللون";
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -190,7 +201,7 @@ export default function Colors() {
   };
 
   return (
-    <AdminLayout title="الألوان">
+    <>
       <div className="animate-fade-in space-y-6">
         {/* Header Actions */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -231,13 +242,13 @@ export default function Colors() {
                 title="لا توجد ألوان"
                 description={
                   searchQuery
-                    ? 'لم يتم العثور على نتائج مطابقة لبحثك'
-                    : 'ابدأ بإضافة لون جديد'
+                    ? "لم يتم العثور على نتائج مطابقة لبحثك"
+                    : "ابدأ بإضافة لون جديد"
                 }
                 action={
                   !searchQuery
                     ? {
-                        label: 'إضافة لون',
+                        label: "إضافة لون",
                         onClick: handleOpenCreateDialog,
                         icon: Plus,
                       }
@@ -290,6 +301,6 @@ export default function Colors() {
         description={`هل أنت متأكد من حذف اللون "${deleteDialog.color?.name_ar}"؟ لا يمكن التراجع عن هذا الإجراء.`}
         isLoading={isSubmitting}
       />
-    </AdminLayout>
+    </>
   );
 }

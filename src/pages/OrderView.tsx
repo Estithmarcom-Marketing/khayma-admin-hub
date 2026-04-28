@@ -1,5 +1,4 @@
-import { useParams, useNavigate } from 'react-router-dom';
-import { AdminLayout } from '@/layouts/AdminLayout';
+﻿import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { LoadingState } from '@/components/ui/loading-state';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -19,6 +18,8 @@ import {
 } from '@/components/ui/select';
 import { ArrowRight, ShoppingBag, CheckCircle, Loader2 } from 'lucide-react';
 import { OrderStatus } from '@/types/order';
+import { useLayout } from '@/contexts/LayoutContext';
+import { useEffect } from 'react';
 
 const ORDER_STATUSES: { value: OrderStatus; label: string }[] = [
   { value: 'pending', label: 'قيد الانتظار' },
@@ -32,40 +33,37 @@ export default function OrderView() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { order, isLoading, error, refetch } = useOrderData(id);
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("تفاصيل الطلب");
+  }, [setPageTitle]);
 
   if (isLoading) {
     return (
-      <AdminLayout title="تفاصيل الطلب">
         <LoadingState />
-      </AdminLayout>
     );
   }
 
   if (error) {
     return (
-      <AdminLayout title="تفاصيل الطلب">
         <ErrorState message={error} onRetry={refetch} />
-      </AdminLayout>
     );
   }
 
   if (!order) {
     return (
-      <AdminLayout title="تفاصيل الطلب">
         <EmptyState
           icon={ShoppingBag}
           title="الطلب غير موجود"
           description="لم يتم العثور على الطلب المطلوب"
           action={{ label: 'العودة للطلبات', onClick: () => navigate('/orders'), icon: ArrowRight }}
         />
-      </AdminLayout>
     );
   }
 
   return (
-    <AdminLayout title={`تفاصيل الطلب`}>
       <OrderViewContent order={order} refetch={refetch} onBack={() => navigate('/orders')} />
-    </AdminLayout>
   );
 }
 

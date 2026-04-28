@@ -1,5 +1,4 @@
 import { useState, useEffect, useMemo } from 'react';
-import { AdminLayout } from '@/layouts/AdminLayout';
 import { StatsCard } from '@/components/admin/StatsCard';
 import { Pagination } from '@/components/admin/Pagination';
 import { SalesReportItem, ReportPeriod } from '@/types/report';
@@ -10,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DollarSign, ShoppingCart, Package } from 'lucide-react';
+import { useLayout } from '@/contexts/LayoutContext';
 
 const periodOptions: { value: ReportPeriod; label: string }[] = [
   { value: 'day', label: 'يومي' },
@@ -22,6 +22,11 @@ export default function SalesReport() {
   const [data, setData] = useState<SalesReportItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
+  const { setPageTitle } = useLayout();
+  
+    useEffect(() => {
+      setPageTitle("تقرير المبيعات");
+    }, [setPageTitle]);
 
   const { currentPage, totalPages, paginatedItems, setCurrentPage, totalItems, itemsPerPage } =
     usePagination(data, { itemsPerPage: 10 });
@@ -60,7 +65,6 @@ export default function SalesReport() {
   };
 
   return (
-    <AdminLayout title="تقرير المبيعات">
       <div className="animate-fade-in space-y-6">
         {/* Period Selector */}
         <div className="flex items-center gap-4">
@@ -153,6 +157,5 @@ export default function SalesReport() {
           )}
         </div>
       </div>
-    </AdminLayout>
   );
 }

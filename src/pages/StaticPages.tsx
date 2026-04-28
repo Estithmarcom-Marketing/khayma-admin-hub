@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { AdminLayout } from "@/layouts/AdminLayout";
 import { StaticPage } from "@/types/api";
 import { staticPageService } from "@/services/staticPageService";
 import { Button } from "@/components/ui/button";
@@ -19,6 +18,7 @@ import {
 import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Search, Edit, Trash2, Eye } from "lucide-react";
+import { useLayout } from "@/contexts/LayoutContext";
 
 export default function StaticPages() {
   const navigate = useNavigate();
@@ -29,6 +29,11 @@ export default function StaticPages() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const { setPageTitle } = useLayout();
+
+  useEffect(() => {
+    setPageTitle("الصفحات الثابتة");
+  }, [setPageTitle]);
 
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean;
@@ -104,7 +109,7 @@ export default function StaticPages() {
   };
 
   return (
-    <AdminLayout title="الصفحات الثابتة">
+    <>
       <div className="animate-fade-in space-y-6">
         {/* Header with Title and Add Button */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -191,7 +196,6 @@ export default function StaticPages() {
                           عرض
                         </Button>
                         <Button
-                          
                           size="sm"
                           onClick={() =>
                             navigate(`/static-pages/${page.id}/edit`)
@@ -231,6 +235,6 @@ export default function StaticPages() {
           setDeleteDialog({ open, page: deleteDialog.page })
         }
       />
-    </AdminLayout>
+    </>
   );
 }
