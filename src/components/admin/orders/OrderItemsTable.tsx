@@ -55,10 +55,9 @@ export function OrderItemsTable({ items }: OrderItemsTableProps) {
         <TableBody>
           {items.map((item, index) => {
             const variantLabel = getVariantLabel(item);
-
             return (
               <TableRow
-                key={item.id}
+                key={index}
                 className="transition-colors hover:bg-muted/50"
               >
                 {/* Row number */}
