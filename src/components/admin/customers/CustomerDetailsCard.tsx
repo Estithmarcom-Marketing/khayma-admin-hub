@@ -36,7 +36,7 @@ export function CustomerDetailsCard({ customer }: CustomerDetailsCardProps) {
           </div>
           <div>
             <h3 className="text-sm font-medium text-muted-foreground mb-1">رقم الهاتف</h3>
-            <p className="flex items-center gap-2" dir="ltr">
+            <p className="flex items-center gap-2">
               <Phone className="h-4 w-4 text-muted-foreground" />
               {customer.phone || '-'}
             </p>

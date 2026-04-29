@@ -182,6 +182,7 @@ export interface DeliveryMethod {
   id: number;
   name_ar: string;
   name_en: string;
+  image?: string | null;
   is_active: boolean;
   has_shipping_cost: boolean;
   created_at?: string;
@@ -191,6 +192,7 @@ export interface DeliveryMethod {
 export interface CreateDeliveryMethodRequest {
   name_ar: string;
   name_en: string;
+  image?: File | string | null;
   is_active: boolean | number;
   has_shipping_cost: boolean | number;
 }
@@ -204,6 +206,7 @@ export interface PaymentMethod {
   id: number;
   name_ar: string;
   name_en: string;
+  image?: string | null;
   is_active: boolean;
   created_at?: string;
   updated_at?: string;
@@ -212,6 +215,7 @@ export interface PaymentMethod {
 export interface CreatePaymentMethodRequest {
   name_ar: string;
   name_en: string;
+  image?: File | string | null;
   is_active: boolean | number;
 }
 

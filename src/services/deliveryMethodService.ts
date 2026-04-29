@@ -1,8 +1,31 @@
-import api, { ADMIN_V1 } from '@/lib/axios';
-import { ApiResponse, DeliveryMethod, CreateDeliveryMethodRequest, UpdateDeliveryMethodRequest } from '@/types/api';
-import { PaginationMeta } from '@/types/pagination';
+import api, { ADMIN_V1 } from "@/lib/axios";
+import {
+  ApiResponse,
+  DeliveryMethod,
+  CreateDeliveryMethodRequest,
+  UpdateDeliveryMethodRequest,
+} from "@/types/api";
+import { PaginationMeta } from "@/types/pagination";
 
 const BASE_PATH = `${ADMIN_V1}/delivery-methods`;
+
+const prepareFormData = (
+  data: CreateDeliveryMethodRequest | UpdateDeliveryMethodRequest,
+) => {
+  const formData = new FormData();
+
+  Object.entries(data).forEach(([key, value]) => {
+    if (value !== null && value !== undefined) {
+      if (value instanceof File) {
+        formData.append(key, value);
+      } else {
+        formData.append(key, String(value));
+      }
+    }
+  });
+
+  return formData;
+};
 
 export interface DeliveryMethodPaginatedResponse {
   deliveryMethods: DeliveryMethod[];
@@ -17,7 +40,9 @@ export interface DeliveryMethodPaginatedResponse {
 }
 
 export const deliveryMethodService = {
-  getAll: async (page: number = 1): Promise<DeliveryMethodPaginatedResponse> => {
+  getAll: async (
+    page: number = 1,
+  ): Promise<DeliveryMethodPaginatedResponse> => {
     const response = await api.get(`${BASE_PATH}?page=${page}`);
     const data = response.data?.data || response.data;
 
@@ -52,13 +77,24 @@ export const deliveryMethodService = {
     return response.data;
   },
 
-  create: async (data: CreateDeliveryMethodRequest): Promise<ApiResponse<DeliveryMethod>> => {
-    const response = await api.post(BASE_PATH, data);
+  create: async (
+    data: CreateDeliveryMethodRequest,
+  ): Promise<ApiResponse<DeliveryMethod>> => {
+    const formData = prepareFormData(data);
+    const response = await api.post(BASE_PATH, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
     return response.data?.data || response.data;
   },
 
-  update: async (id: number, data: UpdateDeliveryMethodRequest): Promise<ApiResponse<DeliveryMethod>> => {
-    const response = await api.post(`${BASE_PATH}/${id}`, { ...data, _method: 'patch' });
+  update: async (
+    id: number,
+    data: UpdateDeliveryMethodRequest,
+  ): Promise<ApiResponse<DeliveryMethod>> => {
+    const formData = prepareFormData({ ...data, _method: "patch" });
+    const response = await api.post(`${BASE_PATH}/${id}`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
     return response.data?.data || response.data;
   },
 

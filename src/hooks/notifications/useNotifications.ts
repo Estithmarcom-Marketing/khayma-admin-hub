@@ -2,6 +2,10 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import type { Notification } from "@/types/notification";
 import { notificationService } from "@/services/notificationService";
 import { useToast } from "@/hooks/use-toast";
+import { getPusherClient } from "@/lib/pusher";
+
+const CHANNEL = "private-admins.notifications";
+const EVENT = "notification.created";
 
 export function useNotifications() {
   const { toast } = useToast();
@@ -15,6 +19,10 @@ export function useNotifications() {
   const [error, setError] = useState<string | null>(null);
 
   const isFetchedRef = useRef(false);
+  // Track all IDs we already have to prevent Pusher/REST duplicates
+  const seenIds = useRef<Set<number | string>>(new Set());
+
+  // ─── Unread count (badge shown before dropdown is opened) ────────────────
 
   const fetchUnreadCount = useCallback(async () => {
     try {
@@ -25,6 +33,8 @@ export function useNotifications() {
     }
   }, []);
 
+  // ─── Initial load (called when dropdown opens) ───────────────────────────
+
   const fetchNotifications = useCallback(async () => {
     if (isFetchedRef.current) return;
     isFetchedRef.current = true;
@@ -34,6 +44,12 @@ export function useNotifications() {
 
     try {
       const data = await notificationService.getAll(1);
+
+      // Register all fetched IDs so Pusher won't re-add them
+      data.notifications.forEach((n: Notification) =>
+        seenIds.current.add(n.id),
+      );
+
       setNotifications(data.notifications);
       setHasMore(data.meta.current_page < data.meta.last_page);
       setCurrentPage(1);
@@ -46,6 +62,8 @@ export function useNotifications() {
     }
   }, [toast]);
 
+  // ─── Pagination ──────────────────────────────────────────────────────────
+
   const loadMore = useCallback(async () => {
     if (isLoadingMore || !hasMore) return;
 
@@ -54,7 +72,14 @@ export function useNotifications() {
 
     try {
       const data = await notificationService.getAll(nextPage);
-      setNotifications((prev) => [...prev, ...data.notifications]);
+
+      // Only append notifications we haven't seen yet
+      const fresh = data.notifications.filter(
+        (n: Notification) => !seenIds.current.has(n.id),
+      );
+      fresh.forEach((n: Notification) => seenIds.current.add(n.id));
+
+      setNotifications((prev) => [...prev, ...fresh]);
       setHasMore(data.meta.current_page < data.meta.last_page);
       setCurrentPage(nextPage);
     } catch (err: any) {
@@ -65,6 +90,8 @@ export function useNotifications() {
       setIsLoadingMore(false);
     }
   }, [isLoadingMore, hasMore, currentPage, toast]);
+
+  // ─── Mark as read ────────────────────────────────────────────────────────
 
   const markAllAsRead = useCallback(async () => {
     try {
@@ -103,8 +130,31 @@ export function useNotifications() {
     [toast],
   );
 
+  // ─── On mount: fetch badge count + subscribe to Pusher ───────────────────
+
   useEffect(() => {
     fetchUnreadCount();
+
+    const pusher = getPusherClient();
+    const channel = pusher.subscribe(CHANNEL);
+
+    channel.bind(EVENT, (notification: Notification) => {
+      // Skip if REST already returned this notification
+      if (seenIds.current.has(notification.id)) return;
+
+      seenIds.current.add(notification.id);
+
+      // Prepend so it appears at the top of the list
+      setNotifications((prev) => [notification, ...prev]);
+
+      // Real-time notifications always arrive unread
+      setUnreadCount((prev) => prev + 1);
+    });
+
+    return () => {
+      channel.unbind(EVENT);
+      pusher.unsubscribe(CHANNEL);
+    };
   }, [fetchUnreadCount]);
 
   return {
