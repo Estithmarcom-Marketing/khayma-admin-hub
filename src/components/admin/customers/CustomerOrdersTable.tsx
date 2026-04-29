@@ -1,6 +1,6 @@
-import { AdminOrder } from '@/types/order';
-import { OrderStatusBadge } from '@/components/admin/OrderStatusBadge';
-import { EmptyState } from '@/components/ui/empty-state';
+import { AdminOrder } from "@/types/order";
+import { OrderStatusBadge } from "@/components/admin/OrderStatusBadge";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -8,14 +8,16 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { ShoppingCart } from 'lucide-react';
+} from "@/components/ui/table";
+import { ShoppingCart } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 
 interface CustomerOrdersTableProps {
   orders: AdminOrder[];
 }
 
 export function CustomerOrdersTable({ orders }: CustomerOrdersTableProps) {
+  const navigate = useNavigate();
   if (orders.length === 0) {
     return (
       <EmptyState
@@ -43,23 +45,24 @@ export function CustomerOrdersTable({ orders }: CustomerOrdersTableProps) {
           <TableRow
             key={order.id}
             className="cursor-pointer transition-colors hover:bg-muted/50"
+            onClick={() => navigate(`/orders/${order.id}`)}
           >
-            <TableCell className="font-medium">{order.id}</TableCell>
-            <TableCell>
-              {order.subtotal.toLocaleString('ar-SA')} ر.س
-            </TableCell>
-            <TableCell>
-              {order.shipping.toLocaleString('ar-SA')} ر.س
-            </TableCell>
-            <TableCell className="font-semibold">
-              {order.total.toLocaleString('ar-SA')} ر.س
-            </TableCell>
-            <TableCell>
-              <OrderStatusBadge status={order.status} />
-            </TableCell>
-            <TableCell className="text-muted-foreground">
-              {new Date(order.created_at).toLocaleDateString('ar-SA')}
-            </TableCell>
+              <TableCell className="font-medium">{order.id}</TableCell>
+              <TableCell>
+                {order.subtotal.toLocaleString("ar-SA")} ر.س
+              </TableCell>
+              <TableCell>
+                {order.shipping.toLocaleString("ar-SA")} ر.س
+              </TableCell>
+              <TableCell className="font-semibold">
+                {order.total.toLocaleString("ar-SA")} ر.س
+              </TableCell>
+              <TableCell>
+                <OrderStatusBadge status={order.status} />
+              </TableCell>
+              <TableCell className="text-muted-foreground">
+                {new Date(order.created_at).toLocaleDateString("ar-SA")}
+              </TableCell>
           </TableRow>
         ))}
       </TableBody>
