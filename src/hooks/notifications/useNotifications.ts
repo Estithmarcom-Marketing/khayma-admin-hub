@@ -7,6 +7,11 @@ import { getPusherClient } from "@/lib/pusher";
 const CHANNEL = "private-admins.notifications";
 const EVENT = "notification.created";
 
+interface ToastItem {
+  id: string;
+  notification: Notification;
+}
+
 export function useNotifications() {
   const { toast } = useToast();
 
@@ -17,10 +22,16 @@ export function useNotifications() {
   const [hasMore, setHasMore] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [error, setError] = useState<string | null>(null);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const isFetchedRef = useRef(false);
-  // Track all IDs we already have to prevent Pusher/REST duplicates
   const seenIds = useRef<Set<number | string>>(new Set());
+
+  // ─── Toast management ────────────────────────────────────────────────────
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
 
   // ─── Unread count (badge shown before dropdown is opened) ────────────────
 
@@ -45,7 +56,6 @@ export function useNotifications() {
     try {
       const data = await notificationService.getAll(1);
 
-      // Register all fetched IDs so Pusher won't re-add them
       data.notifications.forEach((n: Notification) =>
         seenIds.current.add(n.id),
       );
@@ -73,7 +83,6 @@ export function useNotifications() {
     try {
       const data = await notificationService.getAll(nextPage);
 
-      // Only append notifications we haven't seen yet
       const fresh = data.notifications.filter(
         (n: Notification) => !seenIds.current.has(n.id),
       );
@@ -139,16 +148,16 @@ export function useNotifications() {
     const channel = pusher.subscribe(CHANNEL);
 
     channel.bind(EVENT, (notification: Notification) => {
-      // Skip if REST already returned this notification
       if (seenIds.current.has(notification.id)) return;
 
       seenIds.current.add(notification.id);
-
-      // Prepend so it appears at the top of the list
       setNotifications((prev) => [notification, ...prev]);
-
-      // Real-time notifications always arrive unread
       setUnreadCount((prev) => prev + 1);
+
+      setToasts((prev) => [
+        ...prev,
+        { id: `${notification.id}-${Date.now()}`, notification },
+      ]);
     });
 
     return () => {
@@ -164,9 +173,11 @@ export function useNotifications() {
     isLoadingMore,
     hasMore,
     error,
+    toasts,
     fetchNotifications,
     loadMore,
     markAllAsRead,
     markAsRead,
+    dismissToast,
   };
 }
