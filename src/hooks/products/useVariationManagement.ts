@@ -1,19 +1,20 @@
-import { useState, useCallback } from 'react';
-import { ProductVariation, CreateProductVariationRequest } from '@/types/api';
-import { productService } from '@/services/productService';
-import { useToast } from '@/hooks/use-toast';
-import { VariationFormData } from '@/components/products/VariationFormFields';
+import { useState, useCallback } from "react";
+import { ProductVariation, CreateProductVariationRequest } from "@/types/api";
+import { productService } from "@/services/productService";
+import { useToast } from "@/hooks/use-toast";
+import { VariationFormData } from "@/components/products/VariationFormFields";
 
 export const initialVariationForm: VariationFormData = {
   color_id: null,
   size_id: null,
-  sku: '',
-  price: '',
-  stock_quantity: '',
+  sku: "",
+  price: "",
+  stock_quantity: "",
   is_active: true,
-  offer: '',
-  offer_started_date: '',
-  offer_expired_date: '',
+  tax: "",
+  offer: "",
+  offer_started_date: "",
+  offer_expired_date: "",
 };
 
 export function useVariationManagement(productId: number) {
@@ -29,8 +30,11 @@ export function useVariationManagement(productId: number) {
     variation: null,
   });
 
-  const [variationForm, setVariationForm] = useState<VariationFormData>(initialVariationForm);
-  const [variationErrors, setVariationErrors] = useState<Partial<Record<keyof VariationFormData, string>>>({});
+  const [variationForm, setVariationForm] =
+    useState<VariationFormData>(initialVariationForm);
+  const [variationErrors, setVariationErrors] = useState<
+    Partial<Record<keyof VariationFormData, string>>
+  >({});
 
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean;
@@ -48,39 +52,48 @@ export function useVariationManagement(productId: number) {
       setVariations(variationsArray);
       return variationsArray;
     } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في تحميل التنويعات';
+      const errorMessage =
+        err?.response?.data?.message || "فشل في تحميل التنويعات";
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
       return [];
     }
   }, [productId, toast]);
 
   // Open variation dialog
-  const handleOpenVariationDialog = useCallback((variation?: ProductVariation) => {
-    if (variation) {
-      const formData: VariationFormData = {
-        color_id: variation.color_id || variation.color?.id || null,
-        size_id: variation.size_id || variation.size?.id || null,
-        sku: variation.sku,
-        price: variation.price.toString(),
-        stock_quantity: variation.stock_quantity.toString(),
-        is_active: variation.is_active,
-        offer: variation.offer?.toString() || '',
-        offer_started_date: variation.offer_started_date ? variation.offer_started_date.split('T')[0] : '',
-        offer_expired_date: variation.offer_expired_date ? variation.offer_expired_date.split('T')[0] : '',
-      };
-      
-      setVariationForm(formData);
-      setVariationDialog({ open: true, variation });
-    } else {
-      setVariationForm(initialVariationForm);
-      setVariationDialog({ open: true, variation: null });
-    }
-    setVariationErrors({});
-  }, []);
+  const handleOpenVariationDialog = useCallback(
+    (variation?: ProductVariation) => {
+      if (variation) {
+        const formData: VariationFormData = {
+          color_id: variation.color_id || variation.color?.id || null,
+          size_id: variation.size_id || variation.size?.id || null,
+          sku: variation.sku,
+          price: variation.price.toString(),
+          stock_quantity: variation.stock_quantity.toString(),
+          is_active: variation.is_active,
+          tax: variation.tax ? variation.tax.toString() : "",
+          offer: variation.offer?.toString() || "",
+          offer_started_date: variation.offer_started_date
+            ? variation.offer_started_date.split("T")[0]
+            : "",
+          offer_expired_date: variation.offer_expired_date
+            ? variation.offer_expired_date.split("T")[0]
+            : "",
+        };
+
+        setVariationForm(formData);
+        setVariationDialog({ open: true, variation });
+      } else {
+        setVariationForm(initialVariationForm);
+        setVariationDialog({ open: true, variation: null });
+      }
+      setVariationErrors({});
+    },
+    [],
+  );
 
   // Close variation dialog
   const handleCloseVariationDialog = useCallback(() => {
@@ -94,19 +107,22 @@ export function useVariationManagement(productId: number) {
     const errors: Partial<Record<keyof VariationFormData, string>> = {};
 
     if (!variationForm.color_id) {
-      errors.color_id = 'اللون مطلوب';
+      errors.color_id = "اللون مطلوب";
     }
     if (!variationForm.size_id) {
-      errors.size_id = 'المقاس مطلوب';
+      errors.size_id = "المقاس مطلوب";
     }
     if (!variationForm.sku.trim()) {
-      errors.sku = 'رمز المنتج مطلوب';
+      errors.sku = "رمز المنتج مطلوب";
     }
     if (!variationForm.price || parseFloat(variationForm.price) < 0) {
-      errors.price = 'السعر مطلوب ويجب أن يكون رقم صحيح';
+      errors.price = "السعر مطلوب ويجب أن يكون رقم صحيح";
     }
-    if (!variationForm.stock_quantity || parseInt(variationForm.stock_quantity) < 0) {
-      errors.stock_quantity = 'الكمية مطلوبة ويجب أن تكون رقم صحيح';
+    if (
+      !variationForm.stock_quantity ||
+      parseInt(variationForm.stock_quantity) < 0
+    ) {
+      errors.stock_quantity = "الكمية مطلوبة ويجب أن تكون رقم صحيح";
     }
 
     setVariationErrors(errors);
@@ -127,6 +143,7 @@ export function useVariationManagement(productId: number) {
         price: parseFloat(variationForm.price),
         stock_quantity: parseInt(variationForm.stock_quantity),
         is_active: variationForm.is_active,
+        tax: variationForm.tax ? parseFloat(variationForm.tax) : 0,
       };
 
       if (variationForm.offer) {
@@ -140,27 +157,31 @@ export function useVariationManagement(productId: number) {
       }
 
       if (variationDialog.variation) {
-        await productService.updateVariation(productId, variationDialog.variation.id, data);
+        await productService.updateVariation(
+          productId,
+          variationDialog.variation.id,
+          data,
+        );
         toast({
-          title: 'نجح',
-          description: 'تم تحديث التنويع بنجاح',
+          title: "نجح",
+          description: "تم تحديث التنويع بنجاح",
         });
       } else {
         await productService.createVariation(productId, data);
         toast({
-          title: 'نجح',
-          description: 'تم إضافة التنويع بنجاح',
+          title: "نجح",
+          description: "تم إضافة التنويع بنجاح",
         });
       }
 
       handleCloseVariationDialog();
       await fetchVariations();
     } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في حفظ التنويع';
+      const errorMessage = err?.response?.data?.message || "فشل في حفظ التنويع";
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -176,12 +197,18 @@ export function useVariationManagement(productId: number) {
   ]);
 
   // Handle input change
-  const handleVariationInputChange = useCallback((field: keyof VariationFormData, value: string | number | boolean | null) => {
-    setVariationForm((prev) => ({ ...prev, [field]: value }));
-    if (variationErrors[field]) {
-      setVariationErrors((prev) => ({ ...prev, [field]: undefined }));
-    }
-  }, [variationErrors]);
+  const handleVariationInputChange = useCallback(
+    (
+      field: keyof VariationFormData,
+      value: string | number | boolean | null,
+    ) => {
+      setVariationForm((prev) => ({ ...prev, [field]: value }));
+      if (variationErrors[field]) {
+        setVariationErrors((prev) => ({ ...prev, [field]: undefined }));
+      }
+    },
+    [variationErrors],
+  );
 
   // Open delete dialog
   const handleOpenDeleteDialog = useCallback((variation: ProductVariation) => {
@@ -200,25 +227,34 @@ export function useVariationManagement(productId: number) {
     setIsSubmitting(true);
 
     try {
-      await productService.deleteVariation(productId, deleteDialog.variation.id);
+      await productService.deleteVariation(
+        productId,
+        deleteDialog.variation.id,
+      );
       toast({
-        title: 'نجح',
-        description: 'تم حذف التنويع بنجاح',
+        title: "نجح",
+        description: "تم حذف التنويع بنجاح",
       });
 
       handleCloseDeleteDialog();
       await fetchVariations();
     } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || 'فشل في حذف التنويع';
+      const errorMessage = err?.response?.data?.message || "فشل في حذف التنويع";
       toast({
-        title: 'خطأ',
+        title: "خطأ",
         description: errorMessage,
-        variant: 'destructive',
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
     }
-  }, [deleteDialog.variation, productId, toast, handleCloseDeleteDialog, fetchVariations]);
+  }, [
+    deleteDialog.variation,
+    productId,
+    toast,
+    handleCloseDeleteDialog,
+    fetchVariations,
+  ]);
 
   return {
     variations,

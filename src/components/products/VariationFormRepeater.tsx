@@ -29,6 +29,7 @@ interface VariationRow {
   price: number;
   stock_quantity: number;
   is_active: boolean;
+  tax?: number | null;
   offer?: number | null;
   offer_started_date?: string | null;
   offer_expired_date?: string | null;
@@ -54,6 +55,7 @@ const INITIAL_FORM_STATE: VariationFormData = {
   price: "",
   stock_quantity: "",
   is_active: true,
+  tax: "",
   offer: "",
   offer_started_date: "",
   offer_expired_date: "",
@@ -69,6 +71,7 @@ function rowToFormData(row: VariationRow): VariationFormData {
     price: row.price.toString(),
     stock_quantity: row.stock_quantity.toString(),
     is_active: row.is_active,
+    tax: row.tax ? row.tax.toString() : "",
     offer: row.offer ? row.offer.toString() : "",
     offer_started_date: row.offer_started_date
       ? row.offer_started_date.split("T")[0]
@@ -408,6 +411,7 @@ function AddModeRepeater({
         price: Number(formData.price),
         stock_quantity: Number(formData.stock_quantity),
         is_active: formData.is_active,
+        tax: formData.tax ? Number(formData.tax) : 0,
         offer: formData.offer ? Number(formData.offer) : null,
         offer_started_date: formData.offer_started_date || null,
         offer_expired_date: formData.offer_expired_date || null,

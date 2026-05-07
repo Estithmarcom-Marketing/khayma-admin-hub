@@ -295,6 +295,7 @@ export interface ProductVariation {
   price: number;
   sku: string;
   is_active: boolean;
+  tax?: number | null;
   offer?: number | null;
   offer_started_date?: string | null;
   offer_expired_date?: string | null;
@@ -321,6 +322,7 @@ export interface CreateProductVariationPayload {
   price: number;
   stock_quantity: number;
   is_active: boolean;
+  tax?: number | null;
   offer?: number | null;
   offer_started_date?: string | null;
   offer_expired_date?: string | null;
@@ -355,6 +357,7 @@ export interface CreateProductVariationRequest {
   price: number;
   sku: string;
   is_active: boolean;
+  tax?: number | null;
 }
 
 export interface UpdateProductVariationRequest extends Partial<CreateProductVariationRequest> {

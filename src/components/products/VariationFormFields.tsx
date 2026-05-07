@@ -1,15 +1,15 @@
-import { Color } from '@/types/api';
-import { Size } from '@/types/size';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
+import { Color } from "@/types/api";
+import { Size } from "@/types/size";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from "@/components/ui/select";
 
 export interface VariationFormData {
   color_id: number | null;
@@ -18,6 +18,7 @@ export interface VariationFormData {
   price: string;
   stock_quantity: string;
   is_active: boolean;
+  tax: string;
   offer: string;
   offer_started_date: string;
   offer_expired_date: string;
@@ -29,7 +30,10 @@ interface VariationFormFieldsProps {
   sizes: Size[];
   errors: Partial<Record<keyof VariationFormData, string>>;
   isSubmitting: boolean;
-  onChange: (field: keyof VariationFormData, value: string | number | boolean | null) => void;
+  onChange: (
+    field: keyof VariationFormData,
+    value: string | number | boolean | null,
+  ) => void;
 }
 
 export function VariationFormFields({
@@ -49,13 +53,15 @@ export function VariationFormFields({
             اللون <span className="text-destructive">*</span>
           </Label>
           <Select
-            key={`color-${formData.color_id || 'none'}`}
-            value={formData.color_id?.toString() || ''}
+            key={`color-${formData.color_id || "none"}`}
+            value={formData.color_id?.toString() || ""}
             defaultValue={formData.color_id?.toString()}
-            onValueChange={(value) => onChange('color_id', Number(value))}
+            onValueChange={(value) => onChange("color_id", Number(value))}
             disabled={isSubmitting}
           >
-            <SelectTrigger className={errors.color_id ? 'border-destructive' : ''}>
+            <SelectTrigger
+              className={errors.color_id ? "border-destructive" : ""}
+            >
               <SelectValue placeholder="اختر اللون" />
             </SelectTrigger>
             <SelectContent>
@@ -82,13 +88,15 @@ export function VariationFormFields({
             المقاس <span className="text-destructive">*</span>
           </Label>
           <Select
-            key={`size-${formData.size_id || 'none'}`}
-            value={formData.size_id?.toString() || ''}
+            key={`size-${formData.size_id || "none"}`}
+            value={formData.size_id?.toString() || ""}
             defaultValue={formData.size_id?.toString()}
-            onValueChange={(value) => onChange('size_id', Number(value))}
+            onValueChange={(value) => onChange("size_id", Number(value))}
             disabled={isSubmitting}
           >
-            <SelectTrigger className={errors.size_id ? 'border-destructive' : ''}>
+            <SelectTrigger
+              className={errors.size_id ? "border-destructive" : ""}
+            >
               <SelectValue placeholder="اختر المقاس" />
             </SelectTrigger>
             <SelectContent>
@@ -113,18 +121,16 @@ export function VariationFormFields({
         <Input
           id="sku"
           value={formData.sku}
-          onChange={(e) => onChange('sku', e.target.value)}
+          onChange={(e) => onChange("sku", e.target.value)}
           placeholder="مثال: PROD-001-BLK-M"
           disabled={isSubmitting}
-          className={errors.sku ? 'border-destructive' : ''}
+          className={errors.sku ? "border-destructive" : ""}
         />
-        {errors.sku && (
-          <p className="text-sm text-destructive">{errors.sku}</p>
-        )}
+        {errors.sku && <p className="text-sm text-destructive">{errors.sku}</p>}
       </div>
 
-      {/* Price and Stock */}
-      <div className="grid gap-4 sm:grid-cols-2">
+      {/* Price, Stock, and Tax */}
+      <div className="grid gap-4 sm:grid-cols-3">
         <div className="space-y-2">
           <Label htmlFor="price">
             السعر (ر.س) <span className="text-destructive">*</span>
@@ -135,10 +141,10 @@ export function VariationFormFields({
             min="0"
             step="0.01"
             value={formData.price}
-            onChange={(e) => onChange('price', e.target.value)}
+            onChange={(e) => onChange("price", e.target.value)}
             placeholder="0.00"
             disabled={isSubmitting}
-            className={errors.price ? 'border-destructive' : ''}
+            className={errors.price ? "border-destructive" : ""}
           />
           {errors.price && (
             <p className="text-sm text-destructive">{errors.price}</p>
@@ -154,14 +160,28 @@ export function VariationFormFields({
             type="number"
             min="0"
             value={formData.stock_quantity}
-            onChange={(e) => onChange('stock_quantity', e.target.value)}
+            onChange={(e) => onChange("stock_quantity", e.target.value)}
             placeholder="0"
             disabled={isSubmitting}
-            className={errors.stock_quantity ? 'border-destructive' : ''}
+            className={errors.stock_quantity ? "border-destructive" : ""}
           />
           {errors.stock_quantity && (
             <p className="text-sm text-destructive">{errors.stock_quantity}</p>
           )}
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="tax">الضريبة (ر.س)</Label>
+          <Input
+            id="tax"
+            type="number"
+            min="0"
+            step="0.01"
+            value={formData.tax}
+            onChange={(e) => onChange("tax", e.target.value)}
+            placeholder="0.00"
+            disabled={isSubmitting}
+          />
         </div>
       </div>
 
@@ -175,7 +195,7 @@ export function VariationFormFields({
             min="0"
             step="0.01"
             value={formData.offer}
-            onChange={(e) => onChange('offer', e.target.value)}
+            onChange={(e) => onChange("offer", e.target.value)}
             placeholder="0.00"
             disabled={isSubmitting}
           />
@@ -187,7 +207,7 @@ export function VariationFormFields({
             id="offer_started_date"
             type="date"
             value={formData.offer_started_date}
-            onChange={(e) => onChange('offer_started_date', e.target.value)}
+            onChange={(e) => onChange("offer_started_date", e.target.value)}
             disabled={isSubmitting}
           />
         </div>
@@ -198,7 +218,7 @@ export function VariationFormFields({
             id="offer_expired_date"
             type="date"
             value={formData.offer_expired_date}
-            onChange={(e) => onChange('offer_expired_date', e.target.value)}
+            onChange={(e) => onChange("offer_expired_date", e.target.value)}
             disabled={isSubmitting}
           />
         </div>
@@ -209,7 +229,7 @@ export function VariationFormFields({
         <Switch
           id="is_active"
           checked={formData.is_active}
-          onCheckedChange={(checked) => onChange('is_active', checked)}
+          onCheckedChange={(checked) => onChange("is_active", checked)}
           disabled={isSubmitting}
         />
         <Label htmlFor="is_active" className="cursor-pointer">

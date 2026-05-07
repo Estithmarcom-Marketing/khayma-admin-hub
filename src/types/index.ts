@@ -1,5 +1,5 @@
-import type { Size } from './size';
-import type { Color } from './api';
+import type { Size } from "./size";
+import type { Color } from "./api";
 
 export type {
   Notification,
@@ -7,7 +7,7 @@ export type {
   NotificationLinks,
   NotificationPaginatedResponse,
   UnreadNotificationsResponse,
-} from './notification';
+} from "./notification";
 
 export type { Size, Color };
 
@@ -42,6 +42,7 @@ export interface ProductVariation {
   price: number;
   sku: string;
   is_active: boolean;
+  tax?: number | null;
   color?: Color;
   size?: Size;
 }
@@ -105,7 +106,12 @@ export interface Order {
   items?: OrderProduct[];
 }
 
-export type OrderStatus = 'pending' | 'processing' | 'shipped' | 'delivered' | 'canceled';
+export type OrderStatus =
+  | "pending"
+  | "processing"
+  | "shipped"
+  | "delivered"
+  | "canceled";
 
 export interface OrderProduct {
   id: number;
@@ -124,7 +130,7 @@ export interface User {
   created_at: string;
 }
 
-export type AppRole = 'admin' | 'moderator' | 'editor' | 'viewer';
+export type AppRole = "admin" | "moderator" | "editor" | "viewer";
 
 export interface AdminRole {
   id: number;
