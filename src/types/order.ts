@@ -89,6 +89,7 @@ export interface AdminOrder {
   created_at: string;
   delivered_at: string | null;
   dated_at: string;
+  total_discount: number
 }
 
 export interface OrderInvoice {
