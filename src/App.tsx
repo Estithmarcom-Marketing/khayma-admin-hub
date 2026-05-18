@@ -76,7 +76,7 @@ const AppRoutes = () => (
               <Route path="/categories/:id/edit" element={<CategoryForm />} />
               <Route path="/categories/:id" element={<CategoryView />} />
               <Route path="/brands" element={<Brands />} />
-              <Route path="/properties" element={<Properties />} />
+              {/* <Route path="/properties" element={<Properties />} /> */}
               <Route path="/customers" element={<Customers />} />
               <Route path="/customers/:id" element={<CustomerView />} />
               <Route path="/contact-us" element={<ContactUs />} />

@@ -65,7 +65,7 @@ const menuGroups: MenuGroup[] = [
       { icon: Package, label: "المنتجات", path: "/products" },
       { icon: FolderTree, label: "التصنيفات", path: "/categories" },
       { icon: Tag, label: "العلامات التجارية", path: "/brands" },
-      { icon: Sliders, label: "الخصائص", path: "/properties" },
+      // { icon: Sliders, label: "الخصائص", path: "/properties" },
       { icon: Palette, label: "الألوان", path: "/colors" },
       { icon: Ruler, label: "المقاسات", path: "/sizes" },
     ],
