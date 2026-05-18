@@ -19,6 +19,7 @@ import CategoryForm from "./pages/CategoryForm";
 import CategoryView from "./pages/CategoryView";
 import SubcategoryForm from "./pages/SubcategoryForm";
 import Brands from "./pages/Brands";
+import Properties from "./pages/Properties";
 import Customers from "./pages/Customers";
 import CustomerView from "./pages/CustomerView";
 import Settings from "./pages/Settings";
@@ -75,6 +76,7 @@ const AppRoutes = () => (
               <Route path="/categories/:id/edit" element={<CategoryForm />} />
               <Route path="/categories/:id" element={<CategoryView />} />
               <Route path="/brands" element={<Brands />} />
+              <Route path="/properties" element={<Properties />} />
               <Route path="/customers" element={<Customers />} />
               <Route path="/customers/:id" element={<CustomerView />} />
               <Route path="/contact-us" element={<ContactUs />} />

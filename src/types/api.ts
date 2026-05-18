@@ -118,6 +118,24 @@ export interface UpdateBrandRequest extends Partial<CreateBrandRequest> {
   _method?: "patch";
 }
 
+// ================== Property Types ==================
+export interface Property {
+  id: number;
+  name_ar: string;
+  name_en: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface CreatePropertyRequest {
+  name_ar: string;
+  name_en: string;
+}
+
+export interface UpdatePropertyRequest extends Partial<CreatePropertyRequest> {
+  _method?: "patch";
+}
+
 // ================== Category Types ==================
 export interface Category {
   id: number;
