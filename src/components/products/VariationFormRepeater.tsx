@@ -280,7 +280,7 @@ function VariationTable({
                       <Button
                         size="sm"
                         type="button"
-                        className="h-8 gap-1 bg-amber-600 hover:bg-amber-700 text-white"
+                        className="h-8 gap-1 bg-primary hover:bg-primary/95 text-white"
                         onClick={() => onEdit(index)}
                         title="تعديل"
                       >
