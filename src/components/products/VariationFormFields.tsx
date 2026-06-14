@@ -34,6 +34,8 @@ interface VariationFormFieldsProps {
     field: keyof VariationFormData,
     value: string | number | boolean | null,
   ) => void;
+  offerType: "value" | "percentage";
+  onOfferTypeChange: (type: "value" | "percentage") => void;
 }
 
 export function VariationFormFields({
@@ -43,6 +45,8 @@ export function VariationFormFields({
   errors,
   isSubmitting,
   onChange,
+  offerType,
+  onOfferTypeChange,
 }: VariationFormFieldsProps) {
   return (
     <div className="space-y-4 py-4">
@@ -185,20 +189,68 @@ export function VariationFormFields({
         </div>
       </div>
 
-      {/* Offer Details */}
+      {/* Discount / Offer */}
+      <div className="space-y-2">
+        <Label>نوع الخصم</Label>
+        <Select
+          value={offerType}
+          onValueChange={(value) => {
+            const newType = value as "value" | "percentage";
+            const price = Number(formData.price);
+            const currentOffer = formData.offer;
+            if (currentOffer && price > 0) {
+              if (offerType === "value" && newType === "percentage") {
+                const pct = (Number(currentOffer) / price) * 100;
+                onChange("offer", pct.toFixed(2));
+              } else if (offerType === "percentage" && newType === "value") {
+                const val = price * (Number(currentOffer) / 100);
+                onChange("offer", val.toFixed(2));
+              }
+            }
+            onOfferTypeChange(newType);
+          }}
+          disabled={isSubmitting}
+        >
+          <SelectTrigger>
+            <SelectValue placeholder="اختر نوع الخصم" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="value">قيمة (ر.س)</SelectItem>
+            <SelectItem value="percentage">نسبة مئوية (%)</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="space-y-2">
-          <Label htmlFor="offer">سعر العرض (ر.س)</Label>
+          <Label htmlFor="offer">
+            {offerType === "percentage"
+              ? "نسبة الخصم (%)"
+              : "قيمة الخصم (ر.س)"}
+          </Label>
           <Input
             id="offer"
             type="number"
             min="0"
-            step="0.01"
+            step={offerType === "percentage" ? "1" : "0.01"}
             value={formData.offer}
             onChange={(e) => onChange("offer", e.target.value)}
-            placeholder="0.00"
+            placeholder={offerType === "percentage" ? "0" : "0.00"}
             disabled={isSubmitting}
           />
+          {offerType === "percentage" && formData.price && formData.offer && (
+            <p className="text-xs text-muted-foreground">
+              السعر النهائي:{" "}
+              {(
+                Number(formData.price) -
+                (Number(formData.price) * Number(formData.offer)) / 100
+              ).toLocaleString("ar-SA", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}{" "}
+              ر.س
+            </p>
+          )}
         </div>
 
         <div className="space-y-2">

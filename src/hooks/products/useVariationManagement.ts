@@ -35,6 +35,7 @@ export function useVariationManagement(productId: number) {
   const [variationErrors, setVariationErrors] = useState<
     Partial<Record<keyof VariationFormData, string>>
   >({});
+  const [offerType, setOfferType] = useState<"value" | "percentage">("value");
 
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean;
@@ -90,6 +91,7 @@ export function useVariationManagement(productId: number) {
         setVariationForm(initialVariationForm);
         setVariationDialog({ open: true, variation: null });
       }
+      setOfferType("value");
       setVariationErrors({});
     },
     [],
@@ -147,7 +149,11 @@ export function useVariationManagement(productId: number) {
       };
 
       if (variationForm.offer) {
-        (data as any).offer = parseFloat(variationForm.offer);
+        (data as any).offer =
+          offerType === "percentage"
+            ? parseFloat(variationForm.price) *
+              (parseFloat(variationForm.offer) / 100)
+            : parseFloat(variationForm.offer);
       }
       if (variationForm.offer_started_date) {
         (data as any).offer_started_date = variationForm.offer_started_date;
@@ -192,9 +198,18 @@ export function useVariationManagement(productId: number) {
     variationDialog.variation,
     productId,
     toast,
+    offerType,
     handleCloseVariationDialog,
     fetchVariations,
   ]);
+
+  // Handle offer type change
+  const handleOfferTypeChange = useCallback(
+    (type: "value" | "percentage") => {
+      setOfferType(type);
+    },
+    [],
+  );
 
   // Handle input change
   const handleVariationInputChange = useCallback(
@@ -264,11 +279,13 @@ export function useVariationManagement(productId: number) {
     variationErrors,
     deleteDialog,
     isSubmitting,
+    offerType,
     fetchVariations,
     handleOpenVariationDialog,
     handleCloseVariationDialog,
     handleSubmitVariation,
     handleVariationInputChange,
+    handleOfferTypeChange,
     handleOpenDeleteDialog,
     handleCloseDeleteDialog,
     handleConfirmDelete,

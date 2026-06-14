@@ -151,6 +151,8 @@ interface VariationTableProps {
     field: keyof VariationFormData,
     value: string | number | boolean | null,
   ) => void;
+  offerType: "value" | "percentage";
+  onOfferTypeChange: (type: "value" | "percentage") => void;
   // optional delete-confirm overlay (edit mode only)
   deleteConfirmNode?: React.ReactNode;
 }
@@ -175,6 +177,8 @@ function VariationTable({
   onDialogClose,
   onDialogSubmit,
   onDialogChange,
+  offerType,
+  onOfferTypeChange,
   deleteConfirmNode,
 }: VariationTableProps) {
   return (
@@ -328,6 +332,8 @@ function VariationTable({
         onClose={onDialogClose}
         onSubmit={onDialogSubmit}
         onChange={onDialogChange}
+        offerType={offerType}
+        onOfferTypeChange={onOfferTypeChange}
       />
 
       {deleteConfirmNode}
@@ -364,6 +370,7 @@ function AddModeRepeater({
     Partial<Record<keyof VariationFormData, string>>
   >({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [offerType, setOfferType] = useState<"value" | "percentage">("value");
 
   const validate = (): boolean => {
     const e: Partial<Record<keyof VariationFormData, string>> = {};
@@ -404,6 +411,12 @@ function AddModeRepeater({
     if (!validate()) return;
     setIsSubmitting(true);
     try {
+      const computedOffer = formData.offer
+        ? offerType === "percentage"
+          ? Number(formData.price) * (Number(formData.offer) / 100)
+          : Number(formData.offer)
+        : null;
+
       const v: CreateProductVariationPayload = {
         color_id: formData.color_id!,
         size_id: formData.size_id!,
@@ -412,7 +425,7 @@ function AddModeRepeater({
         stock_quantity: Number(formData.stock_quantity),
         is_active: formData.is_active,
         tax: formData.tax ? Number(formData.tax) : 0,
-        offer: formData.offer ? Number(formData.offer) : null,
+        offer: computedOffer,
         offer_started_date: formData.offer_started_date || null,
         offer_expired_date: formData.offer_expired_date || null,
       };
@@ -467,6 +480,8 @@ function AddModeRepeater({
       onDialogClose={closeDialog}
       onDialogSubmit={handleSubmit}
       onDialogChange={handleChange}
+      offerType={offerType}
+      onOfferTypeChange={setOfferType}
     />
   );
 }
@@ -579,6 +594,8 @@ function EditModeRepeater({
       onDialogClose={mgmt.handleCloseVariationDialog}
       onDialogSubmit={mgmt.handleSubmitVariation}
       onDialogChange={mgmt.handleVariationInputChange}
+      offerType={mgmt.offerType}
+      onOfferTypeChange={mgmt.handleOfferTypeChange}
       deleteConfirmNode={deleteConfirm}
     />
   );
