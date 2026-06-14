@@ -32,8 +32,6 @@ export function CategoryFormDialog({
   const [formData, setFormData] = useState<CreateCategoryRequest>({
     name_ar: '',
     name_en: '',
-    slug_ar: '',
-    slug_en: '',
     description_ar: '',
     description_en: '',
     image: null,
@@ -47,8 +45,6 @@ export function CategoryFormDialog({
       setFormData({
         name_ar: category.name_ar,
         name_en: category.name_en,
-        slug_ar: category.slug_ar,
-        slug_en: category.slug_en,
         description_ar: category.description_ar || '',
         description_en: category.description_en || '',
         image: null,
@@ -58,8 +54,6 @@ export function CategoryFormDialog({
       setFormData({
         name_ar: '',
         name_en: '',
-        slug_ar: '',
-        slug_en: '',
         description_ar: '',
         description_en: '',
         image: null,
@@ -78,14 +72,6 @@ export function CategoryFormDialog({
 
     if (!formData.name_en.trim()) {
       newErrors.name_en = 'الاسم بالإنجليزية مطلوب';
-    }
-
-    if (!formData.slug_ar.trim()) {
-      newErrors.slug_ar = 'الرابط بالعربية مطلوب';
-    }
-
-    if (!formData.slug_en.trim()) {
-      newErrors.slug_en = 'الرابط بالإنجليزية مطلوب';
     }
 
     setErrors(newErrors);
@@ -137,16 +123,10 @@ export function CategoryFormDialog({
 
   const handleNameArChange = (value: string) => {
     handleInputChange('name_ar', value);
-    if (!category && !formData.slug_ar) {
-      handleInputChange('slug_ar', generateSlug(value));
-    }
   };
 
   const handleNameEnChange = (value: string) => {
     handleInputChange('name_en', value);
-    if (!category && !formData.slug_en) {
-      handleInputChange('slug_en', generateSlug(value));
-    }
   };
 
   return (
@@ -190,38 +170,6 @@ export function CategoryFormDialog({
               />
               {errors.name_en && (
                 <p className="text-sm text-destructive">{errors.name_en}</p>
-              )}
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="slug_ar">الرابط بالعربية *</Label>
-              <Input
-                id="slug_ar"
-                value={formData.slug_ar}
-                onChange={(e) => handleInputChange('slug_ar', e.target.value)}
-                placeholder="مثال: electronics-ar"
-                disabled={isLoading}
-                className={errors.slug_ar ? 'border-destructive' : ''}
-              />
-              {errors.slug_ar && (
-                <p className="text-sm text-destructive">{errors.slug_ar}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="slug_en">الرابط بالإنجليزية *</Label>
-              <Input
-                id="slug_en"
-                value={formData.slug_en}
-                onChange={(e) => handleInputChange('slug_en', e.target.value)}
-                placeholder="Example: electronics"
-                disabled={isLoading}
-                className={errors.slug_en ? 'border-destructive' : ''}
-              />
-              {errors.slug_en && (
-                <p className="text-sm text-destructive">{errors.slug_en}</p>
               )}
             </div>
           </div>

@@ -4,8 +4,6 @@ export interface Category {
   id: number;
   name_ar: string;
   name_en: string;
-  slug_ar: string;
-  slug_en: string;
   description_ar?: string;
   description_en?: string;
   image?: string;
@@ -28,8 +26,6 @@ export interface Category {
 export interface CreateCategoryRequest {
   name_ar: string;
   name_en: string;
-  slug_ar: string;
-  slug_en: string;
   description_ar?: string;
   description_en?: string;
   image?: File | null;

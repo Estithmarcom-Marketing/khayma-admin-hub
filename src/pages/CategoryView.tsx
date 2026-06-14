@@ -168,22 +168,6 @@ export default function CategoryView() {
                 </h3>
                 <p className="text-lg">{category.name_en}</p>
               </div>
-              <div>
-                <h3 className="text-sm font-medium text-muted-foreground mb-1">
-                  الرابط بالعربية
-                </h3>
-                <p className="text-sm font-mono text-muted-foreground">
-                  {category.slug_ar}
-                </p>
-              </div>
-              <div>
-                <h3 className="text-sm font-medium text-muted-foreground mb-1">
-                  الرابط بالإنجليزية
-                </h3>
-                <p className="text-sm font-mono text-muted-foreground">
-                  {category.slug_en}
-                </p>
-              </div>
             </div>
 
             <div className="space-y-4">
@@ -298,12 +282,6 @@ export default function CategoryView() {
                               {subCategory.description_en}
                             </p>
                           )}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        <div className="flex flex-col gap-1">
-                          <span className="text-xs">{subCategory.slug_ar}</span>
-                          <span className="text-xs">{subCategory.slug_en}</span>
                         </div>
                       </TableCell>
                       <TableCell>
