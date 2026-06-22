@@ -35,7 +35,6 @@ export function useVariationManagement(productId: number) {
   const [variationErrors, setVariationErrors] = useState<
     Partial<Record<keyof VariationFormData, string>>
   >({});
-  const [offerType, setOfferType] = useState<"value" | "percentage">("value");
 
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean;
@@ -76,7 +75,7 @@ export function useVariationManagement(productId: number) {
           stock_quantity: variation.stock_quantity.toString(),
           is_active: variation.is_active,
           tax: variation.tax ? variation.tax.toString() : "",
-          offer: variation.offer?.toString() || "",
+          offer: variation.offer ? (variation.price - variation.offer).toString() : "",
           offer_started_date: variation.offer_started_date
             ? variation.offer_started_date.split("T")[0]
             : "",
@@ -91,7 +90,6 @@ export function useVariationManagement(productId: number) {
         setVariationForm(initialVariationForm);
         setVariationDialog({ open: true, variation: null });
       }
-      setOfferType("value");
       setVariationErrors({});
     },
     [],
@@ -126,6 +124,13 @@ export function useVariationManagement(productId: number) {
     ) {
       errors.stock_quantity = "الكمية مطلوبة ويجب أن تكون رقم صحيح";
     }
+    if (
+      variationForm.offer &&
+      variationForm.price &&
+      parseFloat(variationForm.offer) > parseFloat(variationForm.price)
+    ) {
+      errors.offer = "السعر بعد الخصم يجب أن يكون أقل من أو يساوي السعر الأصلي";
+    }
 
     setVariationErrors(errors);
     return Object.keys(errors).length === 0;
@@ -150,10 +155,7 @@ export function useVariationManagement(productId: number) {
 
       if (variationForm.offer) {
         (data as any).offer =
-          offerType === "percentage"
-            ? parseFloat(variationForm.price) *
-              (parseFloat(variationForm.offer) / 100)
-            : parseFloat(variationForm.offer);
+          parseFloat(variationForm.price) - parseFloat(variationForm.offer);
       }
       if (variationForm.offer_started_date) {
         (data as any).offer_started_date = variationForm.offer_started_date;
@@ -198,18 +200,9 @@ export function useVariationManagement(productId: number) {
     variationDialog.variation,
     productId,
     toast,
-    offerType,
     handleCloseVariationDialog,
     fetchVariations,
   ]);
-
-  // Handle offer type change
-  const handleOfferTypeChange = useCallback(
-    (type: "value" | "percentage") => {
-      setOfferType(type);
-    },
-    [],
-  );
 
   // Handle input change
   const handleVariationInputChange = useCallback(
@@ -279,13 +272,11 @@ export function useVariationManagement(productId: number) {
     variationErrors,
     deleteDialog,
     isSubmitting,
-    offerType,
     fetchVariations,
     handleOpenVariationDialog,
     handleCloseVariationDialog,
     handleSubmitVariation,
     handleVariationInputChange,
-    handleOfferTypeChange,
     handleOpenDeleteDialog,
     handleCloseDeleteDialog,
     handleConfirmDelete,

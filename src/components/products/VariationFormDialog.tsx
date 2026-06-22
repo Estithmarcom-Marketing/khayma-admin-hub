@@ -22,8 +22,6 @@ interface VariationFormDialogProps {
   onClose: () => void;
   onSubmit: () => void;
   onChange: (field: keyof VariationFormData, value: string | number | boolean | null) => void;
-  offerType: "value" | "percentage";
-  onOfferTypeChange: (type: "value" | "percentage") => void;
 }
 
 export function VariationFormDialog({
@@ -37,8 +35,6 @@ export function VariationFormDialog({
   onClose,
   onSubmit,
   onChange,
-  offerType,
-  onOfferTypeChange,
 }: VariationFormDialogProps) {
   return (
     <Dialog 
@@ -60,8 +56,6 @@ export function VariationFormDialog({
           errors={errors}
           isSubmitting={isSubmitting}
           onChange={onChange}
-          offerType={offerType}
-          onOfferTypeChange={onOfferTypeChange}
         />
 
         <DialogFooter>
