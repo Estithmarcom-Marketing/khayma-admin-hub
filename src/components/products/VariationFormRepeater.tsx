@@ -94,10 +94,10 @@ function useColorsAndSizes() {
       setIsLoadingData(true);
       try {
         const [colorsData, sizesData] = await Promise.all([
-          colorService.getAll(1),
+          colorService.getColorsUnpaginated(),
           sizeService.getAll(1),
         ]);
-        setColors(Array.isArray(colorsData?.colors) ? colorsData.colors : []);
+        setColors(Array.isArray(colorsData) ? colorsData : []);
         setSizes(Array.isArray(sizesData?.sizes) ? sizesData.sizes : []);
       } catch (err) {
         console.error("Failed to fetch colors/sizes:", err);

@@ -53,4 +53,10 @@ export const colorService = {
     const response = await api.delete(`${BASE_PATH}/${id}`);
     return response.data?.data || response.data;
   },
+
+  getColorsUnpaginated: async (): Promise<Color[]> => {
+    const response = await api.get(`${BASE_PATH}/unpaginated`);
+    const data = response.data?.data || response.data;
+    return data.colors || data || [];
+  },
 };
