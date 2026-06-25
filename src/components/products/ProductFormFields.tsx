@@ -139,7 +139,7 @@ export function ProductFormFields({
             key={`subcategory-${selectedParentCategory}-${subCategories.length}`}
             id="category_id"
             label="التصنيف الفرعي"
-            required={!isEdit}
+            required={false}
             value={formData.category_id?.toString() || ""}
             placeholder={
               selectedParentCategory

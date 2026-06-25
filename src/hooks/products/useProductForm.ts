@@ -112,7 +112,7 @@ export function useProductForm() {
           name_en: product.name_en || "",
           description_ar: product.description_ar || "",
           description_en: product.description_en || "",
-          category_id: product.category_id || product.category?.id || null,
+          category_id: product.category?.parent_id ? product.category.id : null,
           brand_id: product.brand_id || product.brand?.id || null,
           is_published: product.is_published ?? true,
           meta_title_ar: product.meta_title_ar || "",
@@ -124,8 +124,8 @@ export function useProductForm() {
           variations: [],
         });
 
-        if (product.category?.parent_id) {
-          setSelectedParentCategory(product.category.parent_id);
+        if (product.category) {
+          setSelectedParentCategory(product.category.parent_id || product.category.id);
         }
         const brandId = product.brand_id || product.brand?.id;
         if (brandId) {
@@ -272,8 +272,7 @@ export function useProductForm() {
     if (!formData.name_en.trim()) newErrors.name_en = "الاسم بالإنجليزية مطلوب";
     if (!isEdit && !selectedParentCategory)
       newErrors.parent_category_id = "التصنيف الرئيسي مطلوب";
-    if (!isEdit && !formData.category_id)
-      newErrors.category_id = "التصنيف الفرعي مطلوب";
+
     if (!formData.brand_id) newErrors.brand_id = "العلامة التجارية مطلوبة";
 
     setErrors(newErrors);
@@ -294,7 +293,7 @@ export function useProductForm() {
           name_en: formData.name_en,
           description_ar: formData.description_ar,
           description_en: formData.description_en,
-          category_id: formData.category_id!,
+          category_id: formData.category_id ?? selectedParentCategory!,
           brand_id: formData.brand_id!,
           is_published: formData.is_published,
           meta_title_ar: formData.meta_title_ar || undefined,
