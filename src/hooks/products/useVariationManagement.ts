@@ -75,7 +75,7 @@ export function useVariationManagement(productId: number) {
           stock_quantity: variation.stock_quantity.toString(),
           is_active: variation.is_active,
           tax: variation.tax ? variation.tax.toString() : "",
-          offer: variation.offer ? (variation.price - variation.offer).toString() : "",
+          offer: variation.offer ? Math.round((variation.price - variation.offer) * 100) / 100 + "" : "",
           offer_started_date: variation.offer_started_date
             ? variation.offer_started_date.split("T")[0]
             : "",
@@ -154,8 +154,9 @@ export function useVariationManagement(productId: number) {
       };
 
       if (variationForm.offer) {
-        (data as any).offer =
-          parseFloat(variationForm.price) - parseFloat(variationForm.offer);
+        (data as any).offer = Math.round(
+          (parseFloat(variationForm.price) - parseFloat(variationForm.offer)) * 100,
+        ) / 100;
       }
       if (variationForm.offer_started_date) {
         (data as any).offer_started_date = variationForm.offer_started_date;

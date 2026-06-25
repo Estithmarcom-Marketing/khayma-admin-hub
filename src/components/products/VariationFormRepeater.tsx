@@ -72,7 +72,7 @@ function rowToFormData(row: VariationRow): VariationFormData {
     stock_quantity: row.stock_quantity.toString(),
     is_active: row.is_active,
     tax: row.tax ? row.tax.toString() : "",
-    offer: row.offer ? (row.price - row.offer).toString() : "",
+    offer: row.offer ? Math.round((row.price - row.offer) * 100) / 100 + "" : "",
     offer_started_date: row.offer_started_date
       ? row.offer_started_date.split("T")[0]
       : "",
@@ -407,7 +407,7 @@ function AddModeRepeater({
     setIsSubmitting(true);
     try {
       const computedOffer = formData.offer
-        ? Number(formData.price) - Number(formData.offer)
+        ? Math.round((Number(formData.price) - Number(formData.offer)) * 100) / 100
         : null;
 
       const v: CreateProductVariationPayload = {
