@@ -106,12 +106,6 @@ export function useVariationManagement(productId: number) {
   const validateVariationForm = useCallback((): boolean => {
     const errors: Partial<Record<keyof VariationFormData, string>> = {};
 
-    if (!variationForm.color_id) {
-      errors.color_id = "اللون مطلوب";
-    }
-    if (!variationForm.size_id) {
-      errors.size_id = "المقاس مطلوب";
-    }
     if (!variationForm.sku.trim()) {
       errors.sku = "رمز المنتج مطلوب";
     }
@@ -144,8 +138,8 @@ export function useVariationManagement(productId: number) {
 
     try {
       const data: CreateProductVariationRequest = {
-        color_id: variationForm.color_id!,
-        size_id: variationForm.size_id!,
+        color_id: variationForm.color_id,
+        size_id: variationForm.size_id,
         sku: variationForm.sku,
         price: parseFloat(variationForm.price),
         stock_quantity: parseInt(variationForm.stock_quantity),

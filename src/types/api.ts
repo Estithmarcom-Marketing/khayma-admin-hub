@@ -307,8 +307,8 @@ export interface ProductImage {
 export interface ProductVariation {
   id: number;
   product_id: number;
-  color_id: number;
-  size_id: number;
+  color_id: number | null;
+  size_id: number | null;
   stock_quantity: number;
   price: number;
   sku: string;
@@ -334,8 +334,8 @@ export interface ProductVariationProperty {
 }
 
 export interface CreateProductVariationPayload {
-  color_id: number;
-  size_id: number;
+  color_id: number | null;
+  size_id: number | null;
   sku: string;
   price: number;
   stock_quantity: number;
@@ -369,8 +369,8 @@ export interface UpdateProductRequest extends Partial<CreateProductRequest> {
 }
 
 export interface CreateProductVariationRequest {
-  color_id: number;
-  size_id: number;
+  color_id: number | null;
+  size_id: number | null;
   stock_quantity: number;
   price: number;
   sku: string;

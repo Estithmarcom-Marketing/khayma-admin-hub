@@ -49,9 +49,7 @@ export function VariationFormFields({
       {/* Color and Size Selection */}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label>
-            اللون <span className="text-destructive">*</span>
-          </Label>
+          <Label>اللون</Label>
           <Select
             key={`color-${formData.color_id || "none"}`}
             value={formData.color_id?.toString() || ""}
@@ -84,9 +82,7 @@ export function VariationFormFields({
         </div>
 
         <div className="space-y-2">
-          <Label>
-            المقاس <span className="text-destructive">*</span>
-          </Label>
+          <Label>المقاس</Label>
           <Select
             key={`size-${formData.size_id || "none"}`}
             value={formData.size_id?.toString() || ""}

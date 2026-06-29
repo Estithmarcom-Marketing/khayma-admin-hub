@@ -23,8 +23,8 @@ import { useVariationManagement } from "@/hooks/products/useVariationManagement"
 
 interface VariationRow {
   id?: number;
-  color_id: number;
-  size_id: number;
+  color_id: number | null;
+  size_id: number | null;
   sku: string;
   price: number;
   stock_quantity: number;
@@ -108,11 +108,11 @@ function useColorsAndSizes() {
     fetchData();
   }, []);
 
-  const getColorName = (id: number) =>
+  const getColorName = (id: number | null) =>
     colors.find((c) => c.id === id)?.name_ar || "-";
-  const getColorCode = (id: number) =>
+  const getColorCode = (id: number | null) =>
     colors.find((c) => c.id === id)?.code || "#000000";
-  const getSizeName = (id: number) =>
+  const getSizeName = (id: number | null) =>
     sizes.find((s) => s.id === id)?.name_ar || "-";
 
   return {
@@ -132,9 +132,9 @@ interface VariationTableProps {
   rows: VariationRow[];
   colors: Color[];
   sizes: Size[];
-  getColorName: (id: number) => string;
-  getColorCode: (id: number) => string;
-  getSizeName: (id: number) => string;
+  getColorName: (id: number | null) => string;
+  getColorCode: (id: number | null) => string;
+  getSizeName: (id: number | null) => string;
   onEdit: (index: number) => void;
   onDelete: (index: number) => void;
   onAdd: () => void;
@@ -342,9 +342,9 @@ interface AddModeRepeaterProps {
   onVariationChange: (v: CreateProductVariationPayload[]) => void;
   colors: Color[];
   sizes: Size[];
-  getColorName: (id: number) => string;
-  getColorCode: (id: number) => string;
-  getSizeName: (id: number) => string;
+  getColorName: (id: number | null) => string;
+  getColorCode: (id: number | null) => string;
+  getSizeName: (id: number | null) => string;
 }
 
 function AddModeRepeater({
@@ -367,8 +367,6 @@ function AddModeRepeater({
 
   const validate = (): boolean => {
     const e: Partial<Record<keyof VariationFormData, string>> = {};
-    if (!formData.color_id) e.color_id = "اللون مطلوب";
-    if (!formData.size_id) e.size_id = "المقاس مطلوب";
     if (!formData.sku.trim()) e.sku = "رمز المنتج مطلوب";
     if (!formData.price || Number(formData.price) < 0)
       e.price = "السعر مطلوب وأكبر من أو يساوي 0";
@@ -411,8 +409,8 @@ function AddModeRepeater({
         : null;
 
       const v: CreateProductVariationPayload = {
-        color_id: formData.color_id!,
-        size_id: formData.size_id!,
+        color_id: formData.color_id,
+        size_id: formData.size_id,
         sku: formData.sku,
         price: Number(formData.price),
         stock_quantity: Number(formData.stock_quantity),
@@ -485,9 +483,9 @@ interface EditModeRepeaterProps {
   productId: number;
   colors: Color[];
   sizes: Size[];
-  getColorName: (id: number) => string;
-  getColorCode: (id: number) => string;
-  getSizeName: (id: number) => string;
+  getColorName: (id: number | null) => string;
+  getColorCode: (id: number | null) => string;
+  getSizeName: (id: number | null) => string;
 }
 
 function EditModeRepeater({
@@ -509,8 +507,8 @@ function EditModeRepeater({
 
   const rows: VariationRow[] = mgmt.variations.map((v) => ({
     id: v.id,
-    color_id: v.color_id ?? v.color?.id ?? 0,
-    size_id: v.size_id ?? v.size?.id ?? 0,
+    color_id: v.color_id ?? v.color?.id ?? null,
+    size_id: v.size_id ?? v.size?.id ?? null,
     sku: v.sku,
     price: v.price,
     stock_quantity: v.stock_quantity,
