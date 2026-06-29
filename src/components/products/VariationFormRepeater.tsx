@@ -18,6 +18,8 @@ import { cn } from "@/lib/utils";
 import { colorService } from "@/services/colorService";
 import { sizeService } from "@/services/sizeService";
 import { useVariationManagement } from "@/hooks/products/useVariationManagement";
+import { Pagination } from "@/components/admin/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 
 // ─── shared types ─────────────────────────────────────────────────────────────
 
@@ -177,6 +179,15 @@ function VariationTable({
   onDialogChange,
   deleteConfirmNode,
 }: VariationTableProps) {
+  const {
+    currentPage,
+    totalPages,
+    paginatedItems,
+    setCurrentPage,
+    totalItems,
+    itemsPerPage,
+  } = usePagination(rows, { itemsPerPage: 10 });
+
   return (
     <div className="space-y-4">
       {/* header */}
@@ -218,7 +229,9 @@ function VariationTable({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((variation, index) => (
+              {paginatedItems.map((variation, i) => {
+                const index = (currentPage - 1) * itemsPerPage + i;
+                return (
                 <TableRow
                   key={variation.id ?? index}
                   className="transition-colors hover:bg-muted/50"
@@ -301,9 +314,17 @@ function VariationTable({
                     </div>
                   </TableCell>
                 </TableRow>
-              ))}
+                );
+              })}
             </TableBody>
           </Table>
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            totalItems={totalItems}
+            itemsPerPage={itemsPerPage}
+          />
         </div>
       )}
 

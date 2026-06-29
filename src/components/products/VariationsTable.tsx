@@ -11,6 +11,8 @@ import {
 } from "@/components/ui/table";
 import { Edit, Trash2, Plus, Layers } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Pagination } from "@/components/admin/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 
 interface VariationsTableProps {
   variations: ProductVariation[];
@@ -25,6 +27,15 @@ export function VariationsTable({
   onDelete,
   onAdd,
 }: VariationsTableProps) {
+  const {
+    currentPage,
+    totalPages,
+    paginatedItems,
+    setCurrentPage,
+    totalItems,
+    itemsPerPage,
+  } = usePagination(variations, { itemsPerPage: 10 });
+
   if (variations.length === 0) {
     return (
       <EmptyState
@@ -60,7 +71,7 @@ export function VariationsTable({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {variations.map((variation) => (
+          {paginatedItems.map((variation) => (
             <TableRow
               key={variation.id}
               className="transition-colors hover:bg-muted/50"
@@ -147,6 +158,13 @@ export function VariationsTable({
           ))}
         </TableBody>
       </Table>
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={setCurrentPage}
+        totalItems={totalItems}
+        itemsPerPage={itemsPerPage}
+      />
     </div>
   );
 }
