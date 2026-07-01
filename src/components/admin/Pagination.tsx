@@ -38,6 +38,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, totalItems, 
       </p>
       <div className="flex items-center gap-1">
         <Button
+          type="button"
           variant="outline"
           size="icon"
           className="h-8 w-8"
@@ -47,6 +48,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, totalItems, 
           <ChevronsRight className="h-4 w-4" />
         </Button>
         <Button
+          type="button"
           variant="outline"
           size="icon"
           className="h-8 w-8"
@@ -60,6 +62,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, totalItems, 
           typeof page === 'number' ? (
             <Button
               key={index}
+              type="button"
               variant={currentPage === page ? 'default' : 'outline'}
               size="icon"
               className="h-8 w-8"
@@ -73,6 +76,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, totalItems, 
         ))}
         
         <Button
+          type="button"
           variant="outline"
           size="icon"
           className="h-8 w-8"
@@ -82,6 +86,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, totalItems, 
           <ChevronLeft className="h-4 w-4" />
         </Button>
         <Button
+          type="button"
           variant="outline"
           size="icon"
           className="h-8 w-8"

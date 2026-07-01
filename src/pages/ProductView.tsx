@@ -1,4 +1,4 @@
-﻿import { useEffect } from "react";
+﻿import { useEffect, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/loading-state";
@@ -8,6 +8,7 @@ import { VariationsTable } from "@/components/products/VariationsTable";
 import { VariationFormDialog } from "@/components/products/VariationFormDialog";
 import { useProductData } from "@/hooks/products/useProductData";
 import { useVariationManagement } from "@/hooks/products/useVariationManagement";
+import { Pagination } from "@/components/admin/Pagination";
 import { ArrowRight, Edit, Plus } from "lucide-react";
 import { useLayout } from "@/contexts/LayoutContext";
 
@@ -32,6 +33,10 @@ export default function ProductView() {
     variationErrors,
     deleteDialog,
     isSubmitting,
+    currentPage,
+    lastPage,
+    totalItems,
+    perPage,
     fetchVariations,
     handleOpenVariationDialog,
     handleCloseVariationDialog,
@@ -48,6 +53,11 @@ export default function ProductView() {
       fetchVariations();
     }
   }, [productId, fetchVariations]);
+
+  const handlePageChange = useCallback(
+    (page: number) => fetchVariations(page),
+    [fetchVariations],
+  );
 
   if (isLoading) {
     return (
@@ -95,6 +105,15 @@ export default function ProductView() {
 
           <div className="rounded-xl border border-border bg-card">
             <VariationsTable variations={variations} />
+            {lastPage > 1 && (
+              <Pagination
+                currentPage={currentPage}
+                totalPages={lastPage}
+                onPageChange={handlePageChange}
+                totalItems={totalItems}
+                itemsPerPage={perPage}
+              />
+            )}
           </div>
         </div>
       </div>

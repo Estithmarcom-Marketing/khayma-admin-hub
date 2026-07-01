@@ -18,6 +18,8 @@ import { cn } from "@/lib/utils";
 import { colorService } from "@/services/colorService";
 import { sizeService } from "@/services/sizeService";
 import { useVariationManagement } from "@/hooks/products/useVariationManagement";
+import { usePagination } from "@/hooks/usePagination";
+import { Pagination } from "@/components/admin/Pagination";
 
 // ─── shared types ─────────────────────────────────────────────────────────────
 
@@ -452,28 +454,64 @@ function AddModeRepeater({
     [],
   );
 
+  const pagination = usePagination(variations, { itemsPerPage: 10 });
+  const { paginatedItems, currentPage, totalPages, setCurrentPage, totalItems, itemsPerPage } = pagination;
+
+  useEffect(() => {
+    if (currentPage > totalPages && totalPages > 0) {
+      setCurrentPage(1);
+    }
+  }, [variations.length, currentPage, totalPages, setCurrentPage]);
+
+  const handlePaginatedEdit = useCallback(
+    (pageIndex: number) => {
+      const originalIndex = (currentPage - 1) * itemsPerPage + pageIndex;
+      openDialog(originalIndex);
+    },
+    [currentPage, itemsPerPage, openDialog],
+  );
+
+  const handlePaginatedDelete = useCallback(
+    (pageIndex: number) => {
+      const originalIndex = (currentPage - 1) * itemsPerPage + pageIndex;
+      handleDelete(originalIndex);
+    },
+    [currentPage, itemsPerPage, handleDelete],
+  );
+
   return (
-    <VariationTable
-      isEdit={false}
-      rows={variations.map((v) => ({ ...v }))}
-      colors={colors}
-      sizes={sizes}
-      getColorName={getColorName}
-      getColorCode={getColorCode}
-      getSizeName={getSizeName}
-      onEdit={openDialog}
-      onDelete={handleDelete}
-      onAdd={() => openDialog()}
-      disableDeleteWhenSingle
-      dialogOpen={dialogOpen}
-      dialogVariation={null}
-      dialogFormData={formData}
-      dialogErrors={errors}
-      dialogIsSubmitting={isSubmitting}
-      onDialogClose={closeDialog}
-      onDialogSubmit={handleSubmit}
-      onDialogChange={handleChange}
-    />
+    <>
+      <VariationTable
+        isEdit={false}
+        rows={paginatedItems}
+        colors={colors}
+        sizes={sizes}
+        getColorName={getColorName}
+        getColorCode={getColorCode}
+        getSizeName={getSizeName}
+        onEdit={handlePaginatedEdit}
+        onDelete={handlePaginatedDelete}
+        onAdd={() => openDialog()}
+        disableDeleteWhenSingle
+        dialogOpen={dialogOpen}
+        dialogVariation={null}
+        dialogFormData={formData}
+        dialogErrors={errors}
+        dialogIsSubmitting={isSubmitting}
+        onDialogClose={closeDialog}
+        onDialogSubmit={handleSubmit}
+        onDialogChange={handleChange}
+      />
+      {totalPages > 1 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          totalItems={totalItems}
+          itemsPerPage={itemsPerPage}
+        />
+      )}
+    </>
   );
 }
 
@@ -565,28 +603,44 @@ function EditModeRepeater({
     </div>
   ) : null;
 
+  const handlePageChange = useCallback(
+    (page: number) => mgmt.fetchVariations(page),
+    [mgmt.fetchVariations],
+  );
+
   return (
-    <VariationTable
-      isEdit
-      rows={rows}
-      colors={colors}
-      sizes={sizes}
-      getColorName={getColorName}
-      getColorCode={getColorCode}
-      getSizeName={getSizeName}
-      onEdit={handleEdit}
-      onDelete={handleDelete}
-      onAdd={() => mgmt.handleOpenVariationDialog()}
-      dialogOpen={mgmt.variationDialog.open}
-      dialogVariation={mgmt.variationDialog.variation}
-      dialogFormData={mgmt.variationForm}
-      dialogErrors={mgmt.variationErrors}
-      dialogIsSubmitting={mgmt.isSubmitting}
-      onDialogClose={mgmt.handleCloseVariationDialog}
-      onDialogSubmit={mgmt.handleSubmitVariation}
-      onDialogChange={mgmt.handleVariationInputChange}
-      deleteConfirmNode={deleteConfirm}
-    />
+    <>
+      <VariationTable
+        isEdit
+        rows={rows}
+        colors={colors}
+        sizes={sizes}
+        getColorName={getColorName}
+        getColorCode={getColorCode}
+        getSizeName={getSizeName}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+        onAdd={() => mgmt.handleOpenVariationDialog()}
+        dialogOpen={mgmt.variationDialog.open}
+        dialogVariation={mgmt.variationDialog.variation}
+        dialogFormData={mgmt.variationForm}
+        dialogErrors={mgmt.variationErrors}
+        dialogIsSubmitting={mgmt.isSubmitting}
+        onDialogClose={mgmt.handleCloseVariationDialog}
+        onDialogSubmit={mgmt.handleSubmitVariation}
+        onDialogChange={mgmt.handleVariationInputChange}
+        deleteConfirmNode={deleteConfirm}
+      />
+      {mgmt.lastPage > 1 && (
+        <Pagination
+          currentPage={mgmt.currentPage}
+          totalPages={mgmt.lastPage}
+          onPageChange={handlePageChange}
+          totalItems={mgmt.totalItems}
+          itemsPerPage={mgmt.perPage}
+        />
+      )}
+    </>
   );
 }
 

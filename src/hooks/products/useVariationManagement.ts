@@ -44,24 +44,38 @@ export function useVariationManagement(productId: number) {
     variation: null,
   });
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const [perPage, setPerPage] = useState(10);
+
   // Fetch variations
-  const fetchVariations = useCallback(async () => {
-    try {
-      const data = await productService.getVariations(productId);
-      const variationsArray = Array.isArray(data) ? data : [];
-      setVariations(variationsArray);
-      return variationsArray;
-    } catch (err: any) {
-      const errorMessage =
-        err?.response?.data?.message || "فشل في تحميل التنويعات";
-      toast({
-        title: "خطأ",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return [];
-    }
-  }, [productId, toast]);
+  const fetchVariations = useCallback(
+    async (page: number = 1) => {
+      try {
+        const response = await productService.getVariations(productId, page);
+        const variationsArray = Array.isArray(response.product_variations)
+          ? response.product_variations
+          : [];
+        setVariations(variationsArray);
+        setCurrentPage(response.meta.current_page);
+        setLastPage(response.meta.last_page);
+        setTotalItems(response.meta.total);
+        setPerPage(response.meta.per_page);
+        return variationsArray;
+      } catch (err: any) {
+        const errorMessage =
+          err?.response?.data?.message || "فشل في تحميل التنويعات";
+        toast({
+          title: "خطأ",
+          description: errorMessage,
+          variant: "destructive",
+        });
+        return [];
+      }
+    },
+    [productId, toast],
+  );
 
   // Open variation dialog
   const handleOpenVariationDialog = useCallback(
@@ -184,7 +198,7 @@ export function useVariationManagement(productId: number) {
       }
 
       handleCloseVariationDialog();
-      await fetchVariations();
+      await fetchVariations(currentPage);
     } catch (err: any) {
       const errorMessage = err?.response?.data?.message || "فشل في حفظ التنويع";
       toast({
@@ -203,6 +217,7 @@ export function useVariationManagement(productId: number) {
     toast,
     handleCloseVariationDialog,
     fetchVariations,
+    currentPage,
   ]);
 
   // Handle input change
@@ -246,7 +261,13 @@ export function useVariationManagement(productId: number) {
       });
 
       handleCloseDeleteDialog();
-      await fetchVariations();
+      const newTotal = totalItems - 1;
+      const newLastPage = Math.ceil(newTotal / perPage);
+      const targetPage =
+        currentPage > newLastPage
+          ? Math.max(1, newLastPage)
+          : currentPage;
+      await fetchVariations(targetPage);
     } catch (err: any) {
       const errorMessage = err?.response?.data?.message || "فشل في حذف التنويع";
       toast({
@@ -263,6 +284,9 @@ export function useVariationManagement(productId: number) {
     toast,
     handleCloseDeleteDialog,
     fetchVariations,
+    currentPage,
+    totalItems,
+    perPage,
   ]);
 
   return {
@@ -273,6 +297,10 @@ export function useVariationManagement(productId: number) {
     variationErrors,
     deleteDialog,
     isSubmitting,
+    currentPage,
+    lastPage,
+    totalItems,
+    perPage,
     fetchVariations,
     handleOpenVariationDialog,
     handleCloseVariationDialog,

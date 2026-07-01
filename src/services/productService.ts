@@ -9,6 +9,7 @@ import {
   UpdateProductVariationRequest,
   ProductVariationProperty,
 } from "@/types/api";
+import { PaginationMeta, PaginationLinks } from "@/types/pagination";
 
 const BASE_PATH = `${ADMIN_V1}/products`;
 
@@ -192,10 +193,35 @@ export const productService = {
   },
 
   // Product Variations CRUD
-  getVariations: async (productId: number): Promise<ProductVariation[]> => {
-    const response = await api.get(`${BASE_PATH}/${productId}/variations`);
+  getVariations: async (
+    productId: number,
+    page: number = 1,
+  ): Promise<{
+    product_variations: ProductVariation[];
+    meta: PaginationMeta;
+    links: PaginationLinks;
+  }> => {
+    const response = await api.get(
+      `${BASE_PATH}/${productId}/variations?page=${page}`,
+    );
     const data = response.data?.data || response.data;
-    return data.product_variations || [];
+    return {
+      product_variations: data.product_variations || [],
+      meta: data.meta || {
+        current_page: page,
+        from: 0,
+        last_page: 1,
+        per_page: 10,
+        to: 0,
+        total: 0,
+      },
+      links: data.links || {
+        first: null,
+        last: null,
+        prev: null,
+        next: null,
+      },
+    };
   },
 
   getVariation: async (
