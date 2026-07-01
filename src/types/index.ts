@@ -36,8 +36,8 @@ export interface Product {
 export interface ProductVariation {
   id: number;
   product_id: number;
-  color_id: number;
-  size_id: number;
+  color_id: number | null;
+  size_id: number | null;
   stock_quantity: number;
   price: number;
   sku: string;
