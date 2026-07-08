@@ -24,11 +24,9 @@ import { ImageUploader } from "@/components/image-uploader";
 import { PaymentGateway, UpdatePaymentGatewayRequest } from "@/types/api";
 
 const GATEWAY_PROVIDERS = [
-  { value: "tabby", label: "Tabby" },
-  { value: "tamara", label: "Tamara" },
-  { value: "apple_pay", label: "Apple Pay" },
-  { value: "mada", label: "Mada" },
-  { value: "visa_mastercard", label: "Visa/Mastercard" },
+  { value: "tabby", label: "تابي" },
+  { value: "tamara", label: "تمارا" },
+  { value: "myfatoorah", label: "ماي فاتورة" },
 ];
 
 interface PaymentGatewayFormDialogProps {
