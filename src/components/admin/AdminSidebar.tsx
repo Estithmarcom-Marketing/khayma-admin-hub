@@ -83,6 +83,7 @@ const menuGroups: MenuGroup[] = [
     items: [
       { icon: Truck, label: "طرق التوصيل", path: "/delivery-methods" },
       { icon: CreditCard, label: "وسائل الدفع", path: "/payment-methods" },
+      { icon: ShieldCheck, label: "بوابات الدفع", path: "/payment-gateways" },
       { icon: MapPin, label: "المدن", path: "/cities" },
     ],
   },

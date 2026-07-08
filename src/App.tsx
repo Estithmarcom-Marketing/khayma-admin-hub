@@ -28,6 +28,7 @@ import Sizes from "./pages/Sizes";
 import PromoCodes from "./pages/PromoCodes";
 import DeliveryMethods from "./pages/DeliveryMethods";
 import PaymentMethods from "./pages/PaymentMethods";
+import PaymentGateways from "./pages/PaymentGateways";
 import Cities from "./pages/Cities";
 import CommonQuestions from "./pages/CommonQuestions";
 import Reviews from "./pages/Reviews";
@@ -87,6 +88,7 @@ const AppRoutes = () => (
               <Route path="/delivery-methods" element={<DeliveryMethods />} />
               <Route path="/low-stock" element={<LowStock />} />
               <Route path="/payment-methods" element={<PaymentMethods />} />
+              <Route path="/payment-gateways" element={<PaymentGateways />} />
               <Route path="/cities" element={<Cities />} />
               <Route path="/common-questions" element={<CommonQuestions />} />
               <Route path="/reviews" element={<Reviews />} />

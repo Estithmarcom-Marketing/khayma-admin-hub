@@ -246,8 +246,9 @@ export interface PaymentGateway {
   id: number;
   name_ar: string;
   name_en: string;
+  gateway: string;
   is_active: boolean;
-  payment_method_id: number;
+  image?: string | null;
   payment_method?: PaymentMethod;
   created_at?: string;
   updated_at?: string;
@@ -256,7 +257,9 @@ export interface PaymentGateway {
 export interface CreatePaymentGatewayRequest {
   name_ar: string;
   name_en: string;
+  gateway: string;
   is_active: boolean | number;
+  image?: File | string | null;
   payment_method_id: number;
 }
 
