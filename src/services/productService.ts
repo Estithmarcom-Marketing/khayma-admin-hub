@@ -13,41 +13,34 @@ import { PaginationMeta, PaginationLinks } from "@/types/pagination";
 
 const BASE_PATH = `${ADMIN_V1}/products`;
 
-export interface ProductCursorMeta {
-  per_page: number;
-  next_cursor: string | null;
-  prev_cursor: string | null;
-}
-
-export interface ProductCursorLinks {
-  next: string | null;
-  prev: string | null;
-}
-
 export interface ProductListResponse {
   products: Product[];
-  meta: ProductCursorMeta;
-  links: ProductCursorLinks;
+  meta: PaginationMeta;
+  links: PaginationLinks;
   message?: string;
 }
 
 export const productService = {
   // Product CRUD
-  getAll: async (cursor?: string): Promise<ProductListResponse> => {
-    const url = cursor ? `${BASE_PATH}?cursor=${cursor}` : BASE_PATH;
-    const response = await api.get(url);
+  getAll: async (page: number = 1): Promise<ProductListResponse> => {
+    const response = await api.get(`${BASE_PATH}?page=${page}`);
     const data = response.data?.data || response.data;
 
     return {
       products: data.products || data.data || [],
       meta: data.meta || {
+        current_page: page,
+        from: 0,
+        last_page: 1,
         per_page: 10,
-        next_cursor: null,
-        prev_cursor: null,
+        to: 0,
+        total: 0,
       },
       links: data.links || {
-        next: null,
+        first: null,
+        last: null,
         prev: null,
+        next: null,
       },
       message: data.message,
     };

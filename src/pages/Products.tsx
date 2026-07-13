@@ -25,6 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
+import { Pagination } from "@/components/admin/Pagination";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Search, Edit, Trash2, Eye, EyeOff, Package } from "lucide-react";
 import { ExportExcelButton } from "@/components/admin/ExportExcelButton";
@@ -49,6 +50,10 @@ export default function Products() {
   const [selectedParentCategory, setSelectedParentCategory] =
     useState<string>("all");
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>("all");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const itemsPerPage = 10;
 
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean;
@@ -58,15 +63,17 @@ export default function Products() {
     product: null,
   });
 
-  const fetchProducts = useCallback(async () => {
+  const fetchProducts = useCallback(async (page: number = 1) => {
     setIsLoading(true);
     setError(null);
 
     try {
-      const response = await productService.getAll();
+      const response = await productService.getAll(page);
 
       if (response?.products && Array.isArray(response.products)) {
         setProducts(response.products);
+        setTotalPages(response.meta.last_page);
+        setTotalItems(response.meta.total);
       } else {
         setProducts([]);
       }
@@ -131,9 +138,8 @@ export default function Products() {
   }, []);
 
   useEffect(() => {
-    fetchProducts();
     fetchParentCategories();
-  }, [fetchProducts, fetchParentCategories]);
+  }, [fetchParentCategories]);
 
   useEffect(() => {
     if (selectedParentCategory !== "all") {
@@ -149,12 +155,10 @@ export default function Products() {
       product.name_ar.toLowerCase().includes(searchQuery.toLowerCase()) ||
       product.name_en.toLowerCase().includes(searchQuery.toLowerCase());
 
-    // Filter by subcategory (category_id in product is actually the subcategory)
     const matchesSubCategory =
       selectedSubCategory === "all" ||
       product.category_id?.toString() === selectedSubCategory;
 
-    // If parent category is selected but no subcategory, check if product's category belongs to parent
     const matchesParentCategory =
       selectedParentCategory === "all" ||
       selectedSubCategory !== "all" ||
@@ -166,6 +170,14 @@ export default function Products() {
       (selectedParentCategory === "all" || matchesParentCategory)
     );
   });
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedParentCategory, selectedSubCategory]);
+
+  useEffect(() => {
+    fetchProducts(currentPage);
+  }, [fetchProducts, currentPage]);
 
   const handleOpenDeleteDialog = (product: Product) => {
     setDeleteDialog({ open: true, product });
@@ -188,7 +200,7 @@ export default function Products() {
       });
 
       handleCloseDeleteDialog();
-      await fetchProducts();
+      await fetchProducts(currentPage);
     } catch (err: any) {
       const errorMessage = err?.response?.data?.message || "فشل في حذف المنتج";
       toast({
@@ -265,7 +277,7 @@ export default function Products() {
 
         {/* Error State */}
         {error && !isLoading && (
-          <ErrorState message={error} onRetry={fetchProducts} />
+          <ErrorState message={error} onRetry={() => fetchProducts(currentPage)} />
         )}
 
         {/* Loading State */}
@@ -274,7 +286,7 @@ export default function Products() {
         {/* Products Table */}
         {!isLoading && !error && (
           <div className="rounded-xl border border-border bg-card">
-            {filteredProducts.length === 0 ? (
+            {products.length === 0 ? (
               <EmptyState
                 icon={Search}
                 title="لا توجد منتجات"
@@ -416,6 +428,16 @@ export default function Products() {
                   </TableBody>
                 </Table>
               </div>
+            )}
+
+            {!isLoading && !error && totalItems > 0 && (
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={setCurrentPage}
+                totalItems={totalItems}
+                itemsPerPage={itemsPerPage}
+              />
             )}
           </div>
         )}
