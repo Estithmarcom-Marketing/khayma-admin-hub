@@ -97,7 +97,7 @@ export function VariationsTable({
               <TableCell className="hidden sm:table-cell">
                 {variation.offer ? (
                   <span className="text-green-600 font-medium">
-                    {variation.offer.toLocaleString("ar-SA")} ر.س
+                    {Number(variation.offer).toLocaleString("ar-SA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س
                   </span>
                 ) : (
                   "-"
