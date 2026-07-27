@@ -74,7 +74,7 @@ function rowToFormData(row: VariationRow): VariationFormData {
     stock_quantity: row.stock_quantity.toString(),
     is_active: row.is_active,
     tax: row.tax ? row.tax.toString() : "",
-    offer: row.offer ? Math.round((row.price - row.offer) * 100) / 100 + "" : "",
+    offer: row.offer ? parseFloat((row.price - row.offer).toFixed(2)) + "" : "",
     offer_started_date: row.offer_started_date
       ? row.offer_started_date.split("T")[0]
       : "",
@@ -259,7 +259,7 @@ function VariationTable({
                   <TableCell className="hidden sm:table-cell">
                     {variation.offer ? (
                       <span className="text-green-600 font-medium">
-                        {variation.offer.toLocaleString("ar-SA")} ر.س
+                        {Number(variation.offer).toLocaleString("ar-SA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س
                       </span>
                     ) : (
                       "-"
@@ -428,7 +428,7 @@ function AddModeRepeater({
     setIsSubmitting(true);
     try {
       const computedOffer = formData.offer
-        ? Math.round((Number(formData.price) - Number(formData.offer)) * 100) / 100
+        ? parseFloat((Number(formData.price) - Number(formData.offer)).toFixed(2))
         : null;
 
       const v: CreateProductVariationPayload = {
