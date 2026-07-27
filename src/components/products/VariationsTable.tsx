@@ -87,10 +87,10 @@ export function VariationsTable({
                       style={{ backgroundColor: variation.color.code }}
                     />
                   )}
-                  <span>{variation.color?.name_ar || "-"}</span>
+                  <span>{variation.color?.name_ar || "بلا لون"}</span>
                 </div>
               </TableCell>
-              <TableCell>{variation.size?.name_ar || "-"}</TableCell>
+              <TableCell>{variation.size?.name_ar || "بلا حجم"}</TableCell>
               <TableCell>
                 {variation.price.toLocaleString("ar-SA")} ر.س
               </TableCell>

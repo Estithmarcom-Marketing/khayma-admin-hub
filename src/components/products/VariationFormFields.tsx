@@ -54,7 +54,9 @@ export function VariationFormFields({
             key={`color-${formData.color_id || "none"}`}
             value={formData.color_id?.toString() || ""}
             defaultValue={formData.color_id?.toString()}
-            onValueChange={(value) => onChange("color_id", Number(value))}
+            onValueChange={(value) =>
+              onChange("color_id", value === "none" ? null : Number(value))
+            }
             disabled={isSubmitting}
           >
             <SelectTrigger
@@ -63,6 +65,7 @@ export function VariationFormFields({
               <SelectValue placeholder="اختر اللون" />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="none">بلا لون</SelectItem>
               {colors.map((color) => (
                 <SelectItem key={color.id} value={color.id.toString()}>
                   <div className="flex items-center gap-2">
@@ -87,7 +90,9 @@ export function VariationFormFields({
             key={`size-${formData.size_id || "none"}`}
             value={formData.size_id?.toString() || ""}
             defaultValue={formData.size_id?.toString()}
-            onValueChange={(value) => onChange("size_id", Number(value))}
+            onValueChange={(value) =>
+              onChange("size_id", value === "none" ? null : Number(value))
+            }
             disabled={isSubmitting}
           >
             <SelectTrigger
@@ -96,6 +101,7 @@ export function VariationFormFields({
               <SelectValue placeholder="اختر المقاس" />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="none">بلا حجم</SelectItem>
               {sizes.map((size) => (
                 <SelectItem key={size.id} value={size.id.toString()}>
                   {size.name_ar}

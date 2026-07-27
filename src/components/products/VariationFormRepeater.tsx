@@ -111,11 +111,11 @@ function useColorsAndSizes() {
   }, []);
 
   const getColorName = (id: number | null) =>
-    colors.find((c) => c.id === id)?.name_ar || "-";
+    colors.find((c) => c.id === id)?.name_ar || "بلا لون";
   const getColorCode = (id: number | null) =>
-    colors.find((c) => c.id === id)?.code || "#000000";
+    colors.find((c) => c.id === id)?.code || null;
   const getSizeName = (id: number | null) =>
-    sizes.find((s) => s.id === id)?.name_ar || "-";
+    sizes.find((s) => s.id === id)?.name_ar || "بلا حجم";
 
   return {
     colors,
@@ -241,12 +241,14 @@ function VariationTable({
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <div
-                        className="h-5 w-5 rounded-full border border-border"
-                        style={{
-                          backgroundColor: getColorCode(variation.color_id),
-                        }}
-                      />
+                      {getColorCode(variation.color_id) && (
+                        <div
+                          className="h-5 w-5 rounded-full border border-border"
+                          style={{
+                            backgroundColor: getColorCode(variation.color_id)!,
+                          }}
+                        />
+                      )}
                       <span>{getColorName(variation.color_id)}</span>
                     </div>
                   </TableCell>
