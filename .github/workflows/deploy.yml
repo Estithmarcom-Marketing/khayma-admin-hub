@@ -20,6 +20,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # Debug: list all VITE_* env vars used in the source code (names only, no values)
+      - name: List VITE env vars used in source
+        run: |
+          echo "=== VITE vars used in src ==="
+          grep -rhoE "import\.meta\.env\.[A-Z0-9_]+" src | sort -u || true
+          echo "=== Files using Pusher ==="
+          grep -rln "Pusher\|broadcasting" src || true
+
       # Test admin must NEVER point to a production API
       - name: Write build-time env (.env.production)
         run: |
