@@ -2,10 +2,21 @@ import Pusher from "pusher-js";
 
 let instance: Pusher | null = null;
 
-export function getPusherClient(): Pusher {
-  if (!instance) {
-    instance = new Pusher(import.meta.env.VITE_PUSHER_APP_KEY as string, {
-      cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER as string,
+export function getPusherClient(): Pusher | null {
+  if (instance) return instance;
+
+  const key = import.meta.env.VITE_PUSHER_APP_KEY;
+  const cluster = import.meta.env.VITE_PUSHER_APP_CLUSTER;
+  const baseUrl = import.meta.env.VITE_PUSHER_BASE_URL;
+
+  if (!key || !cluster || !baseUrl) {
+    console.warn("Pusher is not configured — live notifications are disabled.");
+    return null;
+  }
+
+  try {
+    instance = new Pusher(key, {
+      cluster,
       channelAuthorization: {
         endpoint: "/broadcasting/auth",
         transport: "ajax",
@@ -15,7 +26,7 @@ export function getPusherClient(): Pusher {
         },
         customHandler: async ({ socketId, channelName }, callback) => {
           try {
-            const response = await fetch(import.meta.env.VITE_PUSHER_BASE_URL + "/broadcasting/auth", {
+            const response = await fetch(`${baseUrl}/broadcasting/auth`, {
               method: "POST",
               headers: {
                 "Content-Type": "application/x-www-form-urlencoded",
@@ -43,7 +54,11 @@ export function getPusherClient(): Pusher {
         },
       },
     });
+  } catch (error) {
+    console.warn("Failed to initialize Pusher — live notifications are disabled.", error);
+    return null;
   }
+
   return instance;
 }
 

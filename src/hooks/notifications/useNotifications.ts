@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from "react";
+import type { Channel } from "pusher-js";
 import type { Notification } from "@/types/notification";
 import { notificationService } from "@/services/notificationService";
 import { useToast } from "@/hooks/use-toast";
@@ -144,25 +145,35 @@ export function useNotifications() {
   useEffect(() => {
     fetchUnreadCount();
 
-    const pusher = getPusherClient();
-    const channel = pusher.subscribe(CHANNEL);
+    let pusher: ReturnType<typeof getPusherClient> = null;
+    let channel: Channel | null = null;
 
-    channel.bind(EVENT, (notification: Notification) => {
-      if (seenIds.current.has(notification.id)) return;
+    try {
+      pusher = getPusherClient();
+      if (!pusher) return;
 
-      seenIds.current.add(notification.id);
-      setNotifications((prev) => [notification, ...prev]);
-      setUnreadCount((prev) => prev + 1);
+      channel = pusher.subscribe(CHANNEL);
+      channel.bind(EVENT, (notification: Notification) => {
+        if (seenIds.current.has(notification.id)) return;
 
-      setToasts((prev) => [
-        ...prev,
-        { id: `${notification.id}-${Date.now()}`, notification },
-      ]);
-    });
+        seenIds.current.add(notification.id);
+        setNotifications((prev) => [notification, ...prev]);
+        setUnreadCount((prev) => prev + 1);
+
+        setToasts((prev) => [
+          ...prev,
+          { id: `${notification.id}-${Date.now()}`, notification },
+        ]);
+      });
+    } catch (error) {
+      console.warn("Could not subscribe to notifications channel.", error);
+    }
 
     return () => {
-      channel.unbind(EVENT);
-      pusher.unsubscribe(CHANNEL);
+      if (channel && pusher) {
+        channel.unbind(EVENT);
+        pusher.unsubscribe(CHANNEL);
+      }
     };
   }, [fetchUnreadCount]);
 
